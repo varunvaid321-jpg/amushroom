@@ -1,14 +1,43 @@
 "use client";
 
 import { Container } from "@/components/layout/container";
-import { AlertTriangle } from "lucide-react";
 
-const confusions = [
-  { safe: "Chanterelle", dangerous: "Jack-O-Lantern", danger: "toxic" },
-  { safe: "Morel", dangerous: "False Morel", danger: "toxic" },
-  { safe: "Puffball", dangerous: "Death Cap (egg stage)", danger: "deadly" },
-  { safe: "Honey Mushroom", dangerous: "Galerina marginata", danger: "deadly" },
+type Side = { name: string; sci: string; slug: string; img: string; edibility: "edible" | "edible-with-caution" | "toxic" | "deadly"; view: string };
+const G = "https://guide.orangutany.com";
+const pairs: { a: Side; b: Side; compare?: string }[] = [
+  { a: { name: "Golden Chanterelle", sci: "Cantharellus cibarius", slug: "cantharellus-cibarius", img: "01-field.jpg", edibility: "edible", view: "Caps in the field" },
+    b: { name: "Jack O'Lantern", sci: "Omphalotus olearius", slug: "omphalotus-olearius", img: "04-group.jpg", edibility: "toxic", view: "Cluster on wood" },
+    compare: "cantharellus-cibarius-vs-omphalotus-olearius" },
+  { a: { name: "Common Morel", sci: "Morchella esculenta", slug: "morchella-esculenta", img: "01-solo.jpg", edibility: "edible-with-caution", view: "Whole specimen" },
+    b: { name: "False Morel", sci: "Gyromitra esculenta", slug: "gyromitra-esculenta", img: "01-brain-cap.jpg", edibility: "toxic", view: "Whole specimen" },
+    compare: "gyromitra-esculenta-vs-morchella-esculenta" },
+  { a: { name: "Common Puffball", sci: "Lycoperdon perlatum", slug: "lycoperdon-perlatum", img: "03-single-specimen.jpg", edibility: "edible", view: "Whole specimen" },
+    b: { name: "Young Death Cap", sci: "Amanita phalloides", slug: "amanita-phalloides", img: "03-young.jpg", edibility: "deadly", view: "Young, with cup at base" } },
+  { a: { name: "Honey Fungus", sci: "Armillaria mellea", slug: "armillaria-mellea", img: "01-field.jpg", edibility: "edible-with-caution", view: "Field cluster" },
+    b: { name: "Funeral Bell", sci: "Galerina marginata", slug: "galerina-marginata", img: "01-field.jpg", edibility: "deadly", view: "Field cluster" } },
 ];
+const MARK = {
+  edible: { t: "✓ Edible", c: "bg-green-700 text-white" },
+  "edible-with-caution": { t: "! Edible with caution", c: "bg-amber-500 text-black" },
+  toxic: { t: "⚠ Toxic: poisonous", c: "bg-red-600 text-white" },
+  deadly: { t: "⚠ Deadly: poisonous", c: "bg-red-800 text-white" },
+};
+
+function Photo({ s }: { s: Side }) {
+  const m = MARK[s.edibility];
+  return (
+    <figure className="min-w-0">
+      <a href={`${G}/mushrooms/${s.slug}?utm_source=app&utm_medium=confusions`} target="_blank" rel="noopener noreferrer" className="relative block overflow-hidden rounded-lg bg-muted">
+        <img src={`${G}/images/species/${s.slug}/${s.img}`} alt={`${s.name} (${s.sci}), ${s.view.toLowerCase()}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+        <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold sm:text-[11px] ${m.c}`}>{m.t}</span>
+      </a>
+      <figcaption className="mt-1.5 text-xs">
+        <span className="font-semibold text-foreground">{s.name}</span> <span className="italic text-muted-foreground">{s.sci}</span>
+        <span className="block text-muted-foreground">{s.view}</span>
+      </figcaption>
+    </figure>
+  );
+}
 
 export function ConfusionsSection() {
   return (
@@ -17,23 +46,20 @@ export function ConfusionsSection() {
         <h2 className="mb-2 text-center font-[family-name:var(--font-heading)] text-xl font-semibold text-foreground sm:text-2xl">
           Common Mushroom Confusions
         </h2>
-        <p className="mb-8 text-center text-sm text-muted-foreground">
-          These mistakes happen every season. Our scanner flags them automatically.
+        <p className="mb-4 text-center text-sm text-muted-foreground">These mix-ups happen every season. Compare the reference photos side by side.</p>
+        <p className="mx-auto mb-6 max-w-3xl rounded-lg border border-red-900/50 bg-red-950/30 px-3 py-2 text-center text-xs font-medium text-foreground/90">
+          ⚠ Reference photos only. Do not use this comparison to decide whether to eat a wild mushroom.
         </p>
-        <div className="mx-auto grid max-w-2xl gap-3 sm:grid-cols-2">
-          {confusions.map((c) => (
-            <div
-              key={c.safe}
-              className="flex items-center gap-3 rounded-xl border border-border/50 bg-card px-4 py-3"
-            >
-              <AlertTriangle className={`h-5 w-5 shrink-0 ${c.danger === "deadly" ? "text-red-400" : "text-amber-400"}`} />
-              <div className="text-sm">
-                <span className="font-medium text-foreground">{c.safe}</span>
-                <span className="text-muted-foreground"> → often confused with </span>
-                <span className={`font-medium ${c.danger === "deadly" ? "text-red-400" : "text-amber-400"}`}>
-                  {c.dangerous}
-                </span>
-              </div>
+        <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2">
+          {pairs.map((p) => (
+            <div key={p.a.slug} className="rounded-xl border border-border/50 bg-card p-3">
+              <div className="grid grid-cols-2 gap-2"><Photo s={p.a} /><Photo s={p.b} /></div>
+              <a
+                href={p.compare ? `${G}/compare/${p.compare}?utm_source=app&utm_medium=confusions` : `${G}/mushrooms/${p.b.slug}?utm_source=app&utm_medium=confusions#look-alikes`}
+                target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline"
+              >
+                {p.compare ? "See the full comparison →" : `How to tell ${p.b.name} apart →`}
+              </a>
             </div>
           ))}
         </div>
