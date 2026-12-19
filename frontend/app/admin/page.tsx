@@ -310,8 +310,8 @@ function TrafficChart({ data }: { data: DailyPageView[] }) {
           {points.filter((p) => p.count > 0).map((p) => (
             <circle key={p.day} cx={p.x} cy={p.y} r="2.5" className="fill-primary" />
           ))}
-          {points.filter((_, i) => i % 7 === 0 || i === points.length - 1).map((p) => (
-            <text key={p.day} x={p.x} y={H - 2} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+          {points.filter((_, i) => (points.length - 1 - i) % 7 === 0).map((p, i, arr) => (
+            <text key={p.day} x={i === arr.length - 1 ? p.x - 4 : p.x} y={H - 2} textAnchor={i === arr.length - 1 ? "end" : "middle"} className="fill-muted-foreground text-[9px]">
               {new Date(p.day + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}
             </text>
           ))}
@@ -915,15 +915,15 @@ export default function AdminPage() {
                 const contact = f.email || f.user_email || null;
                 return (
                   <div key={f.id} className="rounded-lg border border-border/30 bg-muted/10 p-4">
-                    <div className="mb-2 flex items-start justify-between gap-3">
-                      <div>
+                    <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                      <div className="min-w-0 break-words [overflow-wrap:anywhere]">
                         <span className="font-medium text-foreground">{from}</span>
-                        {contact && <span className="ml-2 text-xs text-muted-foreground">{contact}</span>}
+                        {contact && contact !== from && <span className="ml-2 text-xs text-muted-foreground">{contact}</span>}
                         {f.also_email === 1 && (
                           <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">wants reply</span>
                         )}
                       </div>
-                      <span className="shrink-0 text-xs text-muted-foreground">
+                      <span className="text-xs text-muted-foreground sm:shrink-0">
                         {new Date(f.created_at).toLocaleString()}
                       </span>
                     </div>
