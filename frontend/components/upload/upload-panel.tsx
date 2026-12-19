@@ -1,5 +1,6 @@
 "use client";
 
+import { NeverEatNote } from "@/components/results/never-eat-note";
 import { Button } from "@/components/ui/button";
 import { Search, RotateCcw, Loader2, Sparkles, Zap, Shield } from "lucide-react";
 import { useUpgrade } from "@/hooks/use-upgrade";
@@ -66,6 +67,9 @@ export function UploadPanel({
             New Scan
           </Button>
         )}
+      </div>
+      <div className="mx-auto max-w-md">
+        <NeverEatNote />
       </div>
       {statusText && (
         <p className="text-center text-sm text-muted-foreground" role="status" aria-live="polite">
