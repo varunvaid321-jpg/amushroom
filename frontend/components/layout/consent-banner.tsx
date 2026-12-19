@@ -26,11 +26,11 @@ export function ConsentBanner() {
   return (
     <div role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-lg rounded-xl border border-border bg-background/95 p-4 text-sm shadow-xl backdrop-blur sm:inset-x-auto sm:right-4">
       <p className="text-foreground/90">
-        We&apos;d like to use Google Analytics cookies to understand how people use Orangutany Mushroom ID..
+        Mind if we use a few analytics cookies to see how Orangutany Mushroom ID gets used?
       </p>
       <div className="mt-3 flex justify-end gap-2">
-        <button onClick={() => choose(false)} className="min-h-[40px] rounded-full border border-border px-4 font-semibold text-foreground hover:bg-muted/50">Decline</button>
-        <button onClick={() => choose(true)} className="min-h-[40px] rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90">Accept</button>
+        <button onClick={() => choose(false)} className="min-h-[40px] rounded-full border border-border px-4 font-semibold text-foreground hover:bg-muted/50">No thanks</button>
+        <button onClick={() => choose(true)} className="min-h-[40px] rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90">Sure</button>
       </div>
     </div>
   );
