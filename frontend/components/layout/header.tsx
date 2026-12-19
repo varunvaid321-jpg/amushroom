@@ -11,6 +11,9 @@ import { Menu, X, MessageSquare, BookOpen, Sparkles, Crown } from "lucide-react"
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
 import { scrollToId } from "@/lib/scroll";
 import { useUpgrade } from "@/hooks/use-upgrade";
+import { Fraunces } from "next/font/google";
+
+const wordmark = Fraunces({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
 export function Header() {
   const { user, isAdmin, loading, logout, openAuthModal } = useAuth();
@@ -37,35 +40,35 @@ export function Header() {
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="p-2 text-muted-foreground hover:text-foreground transition-colors"
+            className="p-2 max-[399px]:p-1.5 text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Menu"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <Link href="/" className="flex items-center gap-2" aria-label="Orangutany Mushroom ID home">
+          <Link href="/" className="flex min-w-0 items-end gap-1 min-[400px]:gap-1.5 sm:gap-3" aria-label="Orangutany Mushroom ID home">
             <Image
               src="/images/logo.png"
               alt="Orangutany"
               width={160}
               height={40}
-              className="h-10 w-auto"
+              className="h-6 w-auto min-[400px]:h-8 sm:h-10"
               priority
             />
-            <span className="whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary sm:text-xs">
+            <span className={`${wordmark.className} whitespace-nowrap pb-[2px] text-[12px] min-[400px]:text-[15px] font-semibold leading-none text-[#f3ead6] sm:pb-[3px] sm:text-[24px]`}>
               Mushroom ID
             </span>
           </Link>
           {!isHome && (
             <Link
               href="/"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               Back to Identify
             </Link>
           )}
           <a
             href="https://guide.orangutany.com/mushrooms"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           >
             <BookOpen className="h-3.5 w-3.5" />
             Learn About Mushrooms
@@ -118,11 +121,11 @@ export function Header() {
             </div>
           ) : (
             <>
-              <button onClick={() => openAuthModal("login")} className="text-sm text-muted-foreground hover:text-foreground">
+              <button onClick={() => openAuthModal("login")} className="hidden min-[440px]:inline text-sm text-muted-foreground hover:text-foreground">
                 Log in
               </button>
-              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => openAuthModal("register")}>
-                Sign Up Free
+              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 max-[399px]:h-8 max-[399px]:px-2.5 max-[399px]:text-xs" onClick={() => openAuthModal("register")}>
+                <span className="min-[400px]:hidden">Sign up</span><span className="hidden min-[400px]:inline">Sign Up Free</span>
               </Button>
             </>
           )}
@@ -140,6 +143,14 @@ export function Header() {
               >
                 Scan Photo
               </button>
+              {!user && (
+                <button
+                  onClick={() => { setMenuOpen(false); openAuthModal("login"); }}
+                  className="min-[440px]:hidden w-full text-left px-3 py-2.5 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-muted/30 rounded-lg transition-colors"
+                >
+                  Log in
+                </button>
+              )}
               {(!user || showUpgrade) && (
                 <button
                   onClick={() => { setMenuOpen(false); openUpgrade(); }}
