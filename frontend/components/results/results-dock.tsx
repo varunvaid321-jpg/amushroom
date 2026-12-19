@@ -1,5 +1,6 @@
 "use client";
 
+import { NeverEatNote } from "./never-eat-note";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Microscope, Lock, ArrowLeft, BookOpen, CheckCircle2, Share2 } from "lucide-react";
 import type { Match, UploadGuidance } from "@/lib/api";
@@ -87,6 +88,7 @@ export function ResultsDock({
           <p className="text-sm text-muted-foreground">
             No confident matches found. Try uploading clearer photos from multiple angles.
           </p>
+          <div className="mt-4 px-4"><NeverEatNote tone="strong">No match is not a safe result. Never eat a wild mushroom based on a photo or an app.</NeverEatNote></div>
         </div>
       </div>
     );
@@ -192,6 +194,14 @@ export function ResultsDock({
           {qualityNotice}
         </div>
       )}
+
+      <div className="max-w-lg mx-auto">
+        {(viableMatches[0]?.score ?? 0) < 70 ? (
+          <NeverEatNote tone="strong">Tentative result: the model is unsure. Treat these as leads to check against the look-alikes, never as a reason to eat a mushroom.</NeverEatNote>
+        ) : (
+          <NeverEatNote>Match scores are the model&apos;s estimate. Never eat a wild mushroom based on a photo or an app result.</NeverEatNote>
+        )}
+      </div>
 
       {/* Cards — single column, panel expands directly below its card */}
       <div className="max-w-lg mx-auto space-y-3">

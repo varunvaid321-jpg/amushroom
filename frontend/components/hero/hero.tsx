@@ -16,7 +16,7 @@ export function Hero() {
           <span className="text-primary">From a Photo</span>
         </h1>
         <p className="mb-6 max-w-lg text-lg text-muted-foreground">
-          Scan a mushroom and get possible matches, confidence scores, and
+          Scan a mushroom and get possible matches, model match scores, and
           dangerous look-alikes in seconds.
         </p>
         <Button

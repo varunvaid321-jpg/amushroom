@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { Match } from "@/lib/api";
 import { PoisonHelp } from "./poison-help";
+import { ShareResult } from "./share-result";
 import {
   chipVariant,
   confidenceColor,
@@ -102,6 +103,10 @@ export function ProfilePanel({
             </ul>
           </div>
         )}
+
+        <div className="flex justify-end">
+          <ShareResult name={match.commonName || match.scientificName} sci={match.scientificName} guideUrl={match.guideUrl} />
+        </div>
 
         {/* Guide Link — prominent CTA when guide page exists */}
         {match.guideUrl && (
