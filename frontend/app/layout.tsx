@@ -1,3 +1,5 @@
+import { GA_ID, CF_BEACON } from "@/lib/analytics-config";
+import { ConsentBanner } from "@/components/layout/consent-banner";
 import type { Metadata } from "next";
 import { Manrope, Sora } from "next/font/google";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -98,6 +100,27 @@ export default function RootLayout({
             />
           </>
         )}
+        {GA_ID && (
+          <>
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH']});
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+try{var c=localStorage.getItem('orangutany_consent');if(c)gtag('consent','update',{analytics_storage:c});}catch(e){}
+gtag('js',new Date());gtag('config','${GA_ID}');`,
+              }}
+            />
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+          </>
+        )}
+        {CF_BEACON && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: CF_BEACON })}
+          />
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -170,6 +193,7 @@ export default function RootLayout({
             <UpgradeModal />
           </UpgradeProvider>
         </AuthProvider>
+        <ConsentBanner />
       </body>
     </html>
   );
