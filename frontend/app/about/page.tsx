@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About Orangutany",
   description:
-    "Orangutany takes the guesswork out of mushroom identification. Upload a photo and get species matches, distribution maps, and seasonality. Built in Canada. Think global, forage local.",
+    "Orangutany suggests possible matches for a mushroom photo, with distribution maps, seasonality and look-alikes. Built in Canada. Think global, forage local.",
   alternates: { canonical: "/about" },
 };
 
@@ -21,9 +21,9 @@ export default function AboutPage() {
             About Orangutany
           </h1>
           <p className="text-lg leading-relaxed">
-            Orangutany takes the guesswork out of mushroom identification. Snap a
-            photo and instantly get species matches with confidence scores,
-            edibility info, and look-alike warnings.
+            Orangutany suggests possible matches for your mushroom photos, with
+            confidence scores, edibility notes and look-alikes to compare. It
+            helps you learn; it never decides whether a mushroom is safe to eat.
           </p>
 
           <div className="space-y-4">

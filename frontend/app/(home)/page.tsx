@@ -18,6 +18,7 @@ import { Sparkles, X } from "lucide-react";
 import { AfterScanSection } from "@/components/hero/after-scan-section";
 import { ConfusionsSection } from "@/components/hero/confusions-section";
 import { LearnSection } from "@/components/hero/learn-section";
+import { InSeasonSection } from "@/components/hero/in-season-section";
 
 export default function Home() {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -152,6 +153,7 @@ export default function Home() {
         </Container>
       </section>
       <AfterScanSection />
+      <InSeasonSection />
       <ConfusionsSection />
       <LearnSection />
       <div id="library" className="scroll-mt-[72px]">

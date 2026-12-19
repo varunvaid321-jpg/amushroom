@@ -17,7 +17,7 @@ const cards = [
   {
     icon: ShieldAlert,
     title: "Safety Notes",
-    desc: "Edibility, toxicity, and caution guidance for every match. No guesswork.",
+    desc: "Edibility, toxicity and caution notes for every match, with look-alikes to compare.",
   },
 ];
 
@@ -29,7 +29,7 @@ export function AfterScanSection() {
           What you see after a scan
         </h2>
         <p className="mb-8 text-center text-sm text-muted-foreground">
-          Every result gives you the context to make a safe decision.
+          Every result gives you possible matches and the context to compare them. It is not a safety decision.
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
           {cards.map((c) => (
