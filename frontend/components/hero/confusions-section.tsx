@@ -17,7 +17,7 @@ const pairs: { a: Side; b: Side; compare?: string }[] = [
     b: { name: "Funeral Bell", sci: "Galerina marginata", slug: "galerina-marginata", img: "01-field.jpg", edibility: "deadly", view: "Field cluster" } },
 ];
 const MARK = {
-  edible: { t: "✓ Edible", c: "bg-green-700 text-white" },
+  edible: { t: "Edible species", c: "bg-zinc-800 text-foreground/85" },
   "edible-with-caution": { t: "! Edible with caution", c: "bg-amber-500 text-black" },
   toxic: { t: "⚠ Toxic: poisonous", c: "bg-red-600 text-white" },
   deadly: { t: "⚠ Deadly: poisonous", c: "bg-red-800 text-white" },
@@ -29,8 +29,8 @@ function Photo({ s }: { s: Side }) {
     <figure className="min-w-0">
       <a href={`${G}/mushrooms/${s.slug}?utm_source=app&utm_medium=confusions`} target="_blank" rel="noopener noreferrer" className="relative block overflow-hidden rounded-lg bg-muted">
         <img src={`${G}/images/species/${s.slug}/${s.img}`} alt={`${s.name} (${s.sci}), ${s.view.toLowerCase()}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-        <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold sm:text-[11px] ${m.c}`}>{m.t}</span>
       </a>
+      <p className={`m-0 mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold sm:text-[11px] ${m.c}`}>{m.t}</p>
       <figcaption className="mt-1.5 text-xs">
         <span className="font-semibold text-foreground">{s.name}</span> <span className="italic text-muted-foreground">{s.sci}</span>
         <span className="block text-muted-foreground">{s.view}</span>
