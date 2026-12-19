@@ -16,6 +16,7 @@ interface UploadPanelProps {
   limit?: number | null;
   tier?: string;
   quotaBlocked?: boolean;
+  quotaReason?: string | null;
 }
 
 export function UploadPanel({
@@ -28,6 +29,7 @@ export function UploadPanel({
   limit,
   tier,
   quotaBlocked,
+  quotaReason,
 }: UploadPanelProps) {
   const { openUpgrade } = useUpgrade();
   const { openAuthModal } = useAuth();
@@ -88,7 +90,9 @@ export function UploadPanel({
       {quotaBlocked && tier === "anonymous" && (
         <div className="mx-auto max-w-sm rounded-xl border border-primary/30 bg-primary/5 p-5 text-center">
           <Sparkles className="mx-auto mb-2 h-5 w-5 text-primary" />
-          <p className="mb-1 text-sm font-semibold text-foreground">You&apos;ve used all free scans</p>
+          <p className="mb-1 text-sm font-semibold text-foreground">
+            {quotaReason === "daily_cap" ? "Free scans are busy today" : "You’ve used all free scans"}
+          </p>
           <p className="mb-3 text-xs text-muted-foreground">Create a free account to get daily scans, or go Pro for the full experience.</p>
           <button
             onClick={() => openAuthModal("register")}

@@ -382,6 +382,7 @@ export default function AdminPage() {
   const [newsletterSubs, setNewsletterSubs] = useState<NewsletterSub[]>([]);
   const [newsletterCount, setNewsletterCount] = useState(0);
   const [scanLog, setScanLog] = useState<ScanLogEntry[]>([]);
+  const [credits, setCredits] = useState<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeKpi, setActiveKpi] = useState<string | null>(null);
   const [healthBanner, setHealthBanner] = useState<{ uptime: number; dbReady: boolean; dbError: string | null } | null>(null);
@@ -399,6 +400,7 @@ export default function AdminPage() {
       adminFetch<{ feedback: FeedbackRow[] }>("feedback").then((r) => setFeedback(r.feedback)).catch(() => {}),
       adminFetch<{ subscribers: NewsletterSub[]; activeSubscribers: number }>("newsletter").then((r) => { setNewsletterSubs(r.subscribers); setNewsletterCount(r.activeSubscribers); }).catch(() => {}),
       adminFetch<{ scans: ScanLogEntry[] }>("scan-log?limit=200").then((r) => setScanLog(r.scans)).catch(() => {}),
+      adminFetch<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] }>("scan-credits").then(setCredits).catch(() => {}),
       fetch("/api/ping").then(r => r.json()).then((d: { ok: boolean; dbReady: boolean; dbError: string | null; uptime: number }) => {
         if (!d.ok || !d.dbReady || d.uptime < 3600) setHealthBanner({ uptime: d.uptime, dbReady: d.dbReady, dbError: d.dbError });
       }).catch(() => setHealthBanner({ uptime: 0, dbReady: false, dbError: "Backend unreachable" })),
@@ -715,6 +717,45 @@ export default function AdminPage() {
           {/* Event breakdown — vertical bar chart */}
           <Section title="Activity Breakdown" subtitle="Last 200 events by type">
             <BarChart items={eventBarItems} />
+          </Section>
+
+          {/* Paid identification usage */}
+          <Section title="Scan Credits" subtitle="Paid identification calls (Kindwise), by who scanned">
+            {credits && credits.tiers.length ? (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <th className="pb-2 font-medium">Who</th>
+                    <th className="pb-2 font-medium text-right">Calls today</th>
+                    <th className="pb-2 font-medium text-right">Calls this month</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {["anonymous", "free", "pro"].map((t) => {
+                    const row = credits.tiers.find((x) => x.tier === t);
+                    return (
+                      <tr key={t} className="border-t border-border/30">
+                        <td className="py-1.5 text-foreground">{t === "anonymous" ? "Not signed up" : t === "free" ? "Free accounts" : "Pro"}</td>
+                        <td className="py-1.5 text-right tabular-nums">{row?.callsToday ?? 0}</td>
+                        <td className="py-1.5 text-right tabular-nums">{row?.callsMonth ?? 0}</td>
+                      </tr>
+                    );
+                  })}
+                  <tr className="border-t border-border/50 font-semibold">
+                    <td className="py-1.5">Total</td>
+                    <td className="py-1.5 text-right tabular-nums">{credits.tiers.reduce((a, x) => a + x.callsToday, 0)}</td>
+                    <td className="py-1.5 text-right tabular-nums">{credits.tiers.reduce((a, x) => a + x.callsMonth, 0)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            ) : (
+              <p className="text-sm text-muted-foreground">No paid calls recorded yet (counting starts with this release).</p>
+            )}
+            {credits && (
+              <p className="mt-3 text-[11px] text-muted-foreground/70">
+                Not-signed-up scans today: {credits.tiers.find((x) => x.tier === "anonymous")?.scansToday ?? 0} of {credits.anonDailyCap} daily cap
+              </p>
+            )}
           </Section>
 
           {/* Bot vs Real */}

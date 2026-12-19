@@ -12,6 +12,8 @@ const client = createClient({
 const ANON_SCAN_LIMIT = Number(process.env.ANON_SCAN_LIMIT || 3);
 const FREE_SCAN_LIMIT = Number(process.env.FREE_SCAN_LIMIT || 5);
 const PRO_SCAN_DAILY_LIMIT = Number(process.env.PRO_SCAN_DAILY_LIMIT || 50);
+// Combined daily budget for ALL not-signed-up scans (protects identification credits).
+const ANON_DAILY_CAP = Number(process.env.ANON_DAILY_CAP || 50);
 const HOURLY_SCAN_LIMIT = Number(process.env.HOURLY_SCAN_LIMIT || 15);
 const IP_DAILY_SCAN_LIMIT = Number(process.env.IP_DAILY_SCAN_LIMIT || 60);
 const ABUSE_FLAG_THRESHOLD = Number(process.env.ABUSE_FLAG_THRESHOLD || 30);
@@ -117,6 +119,16 @@ const dbReady = (async () => {
     ip TEXT PRIMARY KEY,
     count INTEGER NOT NULL DEFAULT 0,
     first_scan_at TEXT NOT NULL
+  )`);
+
+  // Per-day identification usage by tier. "scans" for anonymous is also the
+  // reservation counter for ANON_DAILY_CAP; "calls" counts paid Kindwise requests.
+  await client.execute(`CREATE TABLE IF NOT EXISTS kindwise_usage (
+    day TEXT NOT NULL,
+    tier TEXT NOT NULL,
+    scans INTEGER NOT NULL DEFAULT 0,
+    calls INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, tier)
   )`);
 
   await client.execute(`CREATE TABLE IF NOT EXISTS feedback (
@@ -812,6 +824,137 @@ async function recordAnonScan(ip) {
   });
 }
 
+// ─── Scan credit safety ──────────────────────────────────────────────────────
+// Every reservation is a single atomic statement: the row only moves when it is
+// still under the limit, so simultaneous requests cannot slip past a check.
+
+async function reserveAnonKey(key, limit) {
+  const result = await client.execute({
+    sql: `INSERT INTO scan_quotas (ip, count, first_scan_at) VALUES (?, 1, ?)
+          ON CONFLICT(ip) DO UPDATE SET count = count + 1 WHERE count < ?
+          RETURNING count`,
+    args: [key, nowIso(), limit]
+  });
+  return result.rows.length > 0 && limit > 0;
+}
+
+async function releaseAnonKey(key) {
+  await client.execute({
+    sql: 'UPDATE scan_quotas SET count = count - 1 WHERE ip = ? AND count > 0',
+    args: [key]
+  });
+}
+
+/** Max used across all keys (IP, device ids) for a not-signed-up visitor. */
+async function checkAnonQuotaKeys(keys) {
+  let used = 0;
+  for (const key of keys) {
+    const r = await client.execute({ sql: 'SELECT count FROM scan_quotas WHERE ip = ?', args: [key] });
+    if (r.rows[0]) used = Math.max(used, Number(r.rows[0].count));
+  }
+  const capReached = await isAnonDailyCapReached();
+  return { used, limit: ANON_SCAN_LIMIT, exceeded: used >= ANON_SCAN_LIMIT || capReached, capReached };
+}
+
+/**
+ * Reserve one not-signed-up scan on every key AND the combined daily budget.
+ * Returns { ok, reason }; on failure nothing stays reserved.
+ */
+async function reserveAnonScan(keys, { limit = ANON_SCAN_LIMIT, dailyCap = ANON_DAILY_CAP } = {}) {
+  const taken = [];
+  for (const key of keys) {
+    if (!(await reserveAnonKey(key, limit))) {
+      for (const k of taken) await releaseAnonKey(k);
+      return { ok: false, reason: 'limit' };
+    }
+    taken.push(key);
+  }
+  const day = todayDateStr();
+  const capRes = await client.execute({
+    sql: `INSERT INTO kindwise_usage (day, tier, scans, calls) VALUES (?, 'anonymous', 1, 0)
+          ON CONFLICT(day, tier) DO UPDATE SET scans = scans + 1 WHERE scans < ?
+          RETURNING scans`,
+    args: [day, dailyCap]
+  });
+  if (!capRes.rows.length || dailyCap <= 0) {
+    if (capRes.rows.length) await client.execute({ sql: `UPDATE kindwise_usage SET scans = scans - 1 WHERE day = ? AND tier = 'anonymous' AND scans > 0`, args: [day] });
+    for (const k of taken) await releaseAnonKey(k);
+    return { ok: false, reason: 'daily_cap' };
+  }
+  return { ok: true, reason: null, keys: taken, day };
+}
+
+async function releaseAnonScan(reservation) {
+  if (!reservation?.ok) return;
+  for (const k of reservation.keys) await releaseAnonKey(k);
+  await client.execute({
+    sql: `UPDATE kindwise_usage SET scans = scans - 1 WHERE day = ? AND tier = 'anonymous' AND scans > 0`,
+    args: [reservation.day]
+  });
+}
+
+async function isAnonDailyCapReached(dailyCap = ANON_DAILY_CAP) {
+  const r = await client.execute({
+    sql: `SELECT scans FROM kindwise_usage WHERE day = ? AND tier = 'anonymous'`,
+    args: [todayDateStr()]
+  });
+  return (r.rows[0] ? Number(r.rows[0].scans) : 0) >= dailyCap;
+}
+
+/** Atomically take one of a signed-in user's daily scans. */
+async function reserveUserScan(userId, limit) {
+  const today = todayDateStr();
+  const result = await client.execute({
+    sql: `UPDATE users
+          SET scans_today = CASE WHEN scans_today_date = ? THEN scans_today + 1 ELSE 1 END,
+              scans_today_date = ?
+          WHERE id = ? AND (scans_today_date IS NULL OR scans_today_date != ? OR scans_today < ?)
+          RETURNING scans_today`,
+    args: [today, today, Number(userId), today, limit]
+  });
+  return result.rows.length > 0 && limit > 0 ? { ok: true, day: today } : { ok: false };
+}
+
+async function releaseUserScan(userId, reservation) {
+  if (!reservation?.ok) return;
+  await client.execute({
+    sql: 'UPDATE users SET scans_today = scans_today - 1 WHERE id = ? AND scans_today_date = ? AND scans_today > 0',
+    args: [Number(userId), reservation.day]
+  });
+}
+
+/** Count paid identification requests (and completed scans for signed-in tiers). */
+async function recordKindwiseUsage(tier, { calls = 0, scans = 0 } = {}) {
+  await client.execute({
+    sql: `INSERT INTO kindwise_usage (day, tier, scans, calls) VALUES (?, ?, ?, ?)
+          ON CONFLICT(day, tier) DO UPDATE SET scans = scans + excluded.scans, calls = calls + excluded.calls`,
+    args: [todayDateStr(), tier, scans, calls]
+  });
+}
+
+async function getKindwiseUsage() {
+  const today = todayDateStr();
+  const month = today.slice(0, 7);
+  const r = await client.execute({
+    sql: `SELECT tier,
+                 SUM(CASE WHEN day = ? THEN calls ELSE 0 END) AS calls_today,
+                 SUM(CASE WHEN day = ? THEN scans ELSE 0 END) AS scans_today,
+                 SUM(calls) AS calls_month, SUM(scans) AS scans_month
+          FROM kindwise_usage WHERE substr(day, 1, 7) = ? GROUP BY tier`,
+    args: [today, today, month]
+  });
+  return {
+    anonDailyCap: ANON_DAILY_CAP,
+    tiers: r.rows.map((x) => ({
+      tier: x.tier,
+      callsToday: Number(x.calls_today || 0),
+      scansToday: Number(x.scans_today || 0),
+      callsMonth: Number(x.calls_month || 0),
+      scansMonth: Number(x.scans_month || 0)
+    }))
+  };
+}
+
 async function checkUserQuota(userId) {
   const result = await client.execute({
     sql: 'SELECT scans_today, scans_today_date, tier FROM users WHERE id = ?',
@@ -1203,6 +1346,15 @@ module.exports = {
   deleteExpiredResetTokens,
   updateUploadStory,
   checkAnonQuota,
+  checkAnonQuotaKeys,
+  reserveAnonScan,
+  releaseAnonScan,
+  isAnonDailyCapReached,
+  reserveUserScan,
+  releaseUserScan,
+  recordKindwiseUsage,
+  getKindwiseUsage,
+  ANON_DAILY_CAP,
   recordAnonScan,
   checkUserQuota,
   recordUserScan,
