@@ -600,7 +600,7 @@
       },
       {
         "name": "Purple-Spored Puffball (Calvatia cyathiformis)",
-        "slug": null,
+        "slug": "calvatia-cyathiformis",
         "imageUrl": null,
         "distinction": "A close relative that's also edible when young."
       }
@@ -1296,7 +1296,7 @@
     "lookAlikes": [
       {
         "name": "Artist's Conk (Ganoderma applanatum)",
-        "slug": null,
+        "slug": "ganoderma-applanatum",
         "imageUrl": null,
         "distinction": "Flatter, harder, and lacks the glossy lacquered surface of Reishi."
       },
@@ -3469,6 +3469,106 @@
         "slug": null,
         "imageUrl": null,
         "distinction": "Bright yellow to deep orange, with a rubbery jelly-like texture — nothing like the hard, black, carbonaceous surface of Xylaria."
+      }
+    ]
+  },
+  "agrocybe pediades": {
+    "slug": "agrocybe-pediades",
+    "commonName": "Common Fieldcap",
+    "heroImage": "https://guide.orangutany.com/images/species/agrocybe-pediades/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "Spring Fieldcap (Agrocybe praecox)",
+        "slug": "agrocybe-praecox",
+        "imageUrl": "https://guide.orangutany.com/images/species/agrocybe-praecox/01-field.jpg",
+        "distinction": "Larger (3-8 cm cap), paler cream to buff, with a distinct membranous ring on the stem."
+      },
+      {
+        "name": "Funeral Bell (Galerina marginata)",
+        "slug": "galerina-marginata",
+        "imageUrl": "https://guide.orangutany.com/images/species/galerina-marginata/01-field.jpg",
+        "distinction": "Deadly."
+      },
+      {
+        "name": "Brown Mottlegill (Panaeolina foenisecii)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "The classic lawnmower's mushroom."
+      }
+    ]
+  },
+  "psathyrella candolleana": {
+    "slug": "psathyrella-candolleana",
+    "commonName": "Pale Brittlestem",
+    "heroImage": "https://guide.orangutany.com/images/species/psathyrella-candolleana/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "Glistening Inkcap (Coprinellus micaceus)",
+        "slug": "coprinellus-micaceus",
+        "imageUrl": "https://guide.orangutany.com/images/species/coprinellus-micaceus/05-close-up.jpg",
+        "distinction": "Grows in similar tufts on buried wood, but has a tawny, finely grooved cap dusted with glistening granules, and its gills turn black and liquefy."
+      },
+      {
+        "name": "Sulphur Tuft (Hypholoma fasciculare)",
+        "slug": "hypholoma-fasciculare",
+        "imageUrl": "https://guide.orangutany.com/images/species/hypholoma-fasciculare/01-field.jpg",
+        "distinction": "Toxic."
+      },
+      {
+        "name": "Spring Fieldcap (Agrocybe praecox)",
+        "slug": "agrocybe-praecox",
+        "imageUrl": "https://guide.orangutany.com/images/species/agrocybe-praecox/01-field.jpg",
+        "distinction": "Cream to buff cap with a membranous ring and a firmer, non-brittle stem."
+      }
+    ]
+  },
+  "macrolepiota dolichaula": {
+    "slug": "macrolepiota-dolichaula",
+    "commonName": "Long-stemmed Parasol",
+    "heroImage": "https://guide.orangutany.com/images/species/macrolepiota-dolichaula/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "False Parasol (Chlorophyllum molybdites)",
+        "slug": "chlorophyllum-molybdites",
+        "imageUrl": "https://guide.orangutany.com/images/species/chlorophyllum-molybdites/01-field.jpg",
+        "distinction": "Toxic and very common in warm-climate lawns."
+      },
+      {
+        "name": "Parasol Mushroom (Macrolepiota procera)",
+        "slug": "macrolepiota-procera",
+        "imageUrl": "https://guide.orangutany.com/images/species/macrolepiota-procera/01-field-habitat.jpg",
+        "distinction": "The temperate parasol of Europe and North America."
+      },
+      {
+        "name": "Shaggy Parasol (Chlorophyllum rhacodes)",
+        "slug": "chlorophyllum-rhacodes",
+        "imageUrl": "https://guide.orangutany.com/images/species/chlorophyllum-rhacodes/01-growth-stages.jpg",
+        "distinction": "Shorter, stockier stem without snakeskin pattern; coarse, shaggy cap scales; flesh turns orange-red to brown when cut."
+      }
+    ]
+  },
+  "trichaptum biforme": {
+    "slug": "trichaptum-biforme",
+    "commonName": "Violet-toothed Polypore",
+    "heroImage": "https://guide.orangutany.com/images/species/trichaptum-biforme/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "Turkey Tail (Trametes versicolor)",
+        "slug": "trametes-versicolor",
+        "imageUrl": "https://guide.orangutany.com/images/species/trametes-versicolor/01-top-view.jpg",
+        "distinction": "Similar zoned, hairy caps, but the pore surface is white to cream with tiny round pores that never turn purple or break into teeth."
+      },
+      {
+        "name": "Purplepore Bracket (Trichaptum abietinum)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Nearly identical but grows on dead conifers (pine, spruce, fir) and forms smaller, crowded brackets."
+      },
+      {
+        "name": "False Turkey Tail (Stereum ostrea)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Zoned, colourful caps, but the underside is completely smooth with no pores or teeth."
       }
     ]
   }

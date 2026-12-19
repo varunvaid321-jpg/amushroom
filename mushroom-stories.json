@@ -2198,5 +2198,13 @@
   "rubroboletus satanas": {
     "commonName": "Satan's Bolete",
     "story": "With its blood-red pores and sinister name, this bolete has terrified foragers since it was first described in 1831. Despite its dramatic reputation, it causes severe gastrointestinal distress rather than death. In parts of Italy and southern Europe, inexperienced foragers still occasionally mistake young specimens for edible porcini."
+  },
+  "agrocybe pediades": {
+    "commonName": "Common Fieldcap",
+    "story": "One of the most widespread lawn mushrooms on Earth, recorded on every continent except Antarctica; its name means \"field head of the plains\"."
+  },
+  "macrolepiota dolichaula": {
+    "commonName": "Long-stemmed Parasol",
+    "story": "Its name means \"long stem\" in Greek. It looks almost identical to the toxic green-spored false parasol, so a white spore print is the key check."
   }
 }
