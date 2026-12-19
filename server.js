@@ -2142,6 +2142,17 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Newsletter unsubscribe — simple GET with email param (for email link clicks)
+  // One-click unsubscribe (RFC 8058): mail providers POST to the List-Unsubscribe URL.
+  if (req.method === 'POST' && url.pathname === '/api/newsletter/unsubscribe') {
+    const email = url.searchParams.get('email');
+    if (email) {
+      try { await unsubscribeNewsletter(email); } catch (err) { console.error('[newsletter] one-click unsubscribe error:', err); }
+    }
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Unsubscribed');
+    return;
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/newsletter/unsubscribe') {
     const email = url.searchParams.get('email');
     if (!email) {
