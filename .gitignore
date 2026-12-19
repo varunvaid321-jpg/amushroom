@@ -11,3 +11,6 @@ tests/screenshots/*.png
 tests/screenshots/FAIL-*.png
 /auth
 /auth-wal
+
+# Local DB backups — contain PII and password hashes, never commit
+backups/
