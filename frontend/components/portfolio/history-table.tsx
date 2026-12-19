@@ -242,7 +242,7 @@ function HistoryRow({
             <img
               src={upload.coverImageUrl}
               alt=""
-              className="h-8 w-8 rounded object-cover"
+              className="h-8 w-8 rounded object-contain bg-black/40"
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           ) : (

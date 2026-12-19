@@ -618,7 +618,7 @@ export default function AdminPage() {
                             {s.uploadId && (
                               <button className="shrink-0" onClick={() => window.open(`/api/uploads/${s.uploadId}/cover-image`, '_blank')}>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={`/api/uploads/${s.uploadId}/cover-image`} alt={s.species || "Scan"} className="h-8 w-8 rounded object-cover border border-border/30 cursor-pointer hover:ring-2 hover:ring-primary/50" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                                <img src={`/api/uploads/${s.uploadId}/cover-image`} alt={s.species || "Scan"} className="h-8 w-8 rounded object-contain bg-black/40 border border-border/30 cursor-pointer hover:ring-2 hover:ring-primary/50" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                               </button>
                             )}
                             <div className="min-w-0">

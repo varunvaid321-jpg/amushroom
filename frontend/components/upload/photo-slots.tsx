@@ -91,7 +91,7 @@ function Slot({
           <img
             src={displayPreview}
             alt={label}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-contain bg-black/40"
           />
           <button
             onClick={onRemove}

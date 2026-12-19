@@ -75,7 +75,7 @@ export default function AdminScansPage() {
                 <img
                   src={s.thumbnail}
                   alt={s.primaryMatch || "Scan"}
-                  className="aspect-square w-full object-cover"
+                  className="aspect-square w-full object-contain bg-black/40"
                   onError={(e) => { (e.target as HTMLImageElement).parentElement!.innerHTML = '<div class="aspect-square w-full bg-muted/20 flex items-center justify-center text-muted-foreground text-xs">No image</div>'; }}
                 />
               ) : (

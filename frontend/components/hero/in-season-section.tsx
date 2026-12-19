@@ -47,7 +47,7 @@ export function InSeasonSection() {
           <li key={s.slug} className="overflow-hidden rounded-xl border border-border bg-card">
             <a href={`https://guide.orangutany.com/mushrooms/${s.slug}?utm_source=app&utm_medium=in_season`} target="_blank" rel="noopener noreferrer" className="block">
               <div className="relative aspect-[3/2] bg-muted">
-                {s.img && <img src={s.img} alt={`${s.name} (${s.sci})`} loading="lazy" className="h-full w-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />}
+                {s.img && <img src={s.img} alt={`${s.name} (${s.sci})`} loading="lazy" className="h-full w-full object-contain bg-black/40" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />}
               </div>
               <div className="p-3">
                 {LABEL[s.edibility] && (

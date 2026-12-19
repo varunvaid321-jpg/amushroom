@@ -224,7 +224,7 @@ function SectionImage({ src, alt, caption }: { src: string; alt: string; caption
       <img
         src={src}
         alt={alt}
-        className="w-full object-cover"
+        className="w-full object-contain bg-black/40"
         style={{ maxHeight: "360px" }}
         loading="lazy"
       />
