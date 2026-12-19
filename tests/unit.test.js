@@ -1610,3 +1610,16 @@ test('server: accepts one-click POST unsubscribe', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
   assert.ok(src.includes("req.method === 'POST' && url.pathname === '/api/newsletter/unsubscribe'"));
 });
+
+// ─── Scan speed + regional data ─────────────────────────────────────────
+test('scan: enrichment steps run in parallel and GBIF wait is capped', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  assert.ok(src.includes('await Promise.all([gbifDone, quotaDone, consistencyDone])'));
+  assert.match(src, /const GBIF_ACCEPTED_WAIT_MS = \d+;/);
+});
+test('scan: market-popularity.json loads and covers common species', () => {
+  const data = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'market-popularity.json'), 'utf8'));
+  assert.ok(Object.keys(data).length > 250);
+  const fly = data['amanita muscaria'];
+  assert.ok(Array.isArray(fly) && fly.length >= 1 && fly[0].rank >= 1 && fly[0].region);
+});

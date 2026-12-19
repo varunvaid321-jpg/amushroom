@@ -23,6 +23,7 @@ export interface Match {
   guideUrl: string | null;
   guideHeroImage: string | null;
   story: string | null;
+  regional?: { region: string; country: string; rank: number; peak: string }[] | null;
   description: string;
   wikiUrl: string;
   representativeImage: string;
