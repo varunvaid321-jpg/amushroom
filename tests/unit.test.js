@@ -1115,7 +1115,7 @@ test('email: welcome email handles missing name gracefully', () => {
 // --- Upgrade email (monthly Pro) ---
 
 test('email: upgrade email has correct subject', () => {
-  assert.ok(emailSrc.includes("'Welcome to Orangutany Pro!'"), 'upgrade subject must match');
+  assert.ok(emailSrc.includes("'Welcome to Orangutany Mushroom ID Pro!'"), 'upgrade subject must match');
 });
 
 test('email: upgrade email lists Pro benefits', () => {
@@ -1134,7 +1134,7 @@ test('email: upgrade email has Start Scanning CTA', () => {
 // --- Lifetime upgrade email ---
 
 test('email: lifetime email has correct subject', () => {
-  assert.ok(emailSrc.includes("'Welcome to Orangutany Pro Lifetime!'"), 'lifetime subject must match');
+  assert.ok(emailSrc.includes("'Welcome to Orangutany Mushroom ID Pro Lifetime!'"), 'lifetime subject must match');
 });
 
 test('email: lifetime email mentions no recurring charges', () => {
@@ -1160,7 +1160,7 @@ test('email: lifetime email does NOT show monthly price', () => {
 // --- Cancellation email ---
 
 test('email: cancellation email has correct subject', () => {
-  assert.ok(emailSrc.includes('Your Orangutany Pro subscription has been cancelled'), 'cancellation subject must match');
+  assert.ok(emailSrc.includes('Your Orangutany Mushroom ID Pro subscription has been cancelled'), 'cancellation subject must match');
 });
 
 test('email: cancellation email mentions free plan', () => {

@@ -42,7 +42,7 @@ export function Header() {
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="flex items-center gap-2" aria-label="Orangutany Mushroom ID home">
             <Image
               src="/images/logo.png"
               alt="Orangutany"
@@ -51,6 +51,9 @@ export function Header() {
               className="h-10 w-auto"
               priority
             />
+            <span className="whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary sm:text-xs">
+              Mushroom ID
+            </span>
           </Link>
           {!isHome && (
             <Link

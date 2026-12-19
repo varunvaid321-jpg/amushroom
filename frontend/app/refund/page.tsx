@@ -4,7 +4,7 @@ import { Container } from "@/components/layout/container";
 
 export const metadata: Metadata = {
   title: "Refund Policy",
-  description: "Refund policy for Orangutany Pro subscriptions.",
+  description: "Refund policy for Orangutany Mushroom ID Pro subscriptions.",
   alternates: { canonical: "/refund" },
 };
 

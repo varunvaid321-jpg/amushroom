@@ -721,6 +721,36 @@ function buildWhyMatch({ score, traits, description, edibility, psychoactive, up
   return reasons.slice(0, 4);
 }
 
+// GBIF keeps old names as synonyms. The identification API sometimes returns a
+// synonym's GBIF key, and a map drawn from that key shows only the records still
+// filed under the old name (e.g. Psathyrella candolleana: 16k of 38k sightings).
+// Resolve each key to its accepted taxon once and cache the answer.
+const gbifAcceptedCache = new Map();
+async function resolveAcceptedGbifKey(key) {
+  if (!Number.isInteger(key) || key <= 0) return key;
+  if (gbifAcceptedCache.has(key)) return gbifAcceptedCache.get(key);
+  let accepted = key;
+  try {
+    const res = await fetch(`https://api.gbif.org/v1/species/${key}`, { signal: AbortSignal.timeout(2500) });
+    if (res.ok) {
+      const data = await res.json();
+      if (Number.isInteger(data.acceptedKey) && data.acceptedKey > 0) accepted = data.acceptedKey;
+      gbifAcceptedCache.set(key, accepted);
+    }
+  } catch {
+    // Network trouble: keep the original key and try again next scan.
+  }
+  return accepted;
+}
+
+async function resolveAcceptedGbifIds(matches) {
+  await Promise.all(matches.map(async (match) => {
+    const key = Number(match.gbifId);
+    if (Number.isInteger(key) && key > 0) match.gbifId = await resolveAcceptedGbifKey(key);
+  }));
+  return matches;
+}
+
 function normalizeMatches(payload, uploadGuidance) {
   const suggestions =
     payload?.result?.classification?.suggestions ||
@@ -1742,6 +1772,7 @@ async function handleIdentify(req, res) {
   }
 
   const matches = normalizeMatches(parsed, uploadGuidance);
+  await resolveAcceptedGbifIds(matches);
   if (!matches.length) {
     sendJson(req, res, 502, { error: 'API returned no suggestions. Try different photos.' });
     return;
