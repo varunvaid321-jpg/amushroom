@@ -15,6 +15,14 @@ import { Fraunces } from "next/font/google";
 
 const wordmark = Fraunces({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
+/** Friendly first name: "varun vaid" -> "Varun"; email -> local part. Very long names end on a clean ellipsis. */
+function greetingName(name?: string | null, email?: string | null): string {
+  const raw = (name || "").trim() || (email || "").split("@")[0].replace(/[._-]+/g, " ");
+  const first = raw.split(/\s+/)[0] || "there";
+  const nice = first.charAt(0).toUpperCase() + first.slice(1);
+  return nice.length > 18 ? nice.slice(0, 17) + "…" : nice;
+}
+
 export function Header() {
   const { user, isAdmin, loading, logout, openAuthModal } = useAuth();
   const { openUpgrade } = useUpgrade();
@@ -33,6 +41,51 @@ export function Header() {
       window.location.href = `/#${hash}`;
     }
   }
+
+  const accountItems = (u: NonNullable<typeof user>, compact: boolean) => (
+            <div className={`flex items-center ${compact ? "flex-wrap justify-end gap-x-1 gap-y-1" : "gap-2"}`}>
+              <span className="whitespace-nowrap text-sm font-medium text-foreground" title={u.name || u.email}>
+                Hi, {greetingName(u.name, u.email)}
+              </span>
+              {isPro && (
+                <Link
+                  href="/account/billing"
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    u.tier === "pro_lifetime"
+                      ? "bg-purple-500/15 text-purple-400 hover:bg-purple-500/25"
+                      : "bg-green-500/15 text-green-400 hover:bg-green-500/25"
+                  }`}
+                >
+                  <Crown className="h-3 w-3" />
+                  <span>{u.tier === "pro_lifetime" ? "Lifetime" : "Pro"}</span>
+                </Link>
+              )}
+              {showUpgrade && (
+                <button
+                  onClick={openUpgrade}
+                  className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/25 transition-colors"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  <span>Upgrade</span>
+                </button>
+              )}
+              {isAdmin && (
+                <Link href="/admin">
+                  <Button variant="ghost" size="sm" className="text-primary h-8 px-2 text-xs sm:text-sm sm:px-3">
+                    Admin
+                  </Button>
+                </Link>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={async () => { await logout(); window.location.href = "/"; }}
+                className="text-muted-foreground hover:text-foreground h-8 px-2 text-xs sm:text-sm sm:px-3"
+              >
+                Logout
+              </Button>
+            </div>
+  );
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/50 bg-background">
@@ -76,49 +129,7 @@ export function Header() {
         </div>
         <nav className="flex shrink-0 items-center gap-2 sm:gap-3">
           {loading ? null : user ? (
-            <div className="flex items-center gap-1 sm:gap-2">
-              <span className="text-xs sm:text-sm font-medium text-foreground truncate max-w-[60px] sm:max-w-[120px]">
-                Hi, {user.name || user.email}
-              </span>
-              {isPro && (
-                <Link
-                  href="/account/billing"
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                    user?.tier === "pro_lifetime"
-                      ? "bg-purple-500/15 text-purple-400 hover:bg-purple-500/25"
-                      : "bg-green-500/15 text-green-400 hover:bg-green-500/25"
-                  }`}
-                >
-                  <Crown className="h-3 w-3" />
-                  <span className="hidden sm:inline">{user?.tier === "pro_lifetime" ? "Lifetime" : "Pro"}</span>
-                </Link>
-              )}
-              {showUpgrade && (
-                <button
-                  onClick={openUpgrade}
-                  className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/25 transition-colors"
-                >
-                  <Sparkles className="h-3 w-3" />
-                  <span className="hidden sm:inline">Upgrade</span>
-                  <span className="sm:hidden">Pro</span>
-                </button>
-              )}
-              {isAdmin && (
-                <Link href="/admin">
-                  <Button variant="ghost" size="sm" className="text-primary h-8 px-2 text-xs sm:text-sm sm:px-3">
-                    Admin
-                  </Button>
-                </Link>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={async () => { await logout(); window.location.href = "/"; }}
-                className="text-muted-foreground hover:text-foreground h-8 px-2 text-xs sm:text-sm sm:px-3"
-              >
-                Logout
-              </Button>
-            </div>
+            <div className="hidden lg:flex">{accountItems(user, false)}</div>
           ) : (
             <>
               <button onClick={() => openAuthModal("login")} className="hidden min-[440px]:inline text-sm text-muted-foreground hover:text-foreground">
@@ -131,6 +142,11 @@ export function Header() {
           )}
         </nav>
       </Container>
+      {!loading && user && (
+        <div className="lg:hidden border-t border-border/30">
+          <Container className="flex justify-end py-1.5">{accountItems(user, true)}</Container>
+        </div>
+      )}
 
       {/* Slide-down menu */}
       {menuOpen && (
