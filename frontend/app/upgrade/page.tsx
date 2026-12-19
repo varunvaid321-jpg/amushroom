@@ -32,7 +32,7 @@ export default function UpgradePage() {
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/15">
           <Crown className="h-8 w-8 text-primary" />
         </div>
-        <h1 className="text-2xl font-bold text-foreground">You&apos;re a Pro member!</h1>
+        <h1 className="text-2xl font-bold text-foreground">You&apos;re on {user?.tier === "pro_lifetime" ? "Pro Lifetime" : "Pro Monthly"}!</h1>
         <p className="mt-2 text-muted-foreground">
           Enjoy the full Pro experience. Keep identifying mushrooms to your heart&apos;s content.
         </p>
@@ -121,7 +121,7 @@ export default function UpgradePage() {
       )}
 
       <p className="mt-6 text-center text-[11px] text-muted-foreground/60">
-        Secure payment via Stripe. Cancel monthly anytime. Lifetime is forever.
+        Secure payment via Stripe. Cancel Pro Monthly anytime. Pro Lifetime is yours forever.
       </p>
     </Container>
   );

@@ -141,7 +141,7 @@ function UpgradeCard() {
           {checkoutLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><span className="text-base">$7.99</span><span className="text-[11px] font-normal text-muted-foreground">per month</span></>}
         </button>
       </div>
-      <p className="mt-3 text-center text-[11px] text-muted-foreground/60">Cancel monthly anytime. Lifetime is forever.</p>
+      <p className="mt-3 text-center text-[11px] text-muted-foreground/60">Cancel Pro Monthly anytime. Pro Lifetime is yours forever.</p>
     </div>
   );
 }
