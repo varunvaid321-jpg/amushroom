@@ -11,6 +11,9 @@ import { Menu, X, MessageSquare, BookOpen, Sparkles, Crown } from "lucide-react"
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
 import { scrollToId } from "@/lib/scroll";
 import { useUpgrade } from "@/hooks/use-upgrade";
+import { Fraunces } from "next/font/google";
+
+const wordmark = Fraunces({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
 export function Header() {
   const { user, isAdmin, loading, logout, openAuthModal } = useAuth();
@@ -42,16 +45,16 @@ export function Header() {
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <Link href="/" className="flex items-center gap-2" aria-label="Orangutany Mushroom ID home">
+          <Link href="/" className="flex items-end gap-1.5 sm:gap-3" aria-label="Orangutany Mushroom ID home">
             <Image
               src="/images/logo.png"
               alt="Orangutany"
               width={160}
               height={40}
-              className="h-10 w-auto"
+              className="h-8 w-auto sm:h-10"
               priority
             />
-            <span className="whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary sm:text-xs">
+            <span className={`${wordmark.className} whitespace-nowrap pb-[2px] text-[15px] font-semibold leading-none text-[#f3ead6] sm:pb-[3px] sm:text-[24px]`}>
               Mushroom ID
             </span>
           </Link>
