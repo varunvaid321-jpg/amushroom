@@ -6,8 +6,8 @@ import { track } from "@/lib/track";
 import { Container } from "@/components/layout/container";
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const LABEL: Record<string, string> = { edible: "Edible", "edible-with-caution": "Edible with caution", inedible: "Not edible", toxic: "Toxic", deadly: "Deadly" };
-const TONE: Record<string, string> = { edible: "bg-green-700 text-white", "edible-with-caution": "bg-amber-500 text-black", inedible: "bg-zinc-600 text-white", toxic: "bg-red-600 text-white", deadly: "bg-red-800 text-white" };
+const LABEL: Record<string, string> = { edible: "Edible species", "edible-with-caution": "Edible with caution", inedible: "Not edible", toxic: "Toxic", deadly: "Deadly" };
+const TONE: Record<string, string> = { edible: "bg-zinc-800 text-foreground/85", "edible-with-caution": "bg-amber-500 text-black", inedible: "bg-zinc-600 text-white", toxic: "bg-red-600 text-white", deadly: "bg-red-800 text-white" };
 const KEY = "orangutany_region";
 
 /** "In season near you": species with the most records in a chosen region, peaking this month. Region only, never location. */
@@ -48,9 +48,11 @@ export function InSeasonSection() {
             <a href={`https://guide.orangutany.com/mushrooms/${s.slug}?utm_source=app&utm_medium=in_season`} target="_blank" rel="noopener noreferrer" className="block">
               <div className="relative aspect-[3/2] bg-muted">
                 {s.img && <img src={s.img} alt={`${s.name} (${s.sci})`} loading="lazy" className="h-full w-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />}
-                <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[s.edibility] ?? "bg-zinc-700 text-white"}`}>{LABEL[s.edibility] ?? "Not rated"}</span>
               </div>
               <div className="p-3">
+                {LABEL[s.edibility] && (
+                  <p className={`m-0 mb-1.5 inline-block rounded px-1.5 py-0.5 text-[11px] font-bold ${TONE[s.edibility]}`}>{LABEL[s.edibility]}</p>
+                )}
                 <p className="text-sm font-semibold text-foreground">{s.name}</p>
                 <p className="text-xs italic text-muted-foreground">{s.sci}</p>
               </div>
