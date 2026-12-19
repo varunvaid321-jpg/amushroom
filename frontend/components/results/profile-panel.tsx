@@ -11,6 +11,7 @@ import {
   Leaf,
 } from "lucide-react";
 import type { Match } from "@/lib/api";
+import { PoisonHelp } from "./poison-help";
 import {
   chipVariant,
   confidenceColor,
@@ -69,6 +70,7 @@ export function ProfilePanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {match.edible === "Poisonous" && <PoisonHelp />}
         {/* Did You Know? — curated story from our database */}
         {match.story && (
           <div className="rounded-xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 p-4 shadow-sm">

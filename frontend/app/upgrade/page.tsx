@@ -8,7 +8,7 @@ import { Zap, Shield, Check, Sparkles, Crown, Loader2 } from "lucide-react";
 const BENEFITS = [
   { icon: Sparkles, title: "Scan to your heart's content", desc: "Identify as much as you want" },
   { icon: Zap, title: "Instant AI identification", desc: "Powered by millions of verified observations" },
-  { icon: Shield, title: "Full edibility & look-alike details", desc: "Every match with complete safety data" },
+  { icon: Shield, title: "Full edibility & look-alike details", desc: "Edibility notes and look-alikes for every match" },
   { icon: Check, title: "Priority support", desc: "Get help when you need it" },
 ];
 
