@@ -667,6 +667,79 @@ async function getEventFunnel(days = 30) {
   };
 }
 
+// Feature usage for the admin page: which parts of the app and guide get used, by how many people.
+// Excludes bots (user agent), admin accounts, and any IP an admin account used in the window.
+function featureName(event, meta) {
+  const m = meta || {};
+  const page = String(m.page || '');
+  if (event === 'scan') return ['App', 'Scan completed'];
+  if (event === 'scan_quota_exceeded') return ['App', 'Scan blocked: out of free scans'];
+  if (event === 'signup') return ['Account', 'Sign up'];
+  if (event === 'login') return ['Account', 'Log in'];
+  if (event === 'share_card') return ['App', 'Share card'];
+  if (event === 'button_click') {
+    const b = String(m.button || '');
+    if (b === 'analyze') return ['App', 'Scan started (Analyze)'];
+    if (b === 'view_scan') return ['App', 'Open a past scan'];
+    if (b === 'share_result') return ['App', 'Share a result'];
+    if (b === 'in_season_region') return ['App', 'In season: change region'];
+    if (b === 'upgrade') return ['Money', m.plan === 'lifetime' ? 'Choose Pro Lifetime' : m.plan === 'monthly' ? 'Choose Pro Monthly' : 'Upgrade button'];
+    if (b === 'guide_link') {
+      const sec = { result_guide: 'Scan result → guide page', result_lookalike: 'Scan result → look-alike page', home_in_season: 'Home In season → guide', home_confusions: 'Home Confusions → guide', home_learn: 'Home Learn → guide' }[m.section];
+      return ['App', sec || 'Other link → guide'];
+    }
+    return ['App', 'Click: ' + b.slice(0, 30)];
+  }
+  if (event === 'page_view') {
+    if (page === '/' || page === '') return ['App', 'Home page'];
+    if (page === '/upgrade') return ['Money', 'Upgrade page'];
+    if (page.startsWith('/account/billing')) return ['Money', 'Billing page'];
+    if (page === '/learn') return ['App', 'Learn hub'];
+    if (page.startsWith('/learn/')) return ['App', 'Learn article'];
+    if (['/about', '/privacy', '/terms', '/refund', '/resources'].includes(page)) return ['App', 'Info pages'];
+    return ['App', 'Other page'];
+  }
+  if (event === 'guide_view') {
+    const sec = String(m.section || 'other');
+    const names = { home: 'Guide home', mushrooms: 'Guide species page', compare: 'Guide compare page', articles: 'Guide article', library: 'Guide library', authors: 'Guide authors', identify: 'Guide identify tool', other: 'Guide other page' };
+    return ['Guide', names[sec] || 'Guide other page'];
+  }
+  if (event === 'guide_click') {
+    const t = String(m.target || 'other');
+    return ['Guide', t === 'scan' ? 'Guide → free scan click' : t === 'upgrade' ? 'Guide → Pro click' : 'Guide → app link'];
+  }
+  return null;
+}
+
+async function getFeatureUsage(days = 30, adminEmails = []) {
+  const d = Math.min(Math.max(Number(days) || 30, 1), 365);
+  const admins = adminEmails.length
+    ? (await client.execute({ sql: `SELECT id FROM users WHERE lower(email) IN (${adminEmails.map(() => '?').join(',')})`, args: adminEmails })).rows.map(r => Number(r.id))
+    : [];
+  const rows = (await client.execute({
+    sql: `SELECT event, user_id, metadata, ip, user_agent, created_at FROM analytics_events WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ? || ' days')`,
+    args: [String(-d)]
+  })).rows;
+  const adminIps = new Set(rows.filter(r => r.user_id != null && admins.includes(Number(r.user_id)) && r.ip).map(r => r.ip));
+  const now = Date.now(), wk = 7 * 864e5;
+  const agg = new Map(); let excludedBots = 0, excludedAdmin = 0;
+  for (const r of rows) {
+    if (BOT_PATTERNS.some(p => p.test(r.user_agent || ''))) { excludedBots++; continue; }
+    if ((r.user_id != null && admins.includes(Number(r.user_id))) || (r.ip && adminIps.has(r.ip))) { excludedAdmin++; continue; }
+    let meta = null; try { meta = r.metadata ? JSON.parse(r.metadata) : null; } catch { meta = null; }
+    const f = featureName(r.event, meta);
+    if (!f) continue;
+    const key = f.join('|');
+    if (!agg.has(key)) agg.set(key, { group: f[0], feature: f[1], uses: 0, people: new Set(), last7: 0, prev7: 0 });
+    const a = agg.get(key);
+    a.uses++; if (r.ip) a.people.add(r.ip);
+    const t = Date.parse(String(r.created_at).replace(' ', 'T') + (String(r.created_at).endsWith('Z') ? '' : 'Z'));
+    if (now - t < wk) a.last7++; else if (now - t < 2 * wk) a.prev7++;
+  }
+  const features = [...agg.values()].map(a => ({ ...a, people: a.people.size })).sort((x, y) => y.uses - x.uses);
+  return { days: d, features, excludedBots, excludedAdmin };
+}
+
 async function getGeoBreakdown(days = 30) {
   const result = await client.execute({
     sql: `SELECT country, city, COUNT(*) AS count FROM analytics_events
@@ -1337,6 +1410,8 @@ module.exports = {
   getVisitorBreakdown,
   getPageViewsByDay,
   getEventFunnel,
+  getFeatureUsage,
+  featureName,
   listAllUsers,
   createPasswordResetToken,
   findValidResetToken,

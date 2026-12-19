@@ -111,6 +111,7 @@ export function ProfilePanel({
         {/* Guide Link — prominent CTA when guide page exists */}
         {match.guideUrl && (
           <a
+            data-track-section="result_guide"
             href={match.guideUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -230,6 +231,7 @@ export function ProfilePanel({
                         )}
                         {la.slug && (
                           <a
+                            data-track-section="result_lookalike"
                             href={`https://guide.orangutany.com/mushrooms/${la.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"

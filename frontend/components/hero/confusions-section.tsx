@@ -41,7 +41,7 @@ function Photo({ s }: { s: Side }) {
 
 export function ConfusionsSection() {
   return (
-    <section className="border-t border-border/30 py-12">
+    <section data-track-section="home_confusions" className="border-t border-border/30 py-12">
       <Container>
         <h2 className="mb-2 text-center font-[family-name:var(--font-heading)] text-xl font-semibold text-foreground sm:text-2xl">
           Common Mushroom Confusions
