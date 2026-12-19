@@ -126,6 +126,16 @@ const MUSHROOM_STORIES = (() => {
   }
 })();
 
+// Where each species is most observed (top regions, peak months), from GBIF
+// sightings 2015-2026. Loaded once at startup so scan results never wait on it.
+const MARKET_POPULARITY = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'market-popularity.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+})();
+
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const TOKEN_FILE = path.join(ROOT, 'design', 'tokens', 'tokens.json');
@@ -743,10 +753,17 @@ async function resolveAcceptedGbifKey(key) {
   return accepted;
 }
 
+// Never hold a scan result for more than this waiting on GBIF. A slow lookup
+// keeps running in the background and fills the cache for the next scan.
+const GBIF_ACCEPTED_WAIT_MS = 600;
+
 async function resolveAcceptedGbifIds(matches) {
   await Promise.all(matches.map(async (match) => {
     const key = Number(match.gbifId);
-    if (Number.isInteger(key) && key > 0) match.gbifId = await resolveAcceptedGbifKey(key);
+    if (!Number.isInteger(key) || key <= 0) return;
+    if (gbifAcceptedCache.has(key)) { match.gbifId = gbifAcceptedCache.get(key); return; }
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(key), GBIF_ACCEPTED_WAIT_MS));
+    match.gbifId = await Promise.race([resolveAcceptedGbifKey(key), timeout]);
   }));
   return matches;
 }
@@ -812,6 +829,7 @@ function normalizeMatches(payload, uploadGuidance) {
       guideUrl: guideEntry ? `https://guide.orangutany.com/mushrooms/${guideEntry.slug}` : null,
       guideHeroImage: guideEntry?.heroImage || null,
       story: MUSHROOM_STORIES[scientificName.toLowerCase()]?.story || null,
+      regional: MARKET_POPULARITY[scientificName.toLowerCase()] || null,
       representativeImage,
       rank: firstText(details.rank),
       gbifId: details.gbif_id ?? null,
@@ -1762,6 +1780,7 @@ async function handleIdentify(req, res) {
     }
   }
 
+  const tStart = Date.now();
   let parsed;
   try {
     parsed = await requestIdentification(images, true);
@@ -1771,27 +1790,43 @@ async function handleIdentify(req, res) {
     return;
   }
 
+  const tIdentified = Date.now();
   const matches = normalizeMatches(parsed, uploadGuidance);
-  await resolveAcceptedGbifIds(matches);
   if (!matches.length) {
     sendJson(req, res, 502, { error: 'API returned no suggestions. Try different photos.' });
     return;
   }
 
-  // Record the scan against quota
-  if (auth?.user) {
-    const tier = auth.user.tier || 'free';
-    await recordUserScan(auth.user.id);
-    const updated = await checkUserQuota(auth.user.id);
-    quotaInfo = { tier, used: updated.used, limit: updated.limit, resetsAt: updated.resetsAt };
-    // Log scan and fire-and-forget abuse detection
-    logScan(auth.user.id, clientIp).catch(() => {});
-    runAbuseDetection(auth.user.id, auth.user.email, clientIp).catch(() => {});
-  } else {
-    await recordAnonScan(clientIp);
-    const updated = await checkAnonQuota(clientIp);
-    quotaInfo = { tier: 'anonymous', used: updated.used, limit: updated.limit };
-  }
+  // The steps below are independent, so they run at the same time rather than
+  // one after another: map-key lookup, quota bookkeeping and (only when the
+  // top match is uncertain) the per-photo consistency check.
+  const gbifDone = resolveAcceptedGbifIds(matches);
+  const quotaDone = (async () => {
+    if (auth?.user) {
+      const tier = auth.user.tier || 'free';
+      await recordUserScan(auth.user.id);
+      const updated = await checkUserQuota(auth.user.id);
+      quotaInfo = { tier, used: updated.used, limit: updated.limit, resetsAt: updated.resetsAt };
+      // Log scan and fire-and-forget abuse detection
+      logScan(auth.user.id, clientIp).catch(() => {});
+      runAbuseDetection(auth.user.id, auth.user.email, clientIp).catch(() => {});
+    } else {
+      await recordAnonScan(clientIp);
+      const updated = await checkAnonQuota(clientIp);
+      quotaInfo = { tier: 'anonymous', used: updated.used, limit: updated.limit };
+    }
+  })();
+  const consistencyDone = quotaExceeded
+    ? Promise.resolve(null)
+    : shouldRunConsistencyCheck(images, matches)
+      ? runConsistencyCheck(images).catch(() => null)
+      : Promise.resolve({
+          likelyMixed: false,
+          message: 'Photo consistency check skipped because the top match was already high-confidence and clearly ahead.',
+          perPhoto: []
+        });
+  const [, , consistencyResult] = await Promise.all([gbifDone, quotaDone, consistencyDone]);
+  res.setHeader('Server-Timing', `identify;dur=${tIdentified - tStart}, enrich;dur=${Date.now() - tIdentified}`);
 
   // Anonymous soft wall — strip results to teaser
   if (quotaExceeded) {
@@ -1808,16 +1843,7 @@ async function handleIdentify(req, res) {
     return;
   }
 
-  let consistencyCheck = null;
-  if (shouldRunConsistencyCheck(images, matches)) {
-    consistencyCheck = await runConsistencyCheck(images).catch(() => null);
-  } else {
-    consistencyCheck = {
-      likelyMixed: false,
-      message: 'Photo consistency check skipped because the top match was already high-confidence and clearly ahead.',
-      perPhoto: []
-    };
-  }
+  const consistencyCheck = consistencyResult;
 
   let uploadId = null;
   try {

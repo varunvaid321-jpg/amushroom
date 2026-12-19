@@ -82,6 +82,25 @@ export function ProfilePanel({
           </div>
         )}
 
+        {/* Where it's popular — regional ranking from GBIF sightings */}
+        {match.regional && match.regional.length > 0 && (
+          <div className="rounded-xl border border-border/50 bg-muted/30 p-4">
+            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+              Where foragers find it
+            </p>
+            <ul className="space-y-1 text-sm text-foreground">
+              {match.regional.map((r) => (
+                <li key={r.region} className="flex flex-wrap justify-between gap-x-3">
+                  <span>
+                    <span className="font-semibold">#{r.rank}</span> most-seen in {r.region}, {r.country}
+                  </span>
+                  {r.peak && <span className="text-muted-foreground">Peak: {r.peak.split(" ").join(", ")}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Guide Link — prominent CTA when guide page exists */}
         {match.guideUrl && (
           <a
@@ -283,7 +302,8 @@ export function ProfilePanel({
                   src={`https://api.gbif.org/v2/map/occurrence/density/0/0/0@2x.png?style=classic.point&taxonKey=${match.gbifId}`}
                   alt={`Where ${match.commonName} has been recorded worldwide`}
                   className="absolute inset-0 w-full h-full object-cover"
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                 />
                 {/* Legend */}
                 <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-1">

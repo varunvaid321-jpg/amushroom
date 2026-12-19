@@ -2206,5 +2206,17 @@
   "macrolepiota dolichaula": {
     "commonName": "Long-stemmed Parasol",
     "story": "Its name means \"long stem\" in Greek. It looks almost identical to the toxic green-spored false parasol, so a white spore print is the key check."
+  },
+  "fomitopsis mounceae": {
+    "commonName": "Northern Red-belted Conk",
+    "story": "Only recognised as its own species in 2018, it was named after Canadian mycologist Irene Mounce. Its resinous crust melts if you hold a match to it."
+  },
+  "phlebia tremellosa": {
+    "commonName": "Jelly Rot",
+    "story": "Its underside is a translucent, orange-pink net of wrinkles that feels like firm jelly. It is so good at breaking down wood that it has been tested for greener paper-making."
+  },
+  "phyllotopsis nidulans": {
+    "commonName": "Mock Oyster",
+    "story": "It looks like a bright orange oyster mushroom, but one sniff gives it away: it smells strongly of rotten cabbage or gas."
   }
 }
