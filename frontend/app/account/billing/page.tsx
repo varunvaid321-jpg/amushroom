@@ -186,7 +186,7 @@ export default function BillingPage() {
               onClick={() => startCheckout("lifetime")}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 px-6 py-3 text-sm font-medium text-primary hover:bg-primary/10 transition"
             >
-              Switch to Lifetime ($49.99 one-time)
+              Switch to Pro Lifetime ($49.99 one-time)
             </button>
 
             {/* Cancel subscription - in-app */}

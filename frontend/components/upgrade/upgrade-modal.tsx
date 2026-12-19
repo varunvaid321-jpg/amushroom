@@ -52,7 +52,7 @@ export function UpgradeModal() {
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-purple-500/15">
             <Crown className="h-6 w-6 text-purple-400" />
           </div>
-          <h2 className="text-lg font-bold text-foreground">You have Lifetime access!</h2>
+          <h2 className="text-lg font-bold text-foreground">You have Pro Lifetime!</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             You&apos;re set for life. No charges, no renewals — just scan away.
           </p>
@@ -81,14 +81,14 @@ export function UpgradeModal() {
           </div>
           <h2 className="text-lg font-bold text-foreground">You&apos;re on Pro Monthly</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Switch to Lifetime for a one-time payment of $49.99 — no more monthly charges.
+            Switch to Pro Lifetime for a one-time payment of $49.99 — no more monthly charges.
           </p>
           <button
             onClick={() => { closeUpgrade(); startCheckout("lifetime"); }}
             disabled={checkoutLoading}
             className="mt-5 w-full rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
-            {checkoutLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Switch to Lifetime ($49.99)"}
+            {checkoutLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Switch to Pro Lifetime ($49.99)"}
           </button>
           <a href="/account/billing" className="mt-3 inline-block text-xs text-muted-foreground hover:text-foreground">
             Manage billing &rarr;
@@ -136,7 +136,7 @@ export function UpgradeModal() {
           <PlanButton
             plan="lifetime"
             label="$49.99"
-            sublabel="one time"
+            sublabel="Pro Lifetime · one time"
             primary
             onClick={startCheckout}
             loading={checkoutLoading}
@@ -144,14 +144,14 @@ export function UpgradeModal() {
           <PlanButton
             plan="monthly"
             label="$7.99"
-            sublabel="per month"
+            sublabel="Pro Monthly · per month"
             onClick={startCheckout}
             loading={checkoutLoading}
           />
         </div>
 
         <p className="mt-4 text-center text-[11px] text-muted-foreground/60">
-          Cancel monthly anytime. Lifetime is forever. Powered by Stripe.
+          Cancel Pro Monthly anytime. Pro Lifetime is yours forever. Powered by Stripe.
         </p>
       </div>
     </div>

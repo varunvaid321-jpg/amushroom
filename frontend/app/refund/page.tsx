@@ -56,9 +56,9 @@ export default function RefundPage() {
             refunds within 3 business days. No hoops, no hassle.
           </p>
 
-          <h2 className="text-xl font-semibold text-foreground">4. Lifetime Plans</h2>
+          <h2 className="text-xl font-semibold text-foreground">4. Pro Lifetime</h2>
           <p>
-            Lifetime plan purchases are eligible for a refund within 30 days of
+            Pro Lifetime purchases are eligible for a refund within 30 days of
             purchase. After 30 days, refunds are considered on a case-by-case
             basis. We will always be fair.
           </p>

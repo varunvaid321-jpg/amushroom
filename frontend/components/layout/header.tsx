@@ -59,7 +59,7 @@ export function Header() {
                   }`}
                 >
                   <Crown className="h-3 w-3" />
-                  <span>{u.tier === "pro_lifetime" ? "Lifetime" : "Pro"}</span>
+                  <span>{u.tier === "pro_lifetime" ? "Pro Lifetime" : "Pro Monthly"}</span>
                 </Link>
               )}
               {showUpgrade && (
