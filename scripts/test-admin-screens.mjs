@@ -17,6 +17,7 @@ const FAKE = {
   "scan-credits": { anonDailyCap: 50, tiers: [{ tier: "anon", callsToday: 13, scansToday: 12, callsMonth: 140, scansMonth: 131 }, { tier: "free", callsToday: 5, scansToday: 5, callsMonth: 40, scansMonth: 40 }] },
   newsletter: { subscribers: n(3, (i) => ({ id: i, email: i ? `n${i}@example.com` : LONG, subscribed_at: D(i * 24) })), activeSubscribers: 3 },
   "abuse-flags": { flags: [], unresolvedCount: 0 },
+  "feature-usage": { days: 30, excludedBots: 40, excludedAdmin: 12, features: [["App", "Home page", 80, 30], ["App", "Scan started (Analyze)", 25, 14], ["App", "Scan result → look-alike page with a much longer feature name to test wrapping", 6, 4], ["Guide", "Guide species page", 300, 120], ["Guide", "Guide → free scan click", 9, 8], ["Money", "Upgrade page", 11, 9], ["Money", "Choose Pro Lifetime", 2, 2], ["Account", "Sign up", 3, 3]].map(([group, feature, uses, people]) => ({ group, feature, uses, people, last7: Math.round(uses / 3), prev7: Math.round(uses / 4) })) },
   "scan-gallery": { scans: n(12, (i) => ({ id: "g" + i, userName: null, userEmail: null, primaryMatch: "Amanita muscaria", primaryConfidence: 88, imageCount: 1, thumbnail: "/images/logo.png", country: null, city: null, createdAt: D(i) })) },
 };
 const fails = []; let total = 0;
@@ -38,7 +39,7 @@ for (const [ename, eng] of Object.entries({ chromium, webkit, firefox })) {
           const W2 = innerWidth; const ticks = [...document.querySelectorAll("svg text")].map((t) => t.getBoundingClientRect()).filter((r) => r.width > 0);
           let tickOverlap = 0; for (let i = 0; i < ticks.length; i++) for (let j = i + 1; j < ticks.length; j++) { const a = ticks[i], c = ticks[j]; if (Math.abs(a.top - c.top) < 2 && Math.min(a.right, c.right) - Math.max(a.left, c.left) > -2) tickOverlap++; }
           const clipped = [...document.querySelectorAll("svg")].flatMap((sv) => { const b = sv.getBoundingClientRect(); return [...sv.querySelectorAll("text")].filter((t) => { const r = t.getBoundingClientRect(); return r.width > 0 && (r.right > b.right + 1 || r.left < b.left - 1); }); }).length;
-          const t = document.body.innerText; return { ovf: document.documentElement.scrollWidth - W, off, tickOverlap, clipped, h: !!document.querySelector("h1,h2"), broke: /Something went wrong/.test(t), dash: location.pathname === "/admin" ? /Scan Credits/i.test(t) && /total views/i.test(t) : /Laetiporus|Amanita/.test(t) };
+          const t = document.body.innerText; return { ovf: document.documentElement.scrollWidth - W, off, tickOverlap, clipped, h: !!document.querySelector("h1,h2"), broke: /Something went wrong/.test(t), dash: location.pathname === "/admin" ? /Scan Credits/i.test(t) && /total views/i.test(t) && /Feature Usage/i.test(t) && /Guide → free scan click/.test(t) && /Choose Pro Lifetime/.test(t) : /Laetiporus|Amanita/.test(t) };
         });
         const bad = [];
         if (r.ovf > 1) bad.push("sideways scroll " + r.ovf + "px"); if (r.off.length) bad.push("off-screen: " + r.off.join(" | "));

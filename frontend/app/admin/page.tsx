@@ -243,6 +243,47 @@ function RankedList({ items, maxItems = 8 }: { items: { label: string; value: nu
   );
 }
 
+// ── Feature usage ──────────────────────────────────────────────────────────────
+type FeatureUsage = { days: number; excludedBots: number; excludedAdmin: number; features: { group: string; feature: string; uses: number; people: number; last7: number; prev7: number }[] };
+
+function FeatureUsageTable({ data }: { data: FeatureUsage | null }) {
+  if (!data) return <p className="py-4 text-center text-sm text-muted-foreground">Loading…</p>;
+  if (!data.features.length) return <p className="py-4 text-center text-sm text-muted-foreground">No usage recorded yet</p>;
+  const groups = ["App", "Guide", "Money", "Account"].filter((g) => data.features.some((f) => f.group === g));
+  return (
+    <div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+              <th className="pb-2 font-medium">Feature</th>
+              <th className="pb-2 text-right font-medium">Uses</th>
+              <th className="hidden pb-2 text-right font-medium sm:table-cell">People</th>
+              <th className="pb-2 pl-3 text-right font-medium">7 days</th>
+              <th className="hidden pb-2 pl-3 text-right font-medium sm:table-cell">Week before</th>
+            </tr>
+          </thead>
+          {groups.map((g) => (
+            <tbody key={g}>
+              <tr><td colSpan={5} className="pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-primary">{g}</td></tr>
+              {data.features.filter((f) => f.group === g).map((f) => (
+                <tr key={f.feature} className="border-t border-border/30">
+                  <td className="py-1.5 pr-2 text-foreground">{f.feature}</td>
+                  <td className="py-1.5 text-right tabular-nums">{f.uses}</td>
+                  <td className="hidden py-1.5 text-right tabular-nums sm:table-cell">{f.people}</td>
+                  <td className="py-1.5 pl-3 text-right tabular-nums">{f.last7}</td>
+                  <td className="hidden py-1.5 pl-3 text-right tabular-nums text-muted-foreground sm:table-cell">{f.prev7}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">People = distinct network addresses. Left out: {data.excludedBots} bot events, {data.excludedAdmin} of your own. Guide and full-page tracking started Dec 19 2026, so earlier days only show home page views, scans and clicks.</p>
+    </div>
+  );
+}
+
 // ── Traffic sparkline ───────────────────────────────────────────────────────────
 
 function TrafficChart({ data }: { data: DailyPageView[] }) {
@@ -382,6 +423,8 @@ export default function AdminPage() {
   const [newsletterSubs, setNewsletterSubs] = useState<NewsletterSub[]>([]);
   const [newsletterCount, setNewsletterCount] = useState(0);
   const [scanLog, setScanLog] = useState<ScanLogEntry[]>([]);
+  const [featureUsage, setFeatureUsage] = useState<FeatureUsage | null>(null);
+  const [featureDays, setFeatureDays] = useState(30);
   const [credits, setCredits] = useState<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeKpi, setActiveKpi] = useState<string | null>(null);
@@ -399,6 +442,7 @@ export default function AdminPage() {
       adminFetch<{ data: GeoRow[] }>("geo?days=30").then((r) => setGeoData(r.data)).catch(() => {}),
       adminFetch<{ feedback: FeedbackRow[] }>("feedback").then((r) => setFeedback(r.feedback)).catch(() => {}),
       adminFetch<{ subscribers: NewsletterSub[]; activeSubscribers: number }>("newsletter").then((r) => { setNewsletterSubs(r.subscribers); setNewsletterCount(r.activeSubscribers); }).catch(() => {}),
+      adminFetch<FeatureUsage>("feature-usage?days=30").then(setFeatureUsage).catch(() => {}),
       adminFetch<{ scans: ScanLogEntry[] }>("scan-log?limit=200").then((r) => setScanLog(r.scans)).catch(() => {}),
       adminFetch<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] }>("scan-credits").then(setCredits).catch(() => {}),
       fetch("/api/ping").then(r => r.json()).then((d: { ok: boolean; dbReady: boolean; dbError: string | null; uptime: number }) => {
@@ -706,6 +750,22 @@ export default function AdminPage() {
             )}
           </Section>
         )}
+
+        {/* Feature usage */}
+        <Section title="Feature Usage" subtitle={`What people actually use, last ${featureUsage?.days ?? featureDays} days. Bots and your own visits left out.`}>
+          <div className="mb-3 flex flex-wrap gap-2">
+            {[7, 30, 90].map((d) => (
+              <button
+                key={d}
+                onClick={() => { setFeatureDays(d); adminFetch<FeatureUsage>(`feature-usage?days=${d}`).then(setFeatureUsage).catch(() => {}); }}
+                className={`rounded-full border px-3 py-1 text-xs ${featureDays === d ? "border-primary bg-primary/15 text-primary" : "border-border/40 text-muted-foreground"}`}
+              >
+                {d} days
+              </button>
+            ))}
+          </div>
+          <FeatureUsageTable data={featureUsage} />
+        </Section>
 
         {/* Traffic trend */}
         <Section title="Traffic Trend" subtitle="30-day page views with weekly comparison">

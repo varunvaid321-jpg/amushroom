@@ -1,5 +1,6 @@
 import { GA_ID, CF_BEACON } from "@/lib/analytics-config";
 import { ConsentBanner } from "@/components/layout/consent-banner";
+import { RouteTracker } from "@/components/layout/route-tracker";
 import type { Metadata } from "next";
 import { Manrope, Sora } from "next/font/google";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -194,6 +195,7 @@ gtag('js',new Date());gtag('config','${GA_ID}');`,
           </UpgradeProvider>
         </AuthProvider>
         <ConsentBanner />
+        <RouteTracker />
       </body>
     </html>
   );

@@ -25,7 +25,6 @@ export default function Home() {
   const [viewingSavedScan, setViewingSavedScan] = useState(false);
   const [showUpgradeBanner, setShowUpgradeBanner] = useState(false);
 
-  useEffect(() => { track("page_view", { page: "/" }); }, []);
 
   // Show success banner when returning from Stripe checkout
   useEffect(() => {

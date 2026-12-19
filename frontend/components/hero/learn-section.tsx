@@ -22,7 +22,7 @@ export function LearnSection() {
   };
 
   return (
-    <section className="border-t border-border/30 py-10">
+    <section data-track-section="home_learn" className="border-t border-border/30 py-10">
       <Container className="flex flex-col items-center text-center">
         <div className="w-full max-w-md">
           <p className="mb-2 text-sm font-medium text-muted-foreground">

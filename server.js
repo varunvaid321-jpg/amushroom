@@ -58,6 +58,7 @@ const {
   getVisitorBreakdown,
   getPageViewsByDay,
   getEventFunnel,
+  getFeatureUsage,
   updateUploadStory,
   getCoverImageBlob,
   getImageBlob,
@@ -291,6 +292,9 @@ function notifyAnonDailyCap() {
 const authRateLimitStore = new Map();
 const globalRateLimitStore = new Map();
 const newsletterRateLimitStore = new Map();
+const trackRateLimitStore = new Map();
+// Events the browser may send to /api/track (server-side events like scan/signup/login are recorded directly).
+const TRACK_EVENTS = new Set(['page_view', 'button_click', 'share_card', 'guide_view', 'guide_click']);
 const loginFailStore = new Map(); // track failed login attempts per email
 
 const GLOBAL_RATE_LIMIT_WINDOW_MS = 60_000;
@@ -2338,18 +2342,28 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // First-party usage events. Accepts cross-origin posts from the guide (text/plain, so no preflight).
+  if (req.method === 'OPTIONS' && url.pathname === '/api/track') {
+    res.writeHead(204, { 'Access-Control-Allow-Origin': 'https://guide.orangutany.com', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' });
+    res.end();
+    return;
+  }
   if (req.method === 'POST' && url.pathname === '/api/track') {
+    if (req.headers.origin === 'https://guide.orangutany.com') res.setHeader('Access-Control-Allow-Origin', 'https://guide.orangutany.com');
+    if (!enforceRouteRateLimit(req, res, trackRateLimitStore, 60 * 1000, 120, 'Too many events.')) return;
     let body;
     try {
-      body = await parseBody(req, 64 * 1024);
+      body = await parseBody(req, 4 * 1024);
     } catch {
       sendJson(req, res, 400, { error: 'Bad request' });
       return;
     }
     const auth = await getAuthContext(req);
     const event = String(body.event || '').slice(0, 50);
-    if (event) {
-      trackAndGeo(event, auth?.user?.id || null, body.metadata || null, getClientIp(req), req.headers['user-agent'] || null);
+    let metadata = body.metadata && typeof body.metadata === 'object' && !Array.isArray(body.metadata) ? body.metadata : null;
+    if (metadata && JSON.stringify(metadata).length > 600) metadata = null;
+    if (TRACK_EVENTS.has(event)) {
+      trackAndGeo(event, auth?.user?.id || null, metadata, getClientIp(req), req.headers['user-agent'] || null);
     }
     sendJson(req, res, 200, { ok: true });
     return;
@@ -2365,6 +2379,8 @@ const server = http.createServer(async (req, res) => {
     const days = Number(url.searchParams.get('days') || 30);
     if (route === 'summary') {
       sendJson(req, res, 200, await getAnalyticsSummary());
+    } else if (route === 'feature-usage') {
+      sendJson(req, res, 200, await getFeatureUsage(days, [...ADMIN_EMAILS]));
     } else if (route === 'scan-credits') {
       sendJson(req, res, 200, await getKindwiseUsage());
     } else if (route === 'events') {

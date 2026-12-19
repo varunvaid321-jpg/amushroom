@@ -22,7 +22,7 @@ export function InSeasonSection() {
   }, [r, month]);
 
   return (
-    <section id="in-season" className="border-t border-border/30 py-12">
+    <section id="in-season" data-track-section="home_in_season" className="border-t border-border/30 py-12">
       <Container>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
