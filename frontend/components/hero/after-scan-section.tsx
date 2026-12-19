@@ -7,7 +7,7 @@ const cards = [
   {
     icon: Target,
     title: "Possible Match",
-    desc: "Top identification with a confidence percentage so you know how certain the result is.",
+    desc: "Possible species ranked by a match score: the model's estimate, not a guarantee or a safety answer.",
   },
   {
     icon: GitCompareArrows,

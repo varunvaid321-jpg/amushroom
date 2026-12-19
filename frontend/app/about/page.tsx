@@ -32,8 +32,8 @@ export default function AboutPage() {
             </h2>
             <p>
               <strong>Photo Identification</strong> &mdash; Upload a photo of any
-              mushroom and get species matches with confidence scores, so you always
-              know how certain the result is.
+              mushroom and get possible species matches with a match score, the
+              model&apos;s estimate of how closely your photos fit each species.
             </p>
             <p>
               <strong>Distribution Maps</strong> &mdash; See exactly where each species
