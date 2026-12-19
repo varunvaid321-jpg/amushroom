@@ -13,6 +13,47 @@ function emailEnabled() {
   return resend !== null;
 }
 
+// Plain-text twin of an HTML email. Mail providers score HTML-only mail as more
+// likely to be spam, so every message carries a text part.
+function htmlToText(html) {
+  return String(html || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => `${label.replace(/<[^>]+>/g, '').trim()} (${href})`)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|h[1-6]|tr|li|div)>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&bull;/g, '•').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"')
+    .replace(/&#\d+;/g, '')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n\s*\n\s*\n+/g, '\n\n')
+    .trim();
+}
+
+function sendMail(options) {
+  return resend.emails.send({ text: htmlToText(options.html), ...options });
+}
+
+// One-click unsubscribe headers (RFC 8058), expected by Gmail and Yahoo/AOL on
+// any marketing or announcement email.
+function unsubscribeHeaders(to) {
+  const url = `https://orangutany.com/api/newsletter/unsubscribe?email=${encodeURIComponent(to)}`;
+  return {
+    'List-Unsubscribe': `<${url}>, <mailto:puja@orangutany.com?subject=unsubscribe>`,
+    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+  };
+}
+
+// Announcements to registered users. The opening of `html` must say what
+// Orangutany is (photo mushroom identification, Pro plans).
+async function sendBroadcastEmail(to, subject, html) {
+  if (!resend) return null;
+  return sendMail({
+    from: FROM_EMAIL, to, subject, html,
+    replyTo: 'puja@orangutany.com',
+    headers: unsubscribeHeaders(to)
+  });
+}
+
 function escapeHtml(str) {
   if (!str) return '';
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -80,7 +121,7 @@ async function sendWelcomeEmail(to, name) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Mushrooms', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await sendMail({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Mushrooms', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Welcome sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send welcome to ${to}:`, err.message, err.statusCode || '');
@@ -109,7 +150,7 @@ async function sendPasswordResetEmail(to, name, resetUrl) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Reset your Orangutany password', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await sendMail({ from: FROM_EMAIL, to, subject: 'Reset your Orangutany password', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Password reset sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send password reset to ${to}:`, err.message, err.statusCode || '');
@@ -124,7 +165,7 @@ async function sendTestEmail(to) {
     <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">Email delivery is working correctly from <strong>noreply@orangutany.com</strong>.</p>
     <p style="margin:0;font-size:14px;color:#c4b49a;">Sent at ${new Date().toISOString()}</p>
   `);
-  const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Orangutany — Email Test', html });
+  const result = await sendMail({ from: FROM_EMAIL, to, subject: 'Orangutany — Email Test', html });
   console.log(`[email] Test email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   return result?.data?.id;
 }
@@ -141,7 +182,7 @@ async function sendFeedbackNotification(adminEmail, { name, email, message, ip }
     </div>
   `);
   try {
-    await resend.emails.send({ from: FROM_EMAIL, to: adminEmail, subject: `Orangutany Feedback — ${name || email || 'Anonymous'}`, html });
+    await sendMail({ from: FROM_EMAIL, to: adminEmail, subject: `Orangutany Feedback — ${name || email || 'Anonymous'}`, html });
     console.log(`[email] Feedback notification sent to ${adminEmail}`);
   } catch (err) {
     console.error(`[email] Failed to send feedback notification:`, err.message);
@@ -181,7 +222,7 @@ async function sendUpgradeEmail(to, name) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Mushroom ID Pro!', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await sendMail({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Mushroom ID Pro!', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Upgrade email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send upgrade email to ${to}:`, err.message);
@@ -212,7 +253,7 @@ async function sendAbuseAlertEmail(adminEmail, { userId, userEmail, ip, reason, 
     </table>
   `);
   try {
-    await resend.emails.send({ from: FROM_EMAIL, to: adminEmail, subject: `[ABUSE] ${label} — Orangutany`, html });
+    await sendMail({ from: FROM_EMAIL, to: adminEmail, subject: `[ABUSE] ${label} — Orangutany`, html });
     console.log(`[email] Abuse alert sent to ${adminEmail} — ${reason}`);
   } catch (err) {
     console.error(`[email] Failed to send abuse alert:`, err.message);
@@ -245,7 +286,7 @@ async function sendCancellationEmail(to, name, accessUntil) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Your Orangutany Mushroom ID Pro subscription has been cancelled', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await sendMail({ from: FROM_EMAIL, to, subject: 'Your Orangutany Mushroom ID Pro subscription has been cancelled', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Cancellation email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send cancellation email to ${to}:`, err.message);
@@ -284,7 +325,7 @@ async function sendLifetimeUpgradeEmail(to, name) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Mushroom ID Pro Lifetime!', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await sendMail({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Mushroom ID Pro Lifetime!', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Lifetime upgrade email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send lifetime upgrade email to ${to}:`, err.message);
@@ -314,7 +355,7 @@ async function sendPaymentFailedEmail(to, name) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Orangutany Mushroom ID Pro — Payment failed', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await sendMail({ from: FROM_EMAIL, to, subject: 'Orangutany Mushroom ID Pro — Payment failed', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Payment failed email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send payment failed email to ${to}:`, err.message);
@@ -354,10 +395,10 @@ async function sendNewsletterWelcomeEmail(to, name) {
 
   try {
     const unsubUrl = `https://orangutany.com/api/newsletter/unsubscribe?email=${encodeURIComponent(to)}`;
-    const result = await resend.emails.send({
+    const result = await sendMail({
       from: FROM_EMAIL, to, subject: 'Welcome to the Orangutany Newsletter!', html,
       ...(REPLY_TO && { replyTo: REPLY_TO }),
-      headers: { 'List-Unsubscribe': `<${unsubUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+      headers: unsubscribeHeaders(to)
     });
     console.log(`[email] Newsletter welcome sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
@@ -365,4 +406,4 @@ async function sendNewsletterWelcomeEmail(to, name) {
   }
 }
 
-module.exports = { emailEnabled, sendWelcomeEmail, sendPasswordResetEmail, sendTestEmail, sendFeedbackNotification, sendUpgradeEmail, sendLifetimeUpgradeEmail, sendCancellationEmail, sendPaymentFailedEmail, sendAbuseAlertEmail, sendNewsletterWelcomeEmail };
+module.exports = { emailEnabled, sendWelcomeEmail, sendPasswordResetEmail, sendTestEmail, sendFeedbackNotification, sendUpgradeEmail, sendLifetimeUpgradeEmail, sendCancellationEmail, sendPaymentFailedEmail, sendAbuseAlertEmail, sendNewsletterWelcomeEmail, sendBroadcastEmail, htmlToText, unsubscribeHeaders };

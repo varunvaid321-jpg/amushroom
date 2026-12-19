@@ -1188,7 +1188,7 @@ test('email: all email functions check for resend before sending', () => {
 });
 
 test('email: all email sends use try-catch for error handling', () => {
-  const tryCatches = emailSrc.match(/try\s*\{[\s\S]*?resend\.emails\.send/g);
+  const tryCatches = emailSrc.match(/try\s*\{[\s\S]*?sendMail\(/g);
   assert.ok(tryCatches && tryCatches.length >= 5, 'all sends must be in try-catch');
 });
 
@@ -1592,4 +1592,21 @@ test('workflow: email check guards against missing email', () => {
   // Server should check user.email exists before sending
   assert.ok(serverSrc.includes("upgradeUser?.email") || serverSrc.includes("user.email"),
     'email sends must guard against missing email');
+});
+
+// ─── Email deliverability ───────────────────────────────────────────────
+test('email: htmlToText produces readable text with links', () => {
+  const { htmlToText } = require('../src/email.js');
+  const t = htmlToText('<h1>Hi</h1><p>Scan at <a href="https://orangutany.com">Orangutany</a>&nbsp;now</p>');
+  assert.ok(t.includes('Hi') && t.includes('Orangutany (https://orangutany.com)') && !t.includes('<'));
+});
+test('email: unsubscribe headers are RFC 8058 one-click', () => {
+  const { unsubscribeHeaders } = require('../src/email.js');
+  const h = unsubscribeHeaders('a@b.com');
+  assert.match(h['List-Unsubscribe'], /^<https:\/\/orangutany\.com\/api\/newsletter\/unsubscribe\?email=a%40b\.com>/);
+  assert.equal(h['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+});
+test('server: accepts one-click POST unsubscribe', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  assert.ok(src.includes("req.method === 'POST' && url.pathname === '/api/newsletter/unsubscribe'"));
 });
