@@ -1252,8 +1252,8 @@
       },
       {
         "name": "Artist's Bracket (Ganoderma applanatum)",
-        "slug": null,
-        "imageUrl": null,
+        "slug": "ganoderma-applanatum",
+        "imageUrl": "https://guide.orangutany.com/images/species/ganoderma-applanatum/01-field.jpg",
         "distinction": "Much harder and woodier, with a rough, concentrically zoned upper surface that is gray-brown to dark brown."
       },
       {
@@ -1297,7 +1297,7 @@
       {
         "name": "Artist's Conk (Ganoderma applanatum)",
         "slug": "ganoderma-applanatum",
-        "imageUrl": null,
+        "imageUrl": "https://guide.orangutany.com/images/species/ganoderma-applanatum/01-field.jpg",
         "distinction": "Flatter, harder, and lacks the glossy lacquered surface of Reishi."
       },
       {
@@ -3569,6 +3569,256 @@
         "slug": null,
         "imageUrl": null,
         "distinction": "Zoned, colourful caps, but the underside is completely smooth with no pores or teeth."
+      }
+    ]
+  },
+  "schizophyllum commune": {
+    "slug": "schizophyllum-commune",
+    "commonName": "Split Gill",
+    "heroImage": "https://guide.orangutany.com/images/species/schizophyllum-commune/01-gills.jpg",
+    "lookAlikes": [
+      {
+        "name": "Turkey Tail (Trametes versicolor)",
+        "slug": "trametes-versicolor",
+        "imageUrl": "https://guide.orangutany.com/images/species/trametes-versicolor/01-top-view.jpg",
+        "distinction": "Also forms hairy fans on dead wood, but has strongly coloured bands and a pore surface underneath instead of split gills."
+      },
+      {
+        "name": "Crimped Gill (Plicaturopsis crispa)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Small fans on dead wood with crimped, vein-like gills that are forked but not split; cap orange-brown with a pale margin."
+      },
+      {
+        "name": "Bitter Oyster (Panellus stipticus)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Small fan-shaped caps on wood, but tan to brown, not hairy-white, with crowded true gills and a short stub of a stem."
+      }
+    ]
+  },
+  "fomes fomentarius": {
+    "slug": "fomes-fomentarius",
+    "commonName": "Hoof Fungus",
+    "heroImage": "https://guide.orangutany.com/images/species/fomes-fomentarius/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "Red-belted Conk (Fomitopsis pinicola / mounceae)",
+        "slug": "fomitopsis-mounceae",
+        "imageUrl": "https://guide.orangutany.com/images/species/fomitopsis-mounceae/inat-121335480.jpg",
+        "distinction": "Similar hoof shape, but with a red to orange band near the margin and a cream pore surface; mostly on conifers."
+      },
+      {
+        "name": "Artist's Bracket (Ganoderma applanatum)",
+        "slug": "ganoderma-applanatum",
+        "imageUrl": "https://guide.orangutany.com/images/species/ganoderma-applanatum/01-field.jpg",
+        "distinction": "Flatter, with a white pore surface that turns brown instantly when scratched, and a brown spore dust often coating the top."
+      },
+      {
+        "name": "Birch Polypore (Fomitopsis betulina)",
+        "slug": "fomitopsis-betulina",
+        "imageUrl": "https://guide.orangutany.com/images/species/fomitopsis-betulina/01-bracket.jpg",
+        "distinction": "Also on birch, but annual, soft and kidney-shaped with a smooth white to tan cap and white pores."
+      }
+    ]
+  },
+  "fomitopsis mounceae": {
+    "slug": "fomitopsis-mounceae",
+    "commonName": "Northern Red-belted Conk",
+    "heroImage": "https://guide.orangutany.com/images/species/fomitopsis-mounceae/inat-121335480.jpg",
+    "lookAlikes": [
+      {
+        "name": "Red-banded Polypore (Fomitopsis pinicola)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "The Eurasian sister species, almost identical in the field."
+      },
+      {
+        "name": "Hoof Fungus (Fomes fomentarius)",
+        "slug": "fomes-fomentarius",
+        "imageUrl": "https://guide.orangutany.com/images/species/fomes-fomentarius/01-field.jpg",
+        "distinction": "Similar hoof shape, but grey to brown all over with no red belt, mostly on birch and beech, and its crust does not melt when heated."
+      },
+      {
+        "name": "Artist's Bracket (Ganoderma applanatum)",
+        "slug": "ganoderma-applanatum",
+        "imageUrl": "https://guide.orangutany.com/images/species/ganoderma-applanatum/01-field.jpg",
+        "distinction": "Flat brown bracket with no red band, a white pore surface that bruises brown when scratched, and a brown spore print."
+      }
+    ]
+  },
+  "phlebia tremellosa": {
+    "slug": "phlebia-tremellosa",
+    "commonName": "Jelly Rot",
+    "heroImage": "https://guide.orangutany.com/images/species/phlebia-tremellosa/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "Wrinkled Crust (Phlebia radiata)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Also orange-pink and wrinkled, but grows flat against the wood as a crust with radiating ridges and no white, woolly shelves."
+      },
+      {
+        "name": "Hairy Curtain Crust (Stereum hirsutum)",
+        "slug": "stereum-hirsutum",
+        "imageUrl": "https://guide.orangutany.com/images/species/stereum-hirsutum/01-field.jpg",
+        "distinction": "Hairy shelves on dead wood with an orange underside, but the underside is smooth, not wrinkled or gelatinous."
+      },
+      {
+        "name": "Dry Rot (Serpula lacrymans)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Wrinkled, orange-brown surface, but grows on timber inside buildings, not in forests, and produces a rusty-brown spore dust."
+      }
+    ]
+  },
+  "trametes gibbosa": {
+    "slug": "trametes-gibbosa",
+    "commonName": "Lumpy Bracket",
+    "heroImage": "https://guide.orangutany.com/images/species/trametes-gibbosa/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "Turkey Tail (Trametes versicolor)",
+        "slug": "trametes-versicolor",
+        "imageUrl": "https://guide.orangutany.com/images/species/trametes-versicolor/01-top-view.jpg",
+        "distinction": "Much thinner, with vivid multicoloured bands and tiny round pores rather than slots."
+      },
+      {
+        "name": "Blushing Bracket (Daedaleopsis confragosa)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Similar shape and slot-like pores, but the pore surface turns pink to red when bruised and the cap is brownish."
+      },
+      {
+        "name": "Hairy Bracket (Trametes hirsuta)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Hairier, greyer cap and thinner; pores small and round, not slot-like."
+      }
+    ]
+  },
+  "ganoderma applanatum": {
+    "slug": "ganoderma-applanatum",
+    "commonName": "Artist's Bracket",
+    "heroImage": "https://guide.orangutany.com/images/species/ganoderma-applanatum/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "Southern Bracket (Ganoderma australe / adspersum)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Very similar, but usually thicker at the margin, with a slightly darker pore surface and no insect galls; spores slightly larger."
+      },
+      {
+        "name": "Reishi (Ganoderma lucidum)",
+        "slug": "ganoderma-lucidum",
+        "imageUrl": "https://guide.orangutany.com/images/species/ganoderma-lucidum/01-field.jpg",
+        "distinction": "A shiny, lacquered red-brown cap, usually with a stem, and annual rather than perennial."
+      },
+      {
+        "name": "Hoof Fungus (Fomes fomentarius)",
+        "slug": "fomes-fomentarius",
+        "imageUrl": "https://guide.orangutany.com/images/species/fomes-fomentarius/01-field.jpg",
+        "distinction": "Hoof-shaped rather than flat, with a brownish pore surface that does not turn dark brown so strikingly when scratched, and a white spore print."
+      }
+    ]
+  },
+  "hypomyces lactifluorum": {
+    "slug": "hypomyces-lactifluorum",
+    "commonName": "Lobster Mushroom",
+    "heroImage": "https://guide.orangutany.com/images/species/hypomyces-lactifluorum/inat-174956274.jpg",
+    "lookAlikes": [
+      {
+        "name": "Chanterelle (Cantharellus cibarius)",
+        "slug": "cantharellus-cibarius",
+        "imageUrl": "https://guide.orangutany.com/images/species/cantharellus-cibarius/01-field.jpg",
+        "distinction": "Golden-yellow to apricot rather than orange-red, with softer flesh and forked, gill-like ridges that run down the stem; never covered in a pimply crust."
+      },
+      {
+        "name": "Cinnabar Chanterelle (Cantharellus cinnabarinus)",
+        "slug": "cantharellus-cinnabarinus",
+        "imageUrl": "https://guide.orangutany.com/images/species/cantharellus-cinnabarinus/01-field.jpg",
+        "distinction": "Red-orange but small (1-4 cm), thin-fleshed and with clear forked ridges; it is a normal mushroom, not a parasitised one."
+      },
+      {
+        "name": "Green Russula Mould (Hypomyces luteovirens)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Also parasitises russulas, but turns the gills yellow to green rather than orange-red."
+      }
+    ]
+  },
+  "sarcomyxa serotina": {
+    "slug": "sarcomyxa-serotina",
+    "commonName": "Late Oyster",
+    "heroImage": "https://guide.orangutany.com/images/species/sarcomyxa-serotina/01-field.jpg",
+    "lookAlikes": [
+      {
+        "name": "Mock Oyster (Phyllotopsis nidulans)",
+        "slug": "phyllotopsis-nidulans",
+        "imageUrl": "https://guide.orangutany.com/images/species/phyllotopsis-nidulans/inat-37469864.jpg",
+        "distinction": "Bright orange and densely hairy with no olive tones, no stem and a strong rotten-cabbage smell; spore print pinkish."
+      },
+      {
+        "name": "Oyster Mushroom (Pleurotus ostreatus)",
+        "slug": "pleurotus-ostreatus",
+        "imageUrl": "https://guide.orangutany.com/images/species/pleurotus-ostreatus/03-winter.jpg",
+        "distinction": "Grey to brown caps with white gills running down a short white stem; no olive-green colour, no orange-yellow gills."
+      },
+      {
+        "name": "Bitter Oyster (Panellus stipticus)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Much smaller (1-3 cm), tan to buff, very bitter and astringent, and glows faintly in the dark in some regions."
+      }
+    ]
+  },
+  "artomyces pyxidatus": {
+    "slug": "artomyces-pyxidatus",
+    "commonName": "Crown-tipped Coral",
+    "heroImage": "https://guide.orangutany.com/images/species/artomyces-pyxidatus/inat-15177363.jpg",
+    "lookAlikes": [
+      {
+        "name": "Cauliflower Coral (Ramaria botrytis)",
+        "slug": "ramaria-botrytis",
+        "imageUrl": "https://guide.orangutany.com/images/species/ramaria-botrytis/02-field.jpg",
+        "distinction": "Grows from the ground, not wood, with a thick white base and pinkish-red branch tips that do not form crowns."
+      },
+      {
+        "name": "Crested Coral (Clavulina coralloides)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "White to cream, grows on the ground, with frilly, fringed tips rather than crown-shaped cups."
+      },
+      {
+        "name": "Strict-branch Coral (Ramaria stricta)",
+        "slug": null,
+        "imageUrl": null,
+        "distinction": "Grows on wood too, but has tightly upright, parallel branches with pointed yellow tips and a bitter taste; no crowns."
+      }
+    ]
+  },
+  "phyllotopsis nidulans": {
+    "slug": "phyllotopsis-nidulans",
+    "commonName": "Mock Oyster",
+    "heroImage": "https://guide.orangutany.com/images/species/phyllotopsis-nidulans/inat-37469864.jpg",
+    "lookAlikes": [
+      {
+        "name": "Late Oyster (Sarcomyxa serotina)",
+        "slug": "sarcomyxa-serotina",
+        "imageUrl": "https://guide.orangutany.com/images/species/sarcomyxa-serotina/01-field.jpg",
+        "distinction": "Olive-green to brownish cap that is slimy rather than hairy, a short stem, orange-yellow gills and a mild smell."
+      },
+      {
+        "name": "Oyster Mushroom (Pleurotus ostreatus)",
+        "slug": "pleurotus-ostreatus",
+        "imageUrl": "https://guide.orangutany.com/images/species/pleurotus-ostreatus/03-winter.jpg",
+        "distinction": "Grey to brown smooth caps, white gills and a mild smell; no bright orange colour."
+      },
+      {
+        "name": "Jack-o'-lantern (Omphalotus olearius)",
+        "slug": "omphalotus-olearius",
+        "imageUrl": "https://guide.orangutany.com/images/species/omphalotus-olearius/01-cluster.jpg",
+        "distinction": "Also orange, but has a central stem, grows in large clusters at the base of trees or on buried roots and is toxic."
       }
     ]
   }
