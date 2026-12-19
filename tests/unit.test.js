@@ -1623,3 +1623,13 @@ test('scan: market-popularity.json loads and covers common species', () => {
   const fly = data['amanita muscaria'];
   assert.ok(Array.isArray(fly) && fly.length >= 1 && fly[0].rank >= 1 && fly[0].region);
 });
+
+// ─── PHOTO-001B build guard: labels never sit on top of home page photos ─────
+test('home photo cards: no overlay labels and no "Not rated" fallback', () => {
+  for (const f of ['frontend/components/hero/confusions-section.tsx', 'frontend/components/hero/in-season-section.tsx']) {
+    const src = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.equal(/Not rated/.test(src), false, `${f} must not contain "Not rated"`);
+    assert.equal(/absolute\s+left-\S+\s+top-/.test(src), false, `${f} must not position labels over photos`);
+    assert.equal(/✓ Edible/.test(src), false, `${f} must not show a green tick as an eating verdict`);
+  }
+});
