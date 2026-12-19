@@ -83,9 +83,10 @@ test('/api/user/uploads returns 401 without a session', async () => {
   assert.equal(r.status, 401, `Expected 401 — auth guard may be broken (await missing?), got ${r.status}`);
 });
 
-test('/api/admin/summary returns 403 without a session', async () => {
+test('/api/admin/summary is hidden (404) without a session', async () => {
   const r = await get('/api/admin/summary');
-  assert.equal(r.status, 403, `Expected 403 — admin guard may be broken, got ${r.status}`);
+  // The admin guard deliberately answers 404 to non-admins so admin routes are not discoverable.
+  assert.equal(r.status, 404, `Expected 404 — admin guard may be broken, got ${r.status}`);
 });
 
 // ─── 4. Frontend pages ───────────────────────────────────────────────────────
