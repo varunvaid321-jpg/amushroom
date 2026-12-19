@@ -27,6 +27,7 @@ export function useQuota() {
     limit: quota?.limit ?? null,
     remaining,
     resetsAt: quota?.resetsAt ?? null,
+    reason: quota?.reason ?? null,
     refresh,
   };
 }

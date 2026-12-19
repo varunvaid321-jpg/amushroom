@@ -48,6 +48,8 @@ export interface QuotaInfo {
   used: number;
   limit: number | null;
   resetsAt?: string | null;
+  /** "daily_cap" when today's shared free-scan budget is used up. */
+  reason?: string | null;
 }
 
 export interface IdentifyResult {
@@ -97,12 +99,31 @@ export interface UploadDetail {
   consistencyCheck: ConsistencyCheck;
 }
 
+/** Random anonymous id for this browser (backs up the server cookie for the free-scan limit). */
+function deviceId(): string | null {
+  try {
+    if (typeof window === "undefined") return null;
+    let id = localStorage.getItem("oz_did");
+    if (!id || !/^[a-f0-9]{32}$/.test(id)) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      id = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem("oz_did", id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+
 async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
+  const did = deviceId();
   const res = await fetch(url, {
     credentials: "include",
     ...options,
     headers: {
       "Content-Type": "application/json",
+      ...(did ? { "X-Device-Id": did } : {}),
       ...options?.headers,
     },
   });

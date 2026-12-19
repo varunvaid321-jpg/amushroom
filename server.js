@@ -73,9 +73,7 @@ const {
   deleteUserSessions,
   deleteExpiredResetTokens,
   checkAnonQuota,
-  recordAnonScan,
   checkUserQuota,
-  recordUserScan,
   cleanExpiredAnonQuotas,
   ANON_SCAN_LIMIT,
   FREE_SCAN_LIMIT,
@@ -103,7 +101,15 @@ const {
   unsubscribeNewsletter,
   listNewsletterSubscribers,
   getNewsletterStats,
-  getAdminScanGallery
+  getAdminScanGallery,
+  checkAnonQuotaKeys,
+  reserveAnonScan,
+  releaseAnonScan,
+  reserveUserScan,
+  releaseUserScan,
+  recordKindwiseUsage,
+  getKindwiseUsage,
+  ANON_DAILY_CAP
 } = require('./src/db');
 const { sendWelcomeEmail, sendPasswordResetEmail, sendTestEmail, sendFeedbackNotification, sendUpgradeEmail, sendLifetimeUpgradeEmail, sendCancellationEmail, sendPaymentFailedEmail, sendAbuseAlertEmail, sendNewsletterWelcomeEmail } = require('./src/email');
 const { runOnePost, listPosted } = require('./src/instagram');
@@ -266,6 +272,22 @@ const CONTENT_TYPES = {
 };
 
 const identifyRateLimitStore = new Map();
+const anonIdentifyBurstStore = new Map();
+const ANON_IDENTIFY_PER_MINUTE = Number(process.env.ANON_IDENTIFY_PER_MINUTE || 3);
+let anonCapAlertDay = null;
+function notifyAnonDailyCap() {
+  const day = new Date().toISOString().slice(0, 10);
+  if (anonCapAlertDay === day) return;
+  anonCapAlertDay = day;
+  console.warn(`[quota] Daily cap of ${ANON_DAILY_CAP} not-signed-up scans reached`);
+  const adminEmail = [...ADMIN_EMAILS][0];
+  if (adminEmail) {
+    sendAbuseAlertEmail(adminEmail, {
+      userId: null, userEmail: null, ip: null, reason: 'anon_daily_cap_hit',
+      metadata: { cap: ANON_DAILY_CAP, day },
+    }).catch(() => {});
+  }
+}
 const authRateLimitStore = new Map();
 const globalRateLimitStore = new Map();
 const newsletterRateLimitStore = new Map();
@@ -348,13 +370,47 @@ function serveFile(req, res, filePath) {
   });
 }
 
+const IP_LIKE = /^[0-9a-fA-F:.]{3,45}$/;
+
 function getClientIp(req) {
   if (TRUST_PROXY) {
+    // Cloudflare sets CF-Connecting-IP itself and rejects requests that try to
+    // supply it (error 1000), so it cannot be forged. X-Forwarded-For can be:
+    // its first entry is whatever the visitor sent. Prefer Cloudflare's header.
+    const cfIp = String(req.headers['cf-connecting-ip'] || '').trim();
+    if (cfIp && IP_LIKE.test(cfIp)) return cfIp;
     const forwardedFor = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
     if (forwardedFor) return forwardedFor;
   }
   if (req.socket?.remoteAddress) return req.socket.remoteAddress;
   return 'unknown';
+}
+
+// Random, anonymous per-browser id: lets the free-scan limit follow a phone
+// across networks. It is never linked to a person; it only ADDS a limit.
+const DEVICE_COOKIE = 'oz_did';
+const DEVICE_ID_RE = /^[a-f0-9]{32}$/;
+
+function getDeviceIds(req) {
+  const ids = new Set();
+  const fromCookie = String(parseCookies(req)[DEVICE_COOKIE] || '').toLowerCase();
+  if (DEVICE_ID_RE.test(fromCookie)) ids.add(fromCookie);
+  const fromHeader = String(req.headers['x-device-id'] || '').toLowerCase();
+  if (DEVICE_ID_RE.test(fromHeader)) ids.add(fromHeader);
+  return [...ids];
+}
+
+function deviceCookieHeader(req, deviceIds) {
+  const fromCookie = String(parseCookies(req)[DEVICE_COOKIE] || '').toLowerCase();
+  if (DEVICE_ID_RE.test(fromCookie)) return {};
+  const id = deviceIds[0] || require('node:crypto').randomBytes(16).toString('hex');
+  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const secure = proto === 'https' || process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  return { 'Set-Cookie': `${DEVICE_COOKIE}=${id}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${secure}` };
+}
+
+function anonQuotaKeys(clientIp, deviceIds) {
+  return [clientIp, ...deviceIds.map((id) => `d:${id}`)];
 }
 
 function checkRateLimit(store, key, windowMs, maxRequests) {
@@ -908,12 +964,13 @@ function extractTopPrediction(payload) {
   return { commonName, scientificName, confidence };
 }
 
-async function runConsistencyCheck(images) {
+async function runConsistencyCheck(images, onCall = null) {
   if (!ENABLE_MIX_CHECK || images.length < 2) return null;
 
   const perPhoto = await Promise.all(
     images.map(async (image, index) => {
       const payload = await requestIdentification([image], false);
+      if (onCall) onCall();
       const top = extractTopPrediction(payload);
       return {
         photoNumber: index + 1,
@@ -1680,27 +1737,6 @@ async function runAbuseDetection(userId, userEmail, ip) {
   }
 }
 
-function stripMatchToTeaser(match) {
-  return {
-    commonName: match.commonName,
-    scientificName: match.scientificName,
-    score: match.score,
-    edible: 'Unknown',
-    psychedelic: 'Unknown',
-    traits: [],
-    taxonomy: {},
-    lookAlikes: [],
-    guideUrl: null,
-    guideHeroImage: null,
-    story: null,
-    description: '',
-    wikiUrl: '',
-    representativeImage: '',
-    whyMatch: [],
-    caution: ''
-  };
-}
-
 async function handleIdentify(req, res) {
   if (!process.env.MUSHROOM_API_KEY) {
     sendJson(req, res, 500, { error: 'Server missing MUSHROOM_API_KEY.' });
@@ -1742,18 +1778,27 @@ async function handleIdentify(req, res) {
     }
   }
 
-  // Quota check — before calling Kindwise API
-  let quotaExceeded = false;
+  // Credit safety: a scan is RESERVED before any paid identification call.
+  // Over the limit means no Kindwise request at all.
   let quotaInfo = null;
+  let usageTier = 'anonymous';
+  let userReservation = null;
+  let anonReservation = null;
+  const deviceIds = auth?.user ? [] : getDeviceIds(req);
+  const deviceHeaders = auth?.user ? {} : deviceCookieHeader(req, deviceIds);
 
   if (auth?.user) {
     const tier = auth.user.tier || 'free';
-    const quota = await checkUserQuota(auth.user.id);
-    quotaInfo = { tier, used: quota.used, limit: quota.limit, resetsAt: quota.resetsAt };
-    if (quota.exceeded) {
-      // Alert admins when a pro user hits their daily cap (fraud prevention)
-      if (tier === 'pro' || tier === 'pro_lifetime') {
-        console.warn(`[quota] Pro user ${auth.user.id} (${auth.user.email}) hit daily cap of ${quota.limit}`);
+    const isPro = tier === 'pro' || tier === 'pro_lifetime';
+    usageTier = isPro ? 'pro' : 'free';
+    const limit = isPro ? PRO_SCAN_DAILY_LIMIT : FREE_SCAN_LIMIT;
+    userReservation = await reserveUserScan(auth.user.id, limit);
+    if (!userReservation.ok) {
+      const quota = await checkUserQuota(auth.user.id);
+      quotaInfo = { tier, used: quota.used, limit: quota.limit, resetsAt: quota.resetsAt };
+      if (isPro) {
+        // Alert admins when a pro user hits their daily cap (fraud prevention)
+        console.warn(`[quota] Pro user ${auth.user.id} hit daily cap of ${quota.limit}`);
         const adminEmails = [...ADMIN_EMAILS];
         if (adminEmails[0]) {
           sendAbuseAlertEmail(adminEmails[0], {
@@ -1763,7 +1808,6 @@ async function handleIdentify(req, res) {
           }).catch(() => {});
         }
       }
-      const isPro = tier === 'pro' || tier === 'pro_lifetime';
       sendJson(req, res, 403, {
         error: isPro ? 'Please try again later.' : `You've reached your daily scan limit. Come back tomorrow or upgrade to Pro.`,
         quota_exceeded: true,
@@ -1772,54 +1816,78 @@ async function handleIdentify(req, res) {
       return;
     }
   } else {
-    const quota = await checkAnonQuota(clientIp);
-    quotaInfo = { tier: 'anonymous', used: quota.used, limit: quota.limit };
-    if (quota.exceeded) {
-      quotaExceeded = true;
-      // Don't return yet — we'll still call Kindwise but strip the response
+    const keys = anonQuotaKeys(clientIp, deviceIds);
+    anonReservation = await reserveAnonScan(keys);
+    if (!anonReservation.ok) {
+      const quota = await checkAnonQuotaKeys(keys);
+      const reason = anonReservation.reason;
+      if (reason === 'daily_cap') notifyAnonDailyCap();
+      trackAndGeo('scan_quota_exceeded', null, { tier: 'anonymous', reason }, clientIp, req.headers['user-agent'] || null);
+      sendJson(req, res, 403, {
+        error: reason === 'daily_cap'
+          ? 'Free scans are busy today. Create a free account to keep scanning.'
+          : "You've used all free scans. Create a free account to keep scanning.",
+        quota_exceeded: true,
+        quota: { tier: 'anonymous', used: quota.used, limit: quota.limit, resetsAt: null, reason }
+      }, deviceHeaders);
+      return;
+    }
+    // Burst guard: even within the allowance, no more than a few scans a minute per IP.
+    if (checkRateLimit(anonIdentifyBurstStore, clientIp, 60_000, ANON_IDENTIFY_PER_MINUTE).limited) {
+      await releaseAnonScan(anonReservation).catch(() => {});
+      sendJson(req, res, 429, { error: 'Too many scans at once. Please wait a minute and try again.' }, deviceHeaders);
+      return;
     }
   }
+
+  const releaseReservation = async () => {
+    if (userReservation) await releaseUserScan(auth.user.id, userReservation).catch(() => {});
+    if (anonReservation) await releaseAnonScan(anonReservation).catch(() => {});
+  };
 
   const tStart = Date.now();
   let parsed;
   try {
     parsed = await requestIdentification(images, true);
   } catch (error) {
+    // The request failed, so give the scan back.
+    await releaseReservation();
     const message = error instanceof Error ? error.message : 'Identification failed.';
-    sendJson(req, res, 502, { error: message });
+    sendJson(req, res, 502, { error: message }, deviceHeaders);
     return;
   }
+  let kindwiseCalls = 1;
 
   const tIdentified = Date.now();
   const matches = normalizeMatches(parsed, uploadGuidance);
   if (!matches.length) {
-    sendJson(req, res, 502, { error: 'API returned no suggestions. Try different photos.' });
+    // Paid call was made: the scan stays counted (stops repeat junk uploads).
+    recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
+    sendJson(req, res, 502, { error: 'API returned no suggestions. Try different photos.' }, deviceHeaders);
     return;
   }
 
   // The steps below are independent, so they run at the same time rather than
   // one after another: map-key lookup, quota bookkeeping and (only when the
-  // top match is uncertain) the per-photo consistency check.
+  // top match is uncertain, and only for signed-in users) the per-photo check.
   const gbifDone = resolveAcceptedGbifIds(matches);
   const quotaDone = (async () => {
     if (auth?.user) {
       const tier = auth.user.tier || 'free';
-      await recordUserScan(auth.user.id);
       const updated = await checkUserQuota(auth.user.id);
       quotaInfo = { tier, used: updated.used, limit: updated.limit, resetsAt: updated.resetsAt };
       // Log scan and fire-and-forget abuse detection
       logScan(auth.user.id, clientIp).catch(() => {});
       runAbuseDetection(auth.user.id, auth.user.email, clientIp).catch(() => {});
     } else {
-      await recordAnonScan(clientIp);
-      const updated = await checkAnonQuota(clientIp);
+      const updated = await checkAnonQuotaKeys(anonQuotaKeys(clientIp, deviceIds));
       quotaInfo = { tier: 'anonymous', used: updated.used, limit: updated.limit };
     }
   })();
-  const consistencyDone = quotaExceeded
+  const consistencyDone = !auth?.user
     ? Promise.resolve(null)
     : shouldRunConsistencyCheck(images, matches)
-      ? runConsistencyCheck(images).catch(() => null)
+      ? runConsistencyCheck(images, () => { kindwiseCalls += 1; }).catch(() => null)
       : Promise.resolve({
           likelyMixed: false,
           message: 'Photo consistency check skipped because the top match was already high-confidence and clearly ahead.',
@@ -1827,21 +1895,7 @@ async function handleIdentify(req, res) {
         });
   const [, , consistencyResult] = await Promise.all([gbifDone, quotaDone, consistencyDone]);
   res.setHeader('Server-Timing', `identify;dur=${tIdentified - tStart}, enrich;dur=${Date.now() - tIdentified}`);
-
-  // Anonymous soft wall — strip results to teaser
-  if (quotaExceeded) {
-    const teaser = [stripMatchToTeaser(matches[0])];
-    trackAndGeo('scan_quota_exceeded', null, { ip: clientIp, tier: 'anonymous' }, clientIp, req.headers['user-agent'] || null);
-    sendJson(req, res, 200, {
-      matches: teaser,
-      uploadGuidance,
-      consistencyCheck: null,
-      uploadId: null,
-      quota_exceeded: true,
-      quota: quotaInfo
-    });
-    return;
-  }
+  recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
 
   const consistencyCheck = consistencyResult;
 
@@ -1873,7 +1927,7 @@ async function handleIdentify(req, res) {
     uploadId: uploadId || null
   }, clientIp, req.headers['user-agent'] || null);
 
-  sendJson(req, res, 200, { matches, uploadGuidance, consistencyCheck, uploadId, quota: quotaInfo });
+  sendJson(req, res, 200, { matches, uploadGuidance, consistencyCheck, uploadId, quota: quotaInfo }, deviceHeaders);
 }
 
 function handleDesignTokens(req, res) {
@@ -1983,8 +2037,12 @@ const server = http.createServer(async (req, res) => {
       const q = await checkUserQuota(auth.user.id);
       sendJson(req, res, 200, { tier, used: q.used, limit: q.limit, resetsAt: q.resetsAt });
     } else {
-      const q = await checkAnonQuota(getClientIp(req));
-      sendJson(req, res, 200, { tier: 'anonymous', used: q.used, limit: q.limit, resetsAt: null });
+      const deviceIds = getDeviceIds(req);
+      const q = await checkAnonQuotaKeys(anonQuotaKeys(getClientIp(req), deviceIds));
+      // When today's shared budget is used up, report the visitor as out of scans
+      // so the page shows the sign-up card instead of letting them try.
+      const used = q.capReached ? q.limit : q.used;
+      sendJson(req, res, 200, { tier: 'anonymous', used, limit: q.limit, resetsAt: null, reason: q.capReached ? 'daily_cap' : null }, deviceCookieHeader(req, deviceIds));
     }
     return;
   }
@@ -2307,6 +2365,8 @@ const server = http.createServer(async (req, res) => {
     const days = Number(url.searchParams.get('days') || 30);
     if (route === 'summary') {
       sendJson(req, res, 200, await getAnalyticsSummary());
+    } else if (route === 'scan-credits') {
+      sendJson(req, res, 200, await getKindwiseUsage());
     } else if (route === 'events') {
       sendJson(req, res, 200, { events: await getRecentEvents(Number(url.searchParams.get('limit') || 50)) });
     } else if (route === 'scans-by-day') {
