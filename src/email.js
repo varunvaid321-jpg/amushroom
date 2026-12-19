@@ -156,7 +156,7 @@ async function sendUpgradeEmail(to, name) {
 
   const greeting = name ? `Hi ${escapeHtml(name)},` : 'Hi there,';
   const html = baseTemplate(`
-    <h1 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#f0e4cc;line-height:1.3;">You're now on Orangutany Pro!</h1>
+    <h1 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#f0e4cc;line-height:1.3;">You're now on Orangutany Mushroom ID Pro!</h1>
     <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">${greeting}</p>
     <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">Thank you for upgrading. Here's what you now have access to:</p>
 
@@ -181,7 +181,7 @@ async function sendUpgradeEmail(to, name) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Pro!', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Mushroom ID Pro!', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Upgrade email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send upgrade email to ${to}:`, err.message);
@@ -227,8 +227,8 @@ async function sendCancellationEmail(to, name, accessUntil) {
 
   const greeting = name ? `Hi ${escapeHtml(name)},` : 'Hi there,';
   const statusLine = accessUntil
-    ? `Your Orangutany Pro subscription has been cancelled. You'll keep full Pro access until <strong style="color:#f0e4cc;">${escapeHtml(new Date(accessUntil).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))}</strong> — the time you've already paid for — and then move to the free plan.`
-    : 'Your Orangutany Pro subscription has been cancelled and your account has been switched back to the free plan.';
+    ? `Your Orangutany Mushroom ID Pro subscription has been cancelled. You'll keep full Pro access until <strong style="color:#f0e4cc;">${escapeHtml(new Date(accessUntil).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))}</strong> — the time you've already paid for — and then move to the free plan.`
+    : 'Your Orangutany Mushroom ID Pro subscription has been cancelled and your account has been switched back to the free plan.';
   const html = baseTemplate(`
     <h1 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#f0e4cc;line-height:1.3;">Your Pro subscription has been cancelled</h1>
     <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">${greeting}</p>
@@ -245,7 +245,7 @@ async function sendCancellationEmail(to, name, accessUntil) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Your Orangutany Pro subscription has been cancelled', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Your Orangutany Mushroom ID Pro subscription has been cancelled', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Cancellation email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send cancellation email to ${to}:`, err.message);
@@ -260,9 +260,9 @@ async function sendLifetimeUpgradeEmail(to, name) {
 
   const greeting = name ? `Hi ${escapeHtml(name)},` : 'Hi there,';
   const html = baseTemplate(`
-    <h1 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#f0e4cc;line-height:1.3;">Welcome to Orangutany Pro Lifetime!</h1>
+    <h1 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#f0e4cc;line-height:1.3;">Welcome to Orangutany Mushroom ID Pro Lifetime!</h1>
     <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">${greeting}</p>
-    <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">You now have <strong>lifetime access</strong> to Orangutany Pro. No recurring charges, no expiration.</p>
+    <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">You now have <strong>lifetime access</strong> to Orangutany Mushroom ID Pro. No recurring charges, no expiration.</p>
 
     <div style="background:#0e1a0e;border-radius:12px;padding:20px 24px;margin:0 0 24px;">
       <table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;">
@@ -284,7 +284,7 @@ async function sendLifetimeUpgradeEmail(to, name) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Pro Lifetime!', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Welcome to Orangutany Mushroom ID Pro Lifetime!', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Lifetime upgrade email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send lifetime upgrade email to ${to}:`, err.message);
@@ -301,7 +301,7 @@ async function sendPaymentFailedEmail(to, name) {
   const html = baseTemplate(`
     <h1 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#ff6666;line-height:1.3;">Payment failed</h1>
     <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">${greeting}</p>
-    <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">We were unable to process your latest Orangutany Pro payment. Please update your payment method to keep your Pro access.</p>
+    <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">We were unable to process your latest Orangutany Mushroom ID Pro payment. Please update your payment method to keep your Pro access.</p>
     <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#f0e4cc;">If we can't collect payment, your account will be switched to the free plan automatically.</p>
 
     <table cellpadding="0" cellspacing="0" role="presentation" style="margin:0 auto;">
@@ -314,7 +314,7 @@ async function sendPaymentFailedEmail(to, name) {
   `);
 
   try {
-    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Orangutany Pro — Payment failed', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
+    const result = await resend.emails.send({ from: FROM_EMAIL, to, subject: 'Orangutany Mushroom ID Pro — Payment failed', html, ...(REPLY_TO && { replyTo: REPLY_TO }) });
     console.log(`[email] Payment failed email sent to ${to} — id: ${result?.data?.id || 'unknown'}`);
   } catch (err) {
     console.error(`[email] Failed to send payment failed email to ${to}:`, err.message);

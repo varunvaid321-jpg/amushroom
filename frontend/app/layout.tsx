@@ -19,8 +19,8 @@ const sora = Sora({
 
 export const metadata: Metadata = {
   title: {
-    default: "Orangutany — Mushroom Identification for People Who Love Mushrooms",
-    template: "%s | Orangutany",
+    default: "Orangutany Mushroom ID — Identify Mushrooms From a Photo",
+    template: "%s | Orangutany Mushroom ID",
   },
   description:
     "We love mushrooms as much as you do. Orangutany helps you identify wild species from photos — with edibility info, look-alike warnings, distribution maps, and real foraging knowledge. Engineered in Canada with world-class precision.",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://orangutany.com"),
   alternates: {},
   openGraph: {
-    title: "Orangutany — Mushroom Identification for People Who Love Mushrooms",
+    title: "Orangutany Mushroom ID — Identify Mushrooms From a Photo",
     description:
       "We love mushrooms as much as you do. Identify wild species from photos — edibility info, look-alike warnings, and real foraging knowledge. Engineered in Canada with world-class precision.",
     siteName: "Orangutany",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Orangutany — Mushroom Identification for People Who Love Mushrooms",
+    title: "Orangutany Mushroom ID — Identify Mushrooms From a Photo",
     description:
       "We love mushrooms as much as you do. Identify species from photos with edibility info, look-alikes, and foraging knowledge. Engineered in Canada.",
     images: ["/images/appicon.png"],
