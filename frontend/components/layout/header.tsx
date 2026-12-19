@@ -20,7 +20,9 @@ function greetingName(name?: string | null, email?: string | null): string {
   const raw = (name || "").trim() || (email || "").split("@")[0].replace(/[._-]+/g, " ");
   const first = raw.split(/\s+/)[0] || "there";
   const nice = first.charAt(0).toUpperCase() + first.slice(1);
-  return nice.length > 18 ? nice.slice(0, 17) + "…" : nice;
+  if (nice.length <= 18) return nice;
+  const part = nice.split("-")[0];
+  return part.length <= 18 ? part : part.slice(0, 17) + "…";
 }
 
 export function Header() {

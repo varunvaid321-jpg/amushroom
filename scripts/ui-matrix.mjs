@@ -24,7 +24,10 @@ const STATES = {
   admin: { user: { id: 3, email: "v@example.com", name: "varun vaid", tier: "pro_lifetime" }, isAdmin: true },
   "long-name": { user: { id: 4, email: "x@example.com", name: LONG, tier: "free" }, isAdmin: false },
 };
-const ENGINES = { chromium, webkit, firefox };
+const ALL = { chromium, webkit, firefox };
+const pick = (process.env.ENGINES || "chromium,webkit,firefox").split(",");
+const ENGINES = Object.fromEntries(Object.entries(ALL).filter(([k]) => pick.includes(k)));
+const onlyStates = process.env.STATES ? process.env.STATES.split(",") : null;
 
 const checkFn = () => {
   const W = document.documentElement.clientWidth;
@@ -49,6 +52,7 @@ const rows = []; let fails = 0;
 for (const [ename, engine] of Object.entries(ENGINES)) {
   const browser = await engine.launch();
   for (const [sname, me] of Object.entries(STATES)) {
+    if (onlyStates && !onlyStates.includes(sname)) continue;
     for (const [vname, w, h] of VIEWPORTS) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 600 ? 2 : 1, hasTouch: w < 1024 });
       const page = await ctx.newPage();
@@ -57,6 +61,7 @@ for (const [ename, engine] of Object.entries(ENGINES)) {
       await page.route("**/api/auth/me", (r) => r.fulfill({ json: me }));
       await page.route("**/api/quota*", (r) => r.fulfill({ json: { remaining: 3, limit: 3, tier: me.user?.tier || "anonymous" } }));
       await page.route("**/api/track", (r) => r.fulfill({ json: { ok: true } }));
+      const guard = setTimeout(() => ctx.close().catch(() => {}), 120000);
       try {
         await page.goto(BASE + "/", { waitUntil: "load", timeout: 90000 });
         await page.waitForTimeout(1200);
@@ -67,7 +72,8 @@ for (const [ename, engine] of Object.entries(ENGINES)) {
       } catch (e) { fails++; rows.push({ engine: ename, state: sname, viewport: `${vname} ${w}x${h}`, ok: false, errors: [String(e).slice(0, 120)] }); }
       if (["small-phone", "iphone-15", "z-fold-folded", "desktop"].includes(vname) && ename !== "firefox")
         await page.screenshot({ path: `${OUT}/${ename}-${sname}-${vname}.png`, clip: { x: 0, y: 0, width: w, height: Math.min(h, 140) } }).catch(() => {});
-      await ctx.close();
+      clearTimeout(guard);
+      await ctx.close().catch(() => {});
     }
   }
   await browser.close();
