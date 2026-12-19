@@ -30,7 +30,7 @@ export function SampleResult() {
               src="/images/sample-fly-agaric.webp"
               alt="Fly agaric mushrooms with bright red caps and white spots"
               fill
-              className="object-cover"
+              className="object-contain bg-black/40"
               priority
             />
           </div>

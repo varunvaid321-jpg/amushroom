@@ -29,7 +29,7 @@ export function PortfolioCard({ upload, onClick }: PortfolioCardProps) {
             <img
               src={upload.coverImageUrl}
               alt={upload.primaryMatch}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain bg-black/40"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-muted-foreground/30 text-xs">

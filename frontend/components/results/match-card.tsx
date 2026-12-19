@@ -54,7 +54,7 @@ export function MatchCard({ match, rank, isExpanded, onToggle }: MatchCardProps)
             <img
               src={cardImage}
               alt={match.commonName}
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-contain bg-black/40"
             />
             {/* Overlays on image */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

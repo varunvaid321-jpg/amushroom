@@ -131,7 +131,7 @@ export function ProfilePanel({
             <img
               src={match.representativeImage}
               alt={match.commonName}
-              className="h-24 w-24 flex-shrink-0 rounded-lg object-cover"
+              className="h-24 w-24 flex-shrink-0 rounded-lg object-contain bg-black/40"
             />
           )}
           <p className="text-sm leading-relaxed text-foreground/80">
@@ -219,7 +219,7 @@ export function ProfilePanel({
                         <img
                           src={la.imageUrl}
                           alt={la.name}
-                          className="h-16 w-16 flex-shrink-0 rounded-md object-cover"
+                          className="h-16 w-16 flex-shrink-0 rounded-md object-contain bg-black/40"
                           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                         />
                       )}
@@ -308,7 +308,7 @@ export function ProfilePanel({
                 <img
                   src={`https://api.gbif.org/v2/map/occurrence/density/0/0/0@2x.png?style=classic.point&taxonKey=${match.gbifId}`}
                   alt={`Where ${match.commonName} has been recorded worldwide`}
-                  className="absolute inset-0 w-full h-full object-cover"
+                  className="absolute inset-0 w-full h-full object-contain bg-black/40"
                   loading="eager"
                   decoding="async"
                 />
