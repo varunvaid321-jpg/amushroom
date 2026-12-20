@@ -1,7 +1,7 @@
 import { GA_ID, CF_BEACON } from "@/lib/analytics-config";
 import { ConsentBanner } from "@/components/layout/consent-banner";
 import { RouteTracker } from "@/components/layout/route-tracker";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Sora } from "next/font/google";
 import { AuthProvider } from "@/hooks/use-auth";
 import { UpgradeProvider } from "@/hooks/use-upgrade";
@@ -19,6 +19,14 @@ const sora = Sora({
   subsets: ["latin"],
   variable: "--font-sora",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Content may extend under the iPhone status bar / home indicator; the header and bottom bars
+  // pad themselves with env(safe-area-inset-*). Pinch-zoom stays allowed (accessibility).
+  viewportFit: "cover",
+};
 
 const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 
@@ -87,7 +95,8 @@ export default function RootLayout({
       <head>
         {/* Consent defaults run FIRST, then this same script injects the Google tags (Analytics,
             Ads, AdSense). Never render them as <script async> tags: React hoists those above
-            inline scripts, so they could run before the consent defaults (Doof finding, Dec 20 2026). */}
+            inline scripts, so they could run before the consent defaults (Doof finding, Dec 20 2026).
+            AdSense is skipped inside the iOS/Android apps: AdSense is not allowed in app web views. */}
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
@@ -97,7 +106,7 @@ try{var c=localStorage.getItem('orangutany_consent');if(c)gtag('consent','update
 gtag('js',new Date());
 ${GA_ID ? `gtag('config','${GA_ID}',/(^|; )orangutany_internal=1/.test(document.cookie)?{traffic_type:'internal'}:{});` : ""}
 ${ADS_ID ? `gtag('config','${ADS_ID}');` : ""}
-[${GA_ID || ADS_ID ? `['https://www.googletagmanager.com/gtag/js?id=${GA_ID || ADS_ID}',0],` : ""}['https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5592460485592025',1]].forEach(function(t){var e=document.createElement('script');e.async=true;e.src=t[0];if(t[1])e.crossOrigin='anonymous';document.head.appendChild(e);});`,
+[${GA_ID || ADS_ID ? `['https://www.googletagmanager.com/gtag/js?id=${GA_ID || ADS_ID}',0],` : ""}['https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5592460485592025',1]].forEach(function(t){if(t[1]&&/OrangutanyApp\\//.test(navigator.userAgent))return;var e=document.createElement('script');e.async=true;e.src=t[0];if(t[1])e.crossOrigin='anonymous';document.head.appendChild(e);});`,
           }}
         />
         {CF_BEACON && (

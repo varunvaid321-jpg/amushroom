@@ -24,6 +24,7 @@ function greetingName(name?: string | null, email?: string | null): string {
   const part = nice.split("-")[0];
   return part.length <= 18 ? part : part.slice(0, 17) + "…";
 }
+import { canShowUpgradeCTA } from "@/lib/app-review-policy";
 
 export function Header() {
   const { user, isAdmin, loading, logout, openAuthModal } = useAuth();
@@ -33,7 +34,7 @@ export function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const isPro = user?.tier === "pro" || user?.tier === "pro_lifetime";
-  const showUpgrade = !!user && !isPro;
+  const showUpgrade = !!user && !isPro && canShowUpgradeCTA();
 
   function navTo(hash: string) {
     setMenuOpen(false);
@@ -90,7 +91,7 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/50 bg-background">
+    <header className="sticky top-0 z-50 border-b border-border/50 bg-background pt-[env(safe-area-inset-top)]">
       <Container className="flex h-16 items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
@@ -169,7 +170,7 @@ export function Header() {
                   Log in
                 </button>
               )}
-              {(!user || showUpgrade) && (
+              {canShowUpgradeCTA() && (!user || showUpgrade) && (
                 <button
                   onClick={() => { setMenuOpen(false); openUpgrade(); }}
                   className="w-full text-left px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-2"
