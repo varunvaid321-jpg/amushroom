@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useCallback, useRef, useEffect, ty
 import { useAuth } from "@/hooks/use-auth";
 import { createCheckoutSession } from "@/lib/api";
 import { track } from "@/lib/track";
+import { CheckoutConfirm } from "@/components/upgrade/checkout-confirm";
 
 type PendingAction = { plan: "monthly" | "lifetime" } | null;
 
@@ -35,6 +36,8 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [redirectMessage, setRedirectMessage] = useState<string | null>(null);
   const pendingPlan = useRef<PendingAction>(null);
+  // Plan the visitor tapped; a confirmation is shown before anything goes to Stripe.
+  const [confirmPlan, setConfirmPlan] = useState<"monthly" | "lifetime" | null>(null);
   const { user, openAuthModal } = useAuth();
 
   // Restore pending plan from sessionStorage (survives Google OAuth redirect)
@@ -63,21 +66,30 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
-  const startCheckout = useCallback(
-    (plan: "monthly" | "lifetime") => {
-      track("button_click", { button: "upgrade", plan });
-      if (!user) {
-        pendingPlan.current = { plan };
-        sessionStorage.setItem("pendingUpgradePlan", plan);
-        setUpgradeOpen(false);
-        openAuthModal("register");
-        return;
-      }
-      setUpgradeOpen(false);
-      doCheckout(plan);
-    },
-    [user, openAuthModal, doCheckout]
-  );
+  // Tapping a price never jumps straight to payment: it opens the confirmation first.
+  const startCheckout = useCallback((plan: "monthly" | "lifetime") => {
+    track("button_click", { button: "upgrade", plan });
+    setUpgradeOpen(false);
+    setConfirmPlan(plan);
+  }, []);
+
+  // "Continue" in the confirmation. Signed-out visitors keep their chosen plan through sign-up
+  // (also across the Google redirect) and go straight to payment afterwards (Doof #62).
+  const confirmCheckout = useCallback(() => {
+    const plan = confirmPlan;
+    setConfirmPlan(null);
+    if (!plan) return;
+    track("button_click", { button: "upgrade_confirm", plan });
+    if (!user) {
+      pendingPlan.current = { plan };
+      sessionStorage.setItem("pendingUpgradePlan", plan);
+      openAuthModal("register");
+      return;
+    }
+    doCheckout(plan);
+  }, [confirmPlan, user, openAuthModal, doCheckout]);
+
+  const cancelConfirm = useCallback(() => setConfirmPlan(null), []);
 
   const cancelPending = useCallback(() => {
     pendingPlan.current = null;
@@ -113,6 +125,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
       value={{ openUpgrade, closeUpgrade, upgradeOpen, startCheckout, cancelPending, checkoutLoading, redirectMessage }}
     >
       {children}
+      {confirmPlan && <CheckoutConfirm plan={confirmPlan} onConfirm={confirmCheckout} onCancel={cancelConfirm} />}
     </UpgradeContext.Provider>
   );
 }
