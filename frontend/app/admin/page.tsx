@@ -207,6 +207,60 @@ function BarChart({ items, maxItems = 8 }: { items: { label: string; value: numb
   );
 }
 
+
+// ── Bots: who the automated visitors are and why (Varun, Dec 20 2026) ─────────
+type BotKind = { kind: string; why: string; events: number; sources: number; top: { name: string; n: number }[] };
+type BotData = { days: number; total: number; botEvents: number; kinds: BotKind[] };
+const BOT_NAMES: Record<string, string> = {
+  googlebot: "Google", "google-inspectiontool": "Google Search Console", bingbot: "Bing", yandex: "Yandex", duckduck: "DuckDuckGo",
+  baiduspider: "Baidu", applebot: "Apple", petalbot: "Huawei Petal", slurp: "Yahoo", gptbot: "OpenAI (training)",
+  "oai-searchbot": "OpenAI search", "chatgpt-user": "ChatGPT user request", claudebot: "Anthropic Claude", "claude-web": "Anthropic Claude",
+  "anthropic-ai": "Anthropic", perplexity: "Perplexity", ccbot: "Common Crawl", bytespider: "TikTok / ByteDance", amazonbot: "Amazon",
+  "meta-externalagent": "Meta AI", ahrefsbot: "Ahrefs", semrushbot: "Semrush", dotbot: "Moz", mj12bot: "Majestic",
+  facebookexternalhit: "Facebook / Instagram", twitterbot: "X (Twitter)", linkedinbot: "LinkedIn", whatsapp: "WhatsApp",
+  slackbot: "Slack", discordbot: "Discord", telegrambot: "Telegram", headlesschrome: "Headless Chrome", "python-requests": "Python script",
+  "go-http-client": "Go script", "curl/": "curl",
+};
+
+function BotBreakdown({ data, days, onDays }: { data: BotData | null; days: number; onDays: (d: number) => void }) {
+  return (
+    <div>
+      <div className="mb-3 flex gap-2">
+        {[7, 30, 90].map((d) => (
+          <button key={d} onClick={() => onDays(d)}
+            className={`rounded-full border px-3 py-1 text-xs ${days === d ? "border-primary bg-primary/15 text-primary" : "border-border/40 text-muted-foreground"}`}>
+            {d} days
+          </button>
+        ))}
+      </div>
+      {!data ? <p className="text-sm text-muted-foreground">Loading…</p> : data.kinds.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No bot visits in this period.</p>
+      ) : (
+        <>
+          <p className="mb-3 text-sm text-foreground/85">
+            {data.botEvents.toLocaleString()} of {data.total.toLocaleString()} recorded events ({data.total ? Math.round((data.botEvents / data.total) * 100) : 0}%) came from bots in the last {data.days} days.
+          </p>
+          <ul className="space-y-3">
+            {data.kinds.map((k) => (
+              <li key={k.kind} className="rounded-lg border border-border/40 p-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="font-medium text-foreground">{k.kind}</p>
+                  <p className="text-xs tabular-nums text-muted-foreground">{k.events.toLocaleString()} visits · {k.sources.toLocaleString()} addresses</p>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{k.why}</p>
+                <p className="mt-1.5 text-xs text-foreground/80">
+                  {k.top.map((t) => `${BOT_NAMES[t.name.toLowerCase()] ?? t.name} (${t.n})`).join(" · ")}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-muted-foreground">Bots are recognised by the name their software sends. Some bots pretend to be normal browsers and cannot be told apart this way.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 // ── Horizontal ranked list ──────────────────────────────────────────────────────
 
 function RankedList({ items, maxItems = 8 }: { items: { label: string; value: number; color: string; pct?: number }[]; maxItems?: number }) {
@@ -425,6 +479,8 @@ export default function AdminPage() {
   const [scanLog, setScanLog] = useState<ScanLogEntry[]>([]);
   const [featureUsage, setFeatureUsage] = useState<FeatureUsage | null>(null);
   const [featureDays, setFeatureDays] = useState(30);
+  const [botDays, setBotDays] = useState(30);
+  const [bots, setBots] = useState<BotData | null>(null);
   const [credits, setCredits] = useState<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeKpi, setActiveKpi] = useState<string | null>(null);
@@ -443,6 +499,7 @@ export default function AdminPage() {
       adminFetch<{ feedback: FeedbackRow[] }>("feedback").then((r) => setFeedback(r.feedback)).catch(() => {}),
       adminFetch<{ subscribers: NewsletterSub[]; activeSubscribers: number }>("newsletter").then((r) => { setNewsletterSubs(r.subscribers); setNewsletterCount(r.activeSubscribers); }).catch(() => {}),
       adminFetch<FeatureUsage>("feature-usage?days=30").then(setFeatureUsage).catch(() => {}),
+      adminFetch<BotData>("bots?days=30").then(setBots).catch(() => {}),
       adminFetch<{ scans: ScanLogEntry[] }>("scan-log?limit=200").then((r) => setScanLog(r.scans)).catch(() => {}),
       adminFetch<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] }>("scan-credits").then(setCredits).catch(() => {}),
       fetch("/api/ping").then(r => r.json()).then((d: { ok: boolean; dbReady: boolean; dbError: string | null; uptime: number }) => {
@@ -777,6 +834,10 @@ export default function AdminPage() {
           {/* Event breakdown — vertical bar chart */}
           <Section title="Activity Breakdown" subtitle="Last 200 events by type">
             <BarChart items={eventBarItems} />
+          </Section>
+
+          <Section title="Bots: who they are and why they visit" subtitle="Automated visitors grouped by type. Feature Usage already leaves them out.">
+            <BotBreakdown data={bots} days={botDays} onDays={(d) => { setBotDays(d); setBots(null); adminFetch<BotData>(`bots?days=${d}`).then(setBots).catch(() => {}); }} />
           </Section>
 
           {/* Paid identification usage */}
