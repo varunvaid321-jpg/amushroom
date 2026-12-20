@@ -14,7 +14,10 @@ export function ConsentBanner() {
     const saved = localStorage.getItem(KEY);
     if (saved) return;
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    if (tz.startsWith("Europe/") || tz === "Atlantic/Reykjavik" || tz === "Atlantic/Canary" || tz === "Atlantic/Madeira") setShow(true);
+    // Every zone covering a country in the consent-denied list (EEA, UK, CH), incl. Cyprus
+    // (Asia/Nicosia, Asia/Famagusta), the Azores, Canaries, Madeira and Iceland.
+    const EXTRA = ["Atlantic/Reykjavik", "Atlantic/Canary", "Atlantic/Madeira", "Atlantic/Azores", "Atlantic/Faroe", "Asia/Nicosia", "Asia/Famagusta", "Arctic/Longyearbyen"];
+    if (tz.startsWith("Europe/") || EXTRA.includes(tz)) setShow(true);
   }, []);
   if (!show) return null;
   const choose = (granted: boolean) => {

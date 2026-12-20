@@ -39,3 +39,22 @@ test('deleteUserAccount removes all of the user\'s data and nothing else', async
   assert.equal(await count("SELECT COUNT(*) n FROM audit_log WHERE user_id = ? AND event_type = 'account_deleted'", [gid]), 1);
   assert.equal(await count("SELECT COUNT(*) n FROM newsletter_subscribers WHERE email = ? AND unsubscribed_at IS NULL", ['leaving.user@gmail.com']), 0);
 });
+
+// Handler guarantees (Doof review #79/#80/#73), checked against the handler source.
+test('delete handler: literal true only, and never deletes when a subscription cannot be cancelled', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  const h = src.slice(src.indexOf('async function handleDeleteAccount'), src.indexOf('async function', src.indexOf('async function handleDeleteAccount') + 10));
+  assert.match(h, /body\.confirm !== true/);
+  assert.doesNotMatch(h, /Proceed with deletion anyway/);
+  const del = h.indexOf('await deleteUserAccount');
+  assert.ok(h.indexOf('subscriptions.cancel') > 0 && h.indexOf('subscriptions.cancel') < del, 'cancel before delete');
+  assert.ok((h.slice(0, del).match(/return;/g) || []).length >= 4, 'error paths return before deleting');
+  assert.match(h, /if \(!stripe\)[\s\S]{0,200}503/);
+  assert.match(h, /502/);
+});
+test('checkout rejects unknown or unavailable plans', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  const h = src.slice(src.indexOf('async function handleStripeCheckout'), src.indexOf('async function', src.indexOf('async function handleStripeCheckout') + 10));
+  assert.match(h, /plan !== 'monthly' && plan !== 'lifetime'[\s\S]{0,80}400/);
+  assert.match(h, /plan === 'lifetime' && !STRIPE_LIFETIME_PRICE_ID[\s\S]{0,80}503/);
+});
