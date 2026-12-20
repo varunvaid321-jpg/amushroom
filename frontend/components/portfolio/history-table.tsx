@@ -271,7 +271,7 @@ function HistoryRow({
           {upload.primaryConfidence ?? 0}%
         </span>
         {upload.mixedSpecies && (
-          <AlertTriangle className="ml-1 inline h-3 w-3 text-yellow-400" />
+          <><AlertTriangle className="ml-1 inline h-3 w-3 text-yellow-400" aria-hidden="true" /><span className="sr-only">Warning: photos may show more than one species</span></>
         )}
       </td>
       <td className="max-w-[200px] px-4 py-3">
@@ -305,7 +305,9 @@ function HistoryRow({
 function HistoryCard({ upload, onView }: { upload: UploadSummary; onView: () => void }) {
   const d = new Date(upload.createdAt);
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  const when = `${d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) })} · ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+  const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + (sameYear ? "" : ` '${String(d.getFullYear()).slice(-2)}`);
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const photos = `${upload.imageCount} photo${upload.imageCount !== 1 ? "s" : ""}`;
   const top = upload.topMatches[0];
   const low = (upload.primaryConfidence ?? 0) < 30;
   const name = low ? "No confident match" : top?.commonName || upload.primaryMatch;
@@ -320,18 +322,22 @@ function HistoryCard({ upload, onView }: { upload: UploadSummary; onView: () => 
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted/30"><ImageIcon className="h-4 w-4 text-muted-foreground" /></div>
       )}
       <div className="min-w-0 flex-1">
-        <p className={`truncate text-[15px] font-medium leading-tight ${low ? "italic text-muted-foreground" : "text-foreground"}`}>{name}</p>
-        {sci && <p className="truncate text-xs italic text-muted-foreground">{sci}</p>}
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {when} · {upload.imageCount} photo{upload.imageCount !== 1 ? "s" : ""}
-          {upload.userStory && <BookOpen className="ml-1 inline h-3 w-3 text-primary/60" aria-label="Has journal entry" />}
+        <div className="flex items-baseline gap-2">
+          <p className={`min-w-0 flex-1 truncate text-[15px] font-medium leading-tight ${low ? "italic text-muted-foreground" : "text-foreground"}`}>{name}</p>
+          <span className={`shrink-0 text-sm font-bold tabular-nums ${confidenceColor(upload.primaryConfidence ?? 0)}`}>{upload.primaryConfidence ?? 0}%</span>
+          {upload.mixedSpecies && (<><AlertTriangle className="h-3 w-3 shrink-0 self-center text-yellow-400" aria-hidden="true" /><span className="sr-only">Warning: photos may show more than one species</span></>)}
+        </div>
+        {sci && <p className={`text-xs italic text-muted-foreground ${low ? "" : "truncate"}`}>{sci}</p>}
+        <p className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-xs leading-4 text-muted-foreground">
+          <span>{date} · {time} ·</span>
+          <span className="inline-flex items-center gap-0.5" title={photos}>
+            <ImageIcon className="h-3 w-3 shrink-0" aria-hidden="true" />{upload.imageCount}
+            <span className="sr-only">{` ${photos.replace(/^\d+ /, "")}`}</span>
+          </span>
+          {upload.userStory && (<><BookOpen className="h-3 w-3 shrink-0 text-primary/60" aria-hidden="true" /><span className="sr-only">Has journal entry</span></>)}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <span className={`text-sm font-bold tabular-nums ${confidenceColor(upload.primaryConfidence ?? 0)}`}>{upload.primaryConfidence ?? 0}%</span>
-        {upload.mixedSpecies && <AlertTriangle className="h-3 w-3 text-yellow-400" />}
-        {!low && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
-      </div>
+      {!low && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
     </>
   );
   return (
