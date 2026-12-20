@@ -150,6 +150,9 @@ const EVENT_COLORS_HEX: Record<string, string> = {
   login: "#f59e0b",
   button_click: "#71717a",
   scan_quota_exceeded: "#ef4444",
+  guide_view: "#14b8a6",
+  guide_click: "#ec4899",
+  guide_link: "#0ea5e9",
 };
 
 const EVENT_LABELS: Record<string, string> = {
@@ -159,6 +162,9 @@ const EVENT_LABELS: Record<string, string> = {
   login: "Logins",
   button_click: "Clicks",
   scan_quota_exceeded: "Quota Hit",
+  guide_view: "Guide page views",
+  guide_click: "Guide clicks",
+  guide_link: "App → guide links",
 };
 
 const EVENT_BADGE_STYLES: Record<string, string> = {
@@ -185,7 +191,7 @@ function BarChart({ items, maxItems = 8 }: { items: { label: string; value: numb
           const sharePct = total > 0 ? Math.round((item.value / total) * 100) : 0;
           return (
             <div key={item.label} className="flex-1 flex flex-col items-center gap-1 group relative">
-              <span className="text-[10px] tabular-nums text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-[10px] tabular-nums text-muted-foreground">
                 {item.value.toLocaleString()} ({sharePct}%)
               </span>
               <div
@@ -775,7 +781,7 @@ export default function AdminPage() {
         {/* Analytics grid */}
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Event breakdown — vertical bar chart */}
-          <Section title="Activity Breakdown" subtitle="Last 200 events by type">
+          <Section title="Activity Breakdown" subtitle="Last 200 events by type (your own and test visits left out). Guide tracking started Dec 19 2026.">
             <BarChart items={eventBarItems} />
           </Section>
 
