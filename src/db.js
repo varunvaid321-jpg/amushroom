@@ -143,6 +143,10 @@ const dbReady = (async () => {
     FOREIGN KEY(user_id) REFERENCES users(id)
   )`);
 
+  await client.execute(`CREATE TABLE IF NOT EXISTS internal_ips (
+    ip TEXT PRIMARY KEY,
+    first_seen TEXT NOT NULL
+  )`);
   await client.execute(`CREATE TABLE IF NOT EXISTS payments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -224,6 +228,7 @@ const dbReady = (async () => {
     "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT",
     "ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN membership_started_at TEXT",
+    "ALTER TABLE users ADD COLUMN is_internal INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN membership_expires_at TEXT",
     "ALTER TABLE analytics_events ADD COLUMN lat REAL",
     "ALTER TABLE analytics_events ADD COLUMN lon REAL"
@@ -583,13 +588,57 @@ async function updateEventGeo(id, country, city, lat, lon) {
   });
 }
 
+// ─── Internal traffic: owner, family, staff and test accounts ───────────────
+// Admin numbers count real users only. An account is internal if its email is in ADMIN_EMAILS or
+// INTERNAL_EMAILS, is an @orangutany.com address, is one of the owner's addresses, or looks like a
+// test address. Every IP an internal account has used is internal too, which also drops the same
+// people's logged-out visits. Refreshed at most every 5 minutes.
+const INTERNAL_EMAILS = new Set([...(process.env.ADMIN_EMAILS || '').split(','), ...(process.env.INTERNAL_EMAILS || '').split(',')]
+  .map(e => e.trim().toLowerCase()).filter(Boolean));
+
+function isInternalEmail(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) return false;
+  if (INTERNAL_EMAILS.has(e)) return true;
+  const at = e.lastIndexOf('@');
+  const local = e.slice(0, at), domain = e.slice(at + 1);
+  if (domain === 'orangutany.com') return true;
+  if (/^varun[._-]?vaid/.test(local)) return true;
+  if (/(^|\.)(example\.(com|org|net)|example|test|invalid|localhost)$/.test(domain) || /fake-domain|mailinator/.test(domain)) return true;
+  if (/(^|[._+-])(test|tester|testing|qa|e2e)([._+-]|\d|$)/.test(local)) return true;
+  return false;
+}
+
+let internalRefreshedAt = 0;
+async function refreshInternal(force = false) {
+  if (!force && Date.now() - internalRefreshedAt < 5 * 60e3) return;
+  internalRefreshedAt = Date.now();
+  try {
+    const users = (await client.execute('SELECT id, email FROM users')).rows;
+    const ids = users.filter(u => isInternalEmail(u.email)).map(u => Number(u.id)).filter(Number.isInteger);
+    await client.execute(`UPDATE users SET is_internal = CASE WHEN id IN (${ids.length ? ids.join(',') : '-1'}) THEN 1 ELSE 0 END`);
+    for (const table of ['sessions', 'analytics_events']) {
+      await client.execute(`INSERT OR IGNORE INTO internal_ips (ip, first_seen)
+        SELECT DISTINCT ip, datetime('now') FROM ${table}
+        WHERE ip IS NOT NULL AND ip != '' AND user_id IN (SELECT id FROM users WHERE is_internal = 1)`);
+    }
+  } catch (err) {
+    internalRefreshedAt = 0;
+    console.error('refreshInternal failed:', err.message);
+  }
+}
+const REAL_USER = (col) => `(${col} IS NULL OR ${col} NOT IN (SELECT id FROM users WHERE is_internal = 1))`;
+const REAL_IP = (col) => `(${col} IS NULL OR ${col} NOT IN (SELECT ip FROM internal_ips))`;
+const REAL_EVENT = (alias = '') => `${REAL_USER(alias + 'user_id')} AND ${REAL_IP(alias + 'ip')}`;
+
 async function getAnalyticsSummary() {
+  await refreshInternal();
   const result = await client.execute(`
     SELECT
-      (SELECT COUNT(*) FROM users) AS totalUsers,
-      (SELECT COUNT(*) FROM upload_batches) AS totalScans,
-      (SELECT COUNT(*) FROM upload_batches WHERE created_at >= date('now', '-1 day')) AS scansToday,
-      (SELECT COUNT(DISTINCT ip) FROM analytics_events WHERE created_at >= date('now', '-7 days')) AS uniqueVisitors7d
+      (SELECT COUNT(*) FROM users WHERE is_internal = 0) AS totalUsers,
+      (SELECT COUNT(*) FROM upload_batches WHERE ${REAL_USER('user_id')}) AS totalScans,
+      (SELECT COUNT(*) FROM upload_batches WHERE created_at >= date('now', '-1 day') AND ${REAL_USER('user_id')}) AS scansToday,
+      (SELECT COUNT(DISTINCT ip) FROM analytics_events WHERE created_at >= date('now', '-7 days') AND ${REAL_EVENT()}) AS uniqueVisitors7d
   `);
   const row = result.rows[0];
   if (!row) return {};
@@ -602,10 +651,12 @@ async function getAnalyticsSummary() {
 }
 
 async function getRecentEvents(limit = 50) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT e.id, e.event, e.user_id, u.name AS user_name, u.email AS user_email, e.metadata, e.ip, e.country, e.city, e.user_agent, e.created_at
           FROM analytics_events e
           LEFT JOIN users u ON u.id = e.user_id
+          WHERE ${REAL_EVENT('e.')}
           ORDER BY e.created_at DESC LIMIT ?`,
     args: [Math.min(Number(limit), 200)]
   });
@@ -613,27 +664,30 @@ async function getRecentEvents(limit = 50) {
 }
 
 async function getScansByDay(days = 30) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT date(created_at) AS day, COUNT(*) AS count FROM upload_batches
-          WHERE created_at >= date('now', ? || ' days') GROUP BY day ORDER BY day`,
+          WHERE ${REAL_USER('user_id')} AND created_at >= date('now', ? || ' days') GROUP BY day ORDER BY day`,
     args: [String(-Math.abs(days))]
   });
   return result.rows.map(r => ({ day: r.day, count: Number(r.count) }));
 }
 
 async function getSignupsByDay(days = 30) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT date(created_at) AS day, COUNT(*) AS count FROM users
-          WHERE created_at >= date('now', ? || ' days') GROUP BY day ORDER BY day`,
+          WHERE is_internal = 0 AND created_at >= date('now', ? || ' days') GROUP BY day ORDER BY day`,
     args: [String(-Math.abs(days))]
   });
   return result.rows.map(r => ({ day: r.day, count: Number(r.count) }));
 }
 
 async function getTopSpecies(days = 30) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT primary_match AS species, COUNT(*) AS count FROM upload_batches
-          WHERE primary_match IS NOT NULL AND created_at >= date('now', ? || ' days')
+          WHERE primary_match IS NOT NULL AND ${REAL_USER('user_id')} AND created_at >= date('now', ? || ' days')
           GROUP BY primary_match ORDER BY count DESC LIMIT 10`,
     args: [String(-Math.abs(days))]
   });
@@ -641,9 +695,10 @@ async function getTopSpecies(days = 30) {
 }
 
 async function getPageViewsByDay(days = 30) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT date(created_at) AS day, COUNT(*) AS count FROM analytics_events
-          WHERE event = 'page_view' AND created_at >= date('now', ? || ' days')
+          WHERE event = 'page_view' AND ${REAL_EVENT()} AND created_at >= date('now', ? || ' days')
           GROUP BY day ORDER BY day`,
     args: [String(-Math.abs(days))]
   });
@@ -651,9 +706,10 @@ async function getPageViewsByDay(days = 30) {
 }
 
 async function getEventFunnel(days = 30) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT event, COUNT(*) AS count FROM analytics_events
-          WHERE event IN ('page_view','signup','login','scan')
+          WHERE event IN ('page_view','signup','login','scan') AND ${REAL_EVENT()}
             AND created_at >= date('now', ? || ' days')
           GROUP BY event`,
     args: [String(-Math.abs(days))]
@@ -711,16 +767,16 @@ function featureName(event, meta) {
   return null;
 }
 
-async function getFeatureUsage(days = 30, adminEmails = []) {
+async function getFeatureUsage(days = 30) {
+  await refreshInternal();
   const d = Math.min(Math.max(Number(days) || 30, 1), 365);
-  const admins = adminEmails.length
-    ? (await client.execute({ sql: `SELECT id FROM users WHERE lower(email) IN (${adminEmails.map(() => '?').join(',')})`, args: adminEmails })).rows.map(r => Number(r.id))
-    : [];
+  const admins = (await client.execute('SELECT id FROM users WHERE is_internal = 1')).rows.map(r => Number(r.id));
+  const knownIps = new Set((await client.execute('SELECT ip FROM internal_ips')).rows.map(r => r.ip));
   const rows = (await client.execute({
     sql: `SELECT event, user_id, metadata, ip, user_agent, created_at FROM analytics_events WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ? || ' days')`,
     args: [String(-d)]
   })).rows;
-  const adminIps = new Set(rows.filter(r => r.user_id != null && admins.includes(Number(r.user_id)) && r.ip).map(r => r.ip));
+  const adminIps = new Set([...knownIps, ...rows.filter(r => r.user_id != null && admins.includes(Number(r.user_id)) && r.ip).map(r => r.ip)]);
   const now = Date.now(), wk = 7 * 864e5;
   const agg = new Map(); let excludedBots = 0, excludedAdmin = 0;
   for (const r of rows) {
@@ -741,9 +797,10 @@ async function getFeatureUsage(days = 30, adminEmails = []) {
 }
 
 async function getGeoBreakdown(days = 30) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT country, city, COUNT(*) AS count FROM analytics_events
-          WHERE country IS NOT NULL AND created_at >= date('now', ? || ' days')
+          WHERE country IS NOT NULL AND ${REAL_EVENT()} AND created_at >= date('now', ? || ' days')
           GROUP BY country, city ORDER BY count DESC LIMIT 50`,
     args: [String(-Math.abs(days))]
   });
@@ -771,6 +828,7 @@ function classifyUA(ua) {
 }
 
 async function getVisitorBreakdown(days = 30) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT ip, user_agent, country, city,
             COUNT(*) AS hits,
@@ -778,7 +836,7 @@ async function getVisitorBreakdown(days = 30) {
             MAX(created_at) AS last_seen,
             SUM(CASE WHEN event = 'scan' THEN 1 ELSE 0 END) AS scans
           FROM analytics_events
-          WHERE created_at >= date('now', ? || ' days')
+          WHERE ${REAL_EVENT()} AND created_at >= date('now', ? || ' days')
           GROUP BY ip, user_agent
           ORDER BY hits DESC LIMIT 200`,
     args: [String(-Math.abs(days))]
@@ -797,14 +855,16 @@ async function getVisitorBreakdown(days = 30) {
 }
 
 async function listAllUsers(limit = 100) {
+  await refreshInternal();
   const result = await client.execute({
-    sql: 'SELECT id, email, name, email_verified, tier, created_at, updated_at FROM users ORDER BY created_at DESC LIMIT ?',
+    sql: 'SELECT id, email, name, email_verified, tier, created_at, updated_at FROM users WHERE is_internal = 0 ORDER BY created_at DESC LIMIT ?',
     args: [Math.min(Number(limit), 500)]
   });
   return result.rows.map(r => ({ ...r, id: Number(r.id) }));
 }
 
 async function getUserScanStats() {
+  await refreshInternal();
   const result = await client.execute(`
     SELECT u.id, u.email, u.name, u.tier,
            COUNT(ub.id) AS total_scans,
@@ -813,6 +873,7 @@ async function getUserScanStats() {
            (SELECT ae.country FROM analytics_events ae WHERE ae.user_id = u.id AND ae.country IS NOT NULL ORDER BY ae.created_at DESC LIMIT 1) AS country
     FROM users u
     LEFT JOIN upload_batches ub ON ub.user_id = u.id
+    WHERE u.is_internal = 0
     GROUP BY u.id
     ORDER BY total_scans DESC
   `);
@@ -1166,9 +1227,10 @@ async function createPaymentRecord({ userId, stripeSubscriptionId, amountCents, 
 }
 
 async function getRevenueStats() {
-  const monthlySubs = await client.execute("SELECT COUNT(*) as count FROM users WHERE tier = 'pro'");
-  const lifetimeSubs = await client.execute("SELECT COUNT(*) as count FROM users WHERE tier = 'pro_lifetime'");
-  const rev = await client.execute("SELECT COALESCE(SUM(amount_cents), 0) as total FROM payments");
+  await refreshInternal();
+  const monthlySubs = await client.execute("SELECT COUNT(*) as count FROM users WHERE tier = 'pro' AND is_internal = 0");
+  const lifetimeSubs = await client.execute("SELECT COUNT(*) as count FROM users WHERE tier = 'pro_lifetime' AND is_internal = 0");
+  const rev = await client.execute(`SELECT COALESCE(SUM(amount_cents), 0) as total FROM payments WHERE ${REAL_USER('user_id')}`);
   const monthlyCount = Number(monthlySubs.rows[0]?.count || 0);
   const lifetimeCount = Number(lifetimeSubs.rows[0]?.count || 0);
   return {
@@ -1339,11 +1401,13 @@ async function getNewsletterStats() {
 }
 
 async function getAdminScanGallery(limit = 200) {
+  await refreshInternal();
   const batches = await client.execute({
     sql: `SELECT b.id, b.user_id, b.created_at, b.image_count, b.primary_match, b.primary_confidence,
                  u.email, u.name
           FROM upload_batches b
           LEFT JOIN users u ON b.user_id = u.id
+          WHERE ${REAL_USER('b.user_id')}
           ORDER BY b.created_at DESC
           LIMIT ?`,
     args: [limit]
@@ -1384,6 +1448,8 @@ async function getAdminScanGallery(limit = 200) {
 }
 
 module.exports = {
+  isInternalEmail,
+  refreshInternal,
   dbReady,
   createUser,
   getPublicUser,

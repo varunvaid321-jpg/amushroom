@@ -51,6 +51,7 @@ const {
   updateEventGeo,
   getAnalyticsSummary,
   getRecentEvents,
+  isInternalEmail,
   getScansByDay,
   getSignupsByDay,
   getTopSpecies,
@@ -1284,6 +1285,13 @@ async function handleAuthMe(req, res) {
   if (user) {
     const { stripe_customer_id, stripe_subscription_id, ...rest } = user;
     safeUser = rest;
+  }
+  // Owner, family, staff and test accounts: mark this browser as internal for good, on both
+  // orangutany.com and guide.orangutany.com, so Google Analytics can drop its visits (traffic_type).
+  if (user && (isAdmin(user) || isInternalEmail(user.email))) {
+    const prod = /orangutany\.com$/.test(String(req.headers.host || '').split(':')[0]);
+    const prev = res.getHeader('Set-Cookie');
+    res.setHeader('Set-Cookie', [...(prev ? [].concat(prev) : []), `orangutany_internal=1; Path=/; Max-Age=315360000; SameSite=Lax${prod ? '; Domain=.orangutany.com; Secure' : ''}`]);
   }
   sendJson(req, res, 200, { user: safeUser, isAdmin: user ? isAdmin(user) : false });
 }
