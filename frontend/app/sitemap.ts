@@ -13,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: "https://orangutany.com/learn",
-      lastModified: new Date("2026-03-07"),
+      lastModified: new Date("2026-12-19"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -91,7 +91,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: "https://orangutany.com/privacy",
-      lastModified: new Date("2026-03-07"),
+      lastModified: new Date("2026-12-19"),
       changeFrequency: "yearly",
       priority: 0.3,
     },
