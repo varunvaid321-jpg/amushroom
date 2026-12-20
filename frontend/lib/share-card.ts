@@ -3,6 +3,7 @@
 // leaves the device except through their own share sheet / download.
 import type { Match } from "@/lib/api";
 import { track } from "@/lib/track";
+import { edibilityView, TONE_SHARE } from "./edibility";
 
 // Site design tokens (matches email templates and guide theme)
 const BG = "#0e1a0e";
@@ -15,14 +16,9 @@ const COPPER = "#c8956c";
 const W = 1080;
 const H = 1350; // 4:5 — feed-friendly
 
-function edibilityStyle(edible: string): { label: string; bg: string; fg: string } {
-  const l = edible.toLowerCase();
-  if (l.includes("deadly")) return { label: "DEADLY", bg: "#dc2626", fg: "#ffffff" };
-  if (l.includes("poisonous") || l.includes("toxic")) return { label: "TOXIC", bg: "#dc2626", fg: "#ffffff" };
-  if (l.includes("caution")) return { label: "EDIBLE WITH CAUTION", bg: "#d97706", fg: "#ffffff" };
-  if (l.includes("edible") || l === "yes") return { label: "EDIBLE", bg: "#16a34a", fg: "#ffffff" };
-  if (l.includes("inedible") || l === "no") return { label: "NOT EDIBLE", bg: "#3a5a3a", fg: "#f0e4cc" };
-  return { label: "UNKNOWN EDIBILITY", bg: "#3a5a3a", fg: "#f0e4cc" };
+function edibilityStyle(edible: string, score: number, margin: number | null): { label: string; bg: string; fg: string } {
+  const v = edibilityView(edible, { score, margin });
+  return { label: v.shareLabel, ...TONE_SHARE[v.tone] };
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -42,7 +38,7 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: numb
   ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
 }
 
-export async function renderShareCard(match: Match, photoUrl: string): Promise<Blob> {
+export async function renderShareCard(match: Match, photoUrl: string, margin: number | null = -1): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -90,7 +86,7 @@ export async function renderShareCard(match: Match, photoUrl: string): Promise<B
 
   // Edibility pill
   y += 76;
-  const ed = edibilityStyle(match.edible);
+  const ed = edibilityStyle(match.edible, match.score, margin);
   ctx.font = "800 34px Sora, system-ui, sans-serif";
   const pillPadX = 28;
   const pillW = ctx.measureText(ed.label).width + pillPadX * 2;
@@ -131,8 +127,8 @@ export async function renderShareCard(match: Match, photoUrl: string): Promise<B
 }
 
 /** Share via the native share sheet when possible, otherwise download. */
-export async function shareMatchCard(match: Match, photoUrl: string): Promise<"shared" | "downloaded"> {
-  const blob = await renderShareCard(match, photoUrl);
+export async function shareMatchCard(match: Match, photoUrl: string, margin: number | null = -1): Promise<"shared" | "downloaded"> {
+  const blob = await renderShareCard(match, photoUrl, margin);
   const file = new File([blob], `orangutany-${match.scientificName.toLowerCase().replace(/\s+/g, "-")}.png`, {
     type: "image/png",
   });

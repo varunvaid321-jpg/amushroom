@@ -1,5 +1,6 @@
 "use client";
 
+import { edibilityView, TONE_CLASSES } from "@/lib/edibility";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -23,12 +24,16 @@ import {
 interface ProfilePanelProps {
   match: Match;
   rank?: number;
+  /** Points ahead of the next match (top match only); -1 for lower matches, null if alone. */
+  margin?: number | null;
 }
 
 export function ProfilePanel({
   match,
   rank,
+  margin = -1,
 }: ProfilePanelProps) {
+  const ed = edibilityView(match.edible, { score: match.score, margin });
 
   return (
     <Card className="border-border/50 bg-card">
@@ -55,13 +60,13 @@ export function ProfilePanel({
           </div>
         </div>
         <div className="flex flex-wrap gap-2 pt-2">
-          <Badge variant={chipVariant(match.edible)}>
-            {match.edible === "Edible" ? (
+          <Badge variant="outline" className={`${TONE_CLASSES[ed.tone].box} ${TONE_CLASSES[ed.tone].text}`} data-edibility-tone={ed.tone}>
+            {ed.icon === "leaf" ? (
               <Leaf className="mr-1 h-3 w-3" />
-            ) : match.edible === "Poisonous" ? (
+            ) : ed.icon === "alert" ? (
               <ShieldAlert className="mr-1 h-3 w-3" />
             ) : null}
-            {match.edible === "Unknown" ? "Edibility Unknown" : match.edible}
+            {ed.label}
           </Badge>
           {match.psychedelic !== "Unknown" && match.psychedelic !== "Psychoactivity Unknown" && (
             <Badge variant={chipVariant(match.psychedelic)}>
@@ -71,7 +76,7 @@ export function ProfilePanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {match.edible === "Poisonous" && <PoisonHelp />}
+        {ed.showPoisonHelp && <PoisonHelp />}
         {/* Did You Know? — curated story from our database */}
         {match.story && (
           <div className="rounded-xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 p-4 shadow-sm">
