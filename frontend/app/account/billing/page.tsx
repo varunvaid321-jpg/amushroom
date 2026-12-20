@@ -2,7 +2,8 @@
 
 import { useAuth } from "@/hooks/use-auth";
 import { useUpgrade } from "@/hooks/use-upgrade";
-import { createPortalSession, cancelSubscription } from "@/lib/api";
+import { canShowUpgradeCTA } from "@/lib/app-review-policy";
+import { createPortalSession, cancelSubscription, deleteAccount } from "@/lib/api";
 import { Container } from "@/components/layout/container";
 import { Crown, Loader2, ExternalLink } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -16,6 +17,9 @@ export default function BillingPage() {
   const [cancelLoading, setCancelLoading] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [cancelSuccess, setCancelSuccess] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Reset portalLoading when page is restored from bfcache (browser Back button)
   useEffect(() => {
@@ -170,7 +174,7 @@ export default function BillingPage() {
       {/* Actions */}
       <div className="space-y-3">
         {/* Free user - upgrade */}
-        {!isPro && !cancelSuccess && (
+        {!isPro && !cancelSuccess && canShowUpgradeCTA() && (
           <button
             onClick={openUpgrade}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition"
@@ -182,12 +186,14 @@ export default function BillingPage() {
         {/* Monthly user - cancel or upgrade to lifetime */}
         {isMonthly && (
           <>
+            {canShowUpgradeCTA() && (
             <button
               onClick={() => startCheckout("lifetime")}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 px-6 py-3 text-sm font-medium text-primary hover:bg-primary/10 transition"
             >
               Switch to Pro Lifetime ($49.99 one-time)
             </button>
+            )}
 
             {/* Cancel subscription - in-app */}
             {!cancelConfirming ? (
@@ -233,7 +239,7 @@ export default function BillingPage() {
         )}
 
         {/* Lifetime user - portal for receipts only */}
-        {isLifetime && user.hasStripeCustomer && (
+        {isLifetime && user.hasStripeCustomer && canShowUpgradeCTA() && (
           <button
             onClick={openPortal}
             disabled={portalLoading}
@@ -242,6 +248,58 @@ export default function BillingPage() {
             {portalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ExternalLink className="h-4 w-4" />}
             View Receipts
           </button>
+        )}
+      </div>
+
+      {/* Delete account: required by App Store Guideline 5.1.1(v) and Google Play; same on the website. */}
+      <div id="delete-account" className="mt-10 rounded-xl border border-red-500/30 p-5">
+        <h2 className="text-sm font-semibold text-red-400 mb-2">Delete account</h2>
+        {!deleteConfirm ? (
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-xs text-muted-foreground">Permanently delete your Orangutany account and all of its data.</p>
+            <button
+              onClick={() => setDeleteConfirm(true)}
+              className="shrink-0 rounded-lg border border-red-500/40 px-3 py-2 text-xs font-semibold text-red-400 hover:bg-red-500/10 transition"
+            >
+              Delete account
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-foreground">
+              This permanently deletes your account, your identifications, saved photos and account data. It cannot be undone.
+            </p>
+            {isMonthly && (
+              <p className="text-xs text-muted-foreground">Your monthly subscription will be cancelled automatically.</p>
+            )}
+            <div className="flex items-center gap-3">
+              <button
+                disabled={deleting}
+                onClick={async () => {
+                  setDeleting(true);
+                  setDeleteError(null);
+                  try {
+                    await deleteAccount();
+                    window.location.href = "/?account=deleted";
+                  } catch {
+                    setDeleting(false);
+                    setDeleteError("Could not delete your account. Please try again or email support@orangutany.com.");
+                  }
+                }}
+                className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+              >
+                {deleting ? "Deleting…" : "Yes, delete my account"}
+              </button>
+              <button
+                onClick={() => { setDeleteConfirm(false); setDeleteError(null); }}
+                disabled={deleting}
+                className="text-sm text-muted-foreground hover:text-foreground"
+              >
+                Cancel
+              </button>
+            </div>
+            {deleteError && <p className="text-sm text-red-400">{deleteError}</p>}
+          </div>
         )}
       </div>
 

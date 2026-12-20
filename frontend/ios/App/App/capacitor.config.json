@@ -1,34 +1,51 @@
 {
 	"appId": "com.orangutany.app",
 	"appName": "Orangutany",
+	"webDir": "native-shell",
+	"appendUserAgent": "OrangutanyApp/1",
 	"server": {
-		"url": "https://orangutany.com",
-		"cleartext": false
-	},
-	"ios": {
-		"contentInset": "automatic",
-		"backgroundColor": "#0e1a0e",
-		"preferredContentMode": "mobile"
+		"url": "http://localhost:3123",
+		"cleartext": true,
+		"allowNavigation": [
+			"orangutany.com",
+			"*.orangutany.com"
+		],
+		"errorPath": "offline.html"
 	},
 	"plugins": {
 		"SplashScreen": {
 			"launchAutoHide": true,
+			"launchShowDuration": 1200,
 			"backgroundColor": "#0e1a0e",
-			"androidSplashResourceName": "splash",
-			"showSpinner": false,
-			"launchFadeOutDuration": 300
+			"showSpinner": false
 		},
 		"StatusBar": {
 			"style": "DARK",
 			"backgroundColor": "#0e1a0e"
 		},
-		"Camera": {
-			"presentationStyle": "fullscreen"
+		"Keyboard": {
+			"resize": "body",
+			"resizeOnFullScreen": true
 		}
 	},
+	"ios": {
+		"contentInset": "never",
+		"preferredContentMode": "mobile",
+		"scheme": "Orangutany",
+		"backgroundColor": "#0e1a0e",
+		"limitsNavigationsToAppBoundDomains": false
+	},
+	"android": {
+		"backgroundColor": "#0e1a0e"
+	},
 	"packageClassList": [
+		"AppPlugin",
+		"CAPBrowserPlugin",
 		"CAPCameraPlugin",
+		"FilesystemPlugin",
 		"HapticsPlugin",
+		"KeyboardPlugin",
+		"SharePlugin",
 		"SplashScreenPlugin",
 		"StatusBarPlugin"
 	]

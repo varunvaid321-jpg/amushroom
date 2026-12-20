@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/api";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { GoogleButton } from "./google-button";
+import { isNativeApp } from "@/lib/platform";
 
 export function RegisterForm({ onSuccess }: { onSuccess?: () => void } = {}) {
   const { register, googleAuthEnabled } = useAuth();
@@ -63,7 +64,7 @@ export function RegisterForm({ onSuccess }: { onSuccess?: () => void } = {}) {
     <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
       {/* Honeypot — hidden from real users, bots fill it */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true" />
-      {googleAuthEnabled && (
+      {googleAuthEnabled && !isNativeApp() && (
         <>
           <GoogleButton />
           <div className="relative my-4">

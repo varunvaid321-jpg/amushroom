@@ -1,7 +1,7 @@
 import { GA_ID, CF_BEACON } from "@/lib/analytics-config";
 import { ConsentBanner } from "@/components/layout/consent-banner";
 import { RouteTracker } from "@/components/layout/route-tracker";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Sora } from "next/font/google";
 import { AuthProvider } from "@/hooks/use-auth";
 import { UpgradeProvider } from "@/hooks/use-upgrade";
@@ -19,6 +19,14 @@ const sora = Sora({
   subsets: ["latin"],
   variable: "--font-sora",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Content may extend under the iPhone status bar / home indicator; the header and bottom bars
+  // pad themselves with env(safe-area-inset-*). Pinch-zoom stays allowed (accessibility).
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: {

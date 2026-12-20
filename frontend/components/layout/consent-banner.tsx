@@ -24,7 +24,7 @@ export function ConsentBanner() {
     setShow(false);
   };
   return (
-    <div role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-lg rounded-xl border border-border bg-background/95 p-4 text-sm shadow-xl backdrop-blur sm:inset-x-auto sm:right-4">
+    <div role="dialog" aria-label="Cookie choice" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] mx-auto max-w-lg rounded-xl border border-border bg-background/95 p-4 text-sm shadow-xl backdrop-blur sm:inset-x-auto sm:right-4">
       <p className="text-foreground/90">
         Mind if we use a few analytics cookies to see how Orangutany Mushroom ID gets used?
       </p>

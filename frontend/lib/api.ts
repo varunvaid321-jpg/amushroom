@@ -241,3 +241,14 @@ export async function createPortalSession(): Promise<{ url: string }> {
 export async function cancelSubscription(): Promise<{ success: boolean; tier: string; accessUntil: string | null }> {
   return apiFetch("/api/stripe/cancel-subscription", { method: "POST" });
 }
+
+export async function deleteAccount(): Promise<{ ok: boolean }> {
+  const res = await fetch("/api/account/delete", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ confirm: true }),
+  });
+  if (!res.ok) throw new Error("Failed to delete account");
+  return res.json();
+}
