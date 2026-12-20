@@ -109,7 +109,7 @@ export default function RootLayout({
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH']});
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
 try{var c=localStorage.getItem('orangutany_consent');if(c)gtag('consent','update',{analytics_storage:c});}catch(e){}
-gtag('js',new Date());gtag('config','${GA_ID}');`,
+gtag('js',new Date());gtag('config','${GA_ID}',/(^|; )orangutany_internal=1/.test(document.cookie)?{traffic_type:'internal'}:{});`,
               }}
             />
             <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
