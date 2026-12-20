@@ -4,8 +4,8 @@
 	"webDir": "native-shell",
 	"appendUserAgent": "OrangutanyApp/1",
 	"server": {
-		"url": "http://localhost:3123",
-		"cleartext": true,
+		"url": "https://orangutany.com",
+		"cleartext": false,
 		"allowNavigation": [
 			"orangutany.com",
 			"*.orangutany.com"

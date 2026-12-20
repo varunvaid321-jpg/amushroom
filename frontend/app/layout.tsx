@@ -28,6 +28,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
+
 export const metadata: Metadata = {
   title: {
     default: "Orangutany Mushroom ID — Identify Mushrooms From a Photo",
@@ -91,38 +93,22 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${manrope.variable} ${sora.variable}`}>
       <head>
+        {/* Consent defaults run FIRST, then this same script injects the Google tags (Analytics,
+            Ads, AdSense). Never render them as <script async> tags: React hoists those above
+            inline scripts, so they could run before the consent defaults (Doof finding, Dec 20 2026).
+            AdSense is skipped inside the iOS/Android apps: AdSense is not allowed in app web views. */}
         <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5592460485592025"
-          crossOrigin="anonymous"
-        />
-        {process.env.NEXT_PUBLIC_GOOGLE_ADS_ID && (
-          <>
-            <script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GOOGLE_ADS_ID}`}
-            />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${process.env.NEXT_PUBLIC_GOOGLE_ADS_ID}');`,
-              }}
-            />
-          </>
-        )}
-        {GA_ID && (
-          <>
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH']});
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
 try{var c=localStorage.getItem('orangutany_consent');if(c)gtag('consent','update',{analytics_storage:c});}catch(e){}
-gtag('js',new Date());gtag('config','${GA_ID}',/(^|; )orangutany_internal=1/.test(document.cookie)?{traffic_type:'internal'}:{});`,
-              }}
-            />
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
-          </>
-        )}
+gtag('js',new Date());
+${GA_ID ? `gtag('config','${GA_ID}',/(^|; )orangutany_internal=1/.test(document.cookie)?{traffic_type:'internal'}:{});` : ""}
+${ADS_ID ? `gtag('config','${ADS_ID}');` : ""}
+[${GA_ID || ADS_ID ? `['https://www.googletagmanager.com/gtag/js?id=${GA_ID || ADS_ID}',0],` : ""}['https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5592460485592025',1]].forEach(function(t){if(t[1]&&/OrangutanyApp\\//.test(navigator.userAgent))return;var e=document.createElement('script');e.async=true;e.src=t[0];if(t[1])e.crossOrigin='anonymous';document.head.appendChild(e);});`,
+          }}
+        />
         {CF_BEACON && (
           <script
             defer
