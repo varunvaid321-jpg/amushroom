@@ -43,11 +43,9 @@ export default function UpgradePage() {
     );
   }
 
+  // startCheckout remembers the plan for guests (sessionStorage), opens sign-up, and resumes
+  // checkout with that plan once they are signed in, so nobody has to pick it twice.
   function handlePlan(plan: "monthly" | "lifetime") {
-    if (!user) {
-      openAuthModal("register");
-      return;
-    }
     startCheckout(plan);
   }
 
