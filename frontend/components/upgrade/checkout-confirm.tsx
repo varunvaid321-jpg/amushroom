@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Check, Crown, X } from "lucide-react";
 
 export type Plan = "monthly" | "lifetime";
@@ -26,6 +26,9 @@ const PLAN_TEXT: Record<Plan, { name: string; price: string; how: string; cta: s
  */
 export function CheckoutConfirm({ plan, onConfirm, onCancel }: { plan: Plan; onConfirm: () => void; onCancel: () => void }) {
   const t = PLAN_TEXT[plan];
+  const panel = useRef<HTMLDivElement>(null);
+  // Keyboard and screen-reader focus starts inside the confirmation (Doof #108).
+  useEffect(() => { panel.current?.focus(); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onCancel(); };
     window.addEventListener("keydown", onKey);
@@ -35,7 +38,7 @@ export function CheckoutConfirm({ plan, onConfirm, onCancel }: { plan: Plan; onC
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="checkout-confirm-title">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCancel} />
-      <div className="relative mx-4 w-full max-w-sm rounded-2xl border border-border bg-background p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+      <div ref={panel} tabIndex={-1} className="relative mx-4 w-full max-w-sm rounded-2xl outline-none border border-border bg-background p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200">
         <button onClick={onCancel} className="absolute right-4 top-4 text-muted-foreground hover:text-foreground" aria-label="Close">
           <X className="h-5 w-5" />
         </button>

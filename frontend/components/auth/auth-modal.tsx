@@ -24,7 +24,15 @@ export function AuthModal({ open, onOpenChange, defaultTab = "login" }: AuthModa
   }, [open, defaultTab]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // Closed by the visitor (Escape, X, tap outside) rather than by a successful sign-in:
+        // anything waiting for sign-in, such as a chosen plan, is dropped (Doof #108).
+        if (!next) window.dispatchEvent(new Event("orangutany:auth-dismissed"));
+        onOpenChange(next);
+      }}
+    >
       <DialogContent className="border-border/50 bg-card" style={{ maxWidth: "28rem" }}>
         <DialogHeader>
           <DialogTitle className="text-sm font-medium text-muted-foreground">
