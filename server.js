@@ -1238,11 +1238,13 @@ async function handleDeleteAccount(req, res) {
     try {
       const LIVE = new Set(['active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused']);
       const subs = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
+      // An incomplete list can hide a live subscription: never delete on partial information (Doof #86).
+      if (subs.has_more) throw new Error('subscription list incomplete');
       for (const sub of subs.data || []) {
         if (LIVE.has(sub.status)) await stripe.subscriptions.cancel(sub.id);
       }
       const after = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
-      if ((after.data || []).some((sub) => LIVE.has(sub.status))) throw new Error('subscription still live after cancel');
+      if (after.has_more || (after.data || []).some((sub) => LIVE.has(sub.status))) throw new Error('subscription still live or list incomplete after cancel');
       // eslint-disable-next-line no-console
       console.log(`[account-delete] No live subscriptions remain for user ${user.id}`);
     } catch (stripeErr) {

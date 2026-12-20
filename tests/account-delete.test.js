@@ -54,6 +54,8 @@ test('delete handler: literal true only, and never deletes when a subscription c
   assert.match(h, /tier === 'pro' && !customerId[\s\S]{0,120}409/, 'monthly Pro without billing reference is blocked');
   assert.match(h, /subscriptions\.list\(\{ customer: customerId/, 'checks every subscription of the customer');
   assert.doesNotMatch(h, /resource_missing/, 'a missing subscription is not treated as safe');
+  assert.match(h, /if \(subs\.has_more\) throw/, 'incomplete list blocks before any cancel');
+  assert.match(h, /after\.has_more \|\|/, 'incomplete re-check blocks deletion');
 });
 test('checkout rejects unknown or unavailable plans', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
