@@ -6,7 +6,8 @@ import { createCheckoutSession } from "@/lib/api";
 import { track } from "@/lib/track";
 import { CheckoutConfirm } from "@/components/upgrade/checkout-confirm";
 
-type PendingAction = { plan: "monthly" | "lifetime" } | null;
+type PendingAction = { plan: "monthly" | "lifetime"; at: number } | null;
+const PENDING_TTL_MS = 30 * 60 * 1000;
 
 interface UpgradeContextType {
   openUpgrade: () => void;
@@ -47,8 +48,8 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
     const stored = sessionStorage.getItem("pendingUpgradePlan");
     if (!stored || pendingPlan.current) return;
     const [plan, ts] = stored.split("|");
-    const fresh = Number(ts) > 0 && Date.now() - Number(ts) < 30 * 60 * 1000;
-    if (fresh && (plan === "monthly" || plan === "lifetime")) pendingPlan.current = { plan };
+    const fresh = Number(ts) > 0 && Date.now() - Number(ts) < PENDING_TTL_MS;
+    if (fresh && (plan === "monthly" || plan === "lifetime")) pendingPlan.current = { plan, at: Number(ts) };
     else sessionStorage.removeItem("pendingUpgradePlan");
   }, []);
 
@@ -96,8 +97,9 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
     if (!plan) return;
     track("button_click", { button: "upgrade_confirm", plan });
     if (!user) {
-      pendingPlan.current = { plan };
-      sessionStorage.setItem("pendingUpgradePlan", `${plan}|${Date.now()}`);
+      const at = Date.now();
+      pendingPlan.current = { plan, at };
+      sessionStorage.setItem("pendingUpgradePlan", `${plan}|${at}`);
       openAuthModal("register");
       return;
     }
@@ -128,10 +130,11 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
   // After login/register, if there's a pending plan, auto-checkout
   useEffect(() => {
     if (user && pendingPlan.current) {
-      const { plan } = pendingPlan.current;
+      const { plan, at } = pendingPlan.current;
       pendingPlan.current = null;
       sessionStorage.removeItem("pendingUpgradePlan");
-      doCheckout(plan);
+      // Age is checked at the moment of use, not only on page load (Doof #113).
+      if (Date.now() - at < PENDING_TTL_MS) doCheckout(plan);
     }
   }, [user, doCheckout]);
 
