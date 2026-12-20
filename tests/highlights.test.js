@@ -2,10 +2,18 @@
 const assert = require('node:assert');
 const { test } = require('node:test');
 const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+// Isolated DB (Doof #233/#236): unique temp file, never the default data/amushroom.db, never an inherited target.
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orgt-test-'));
+const dbFile = path.join(tmpDir, 't.db');
+process.env.TURSO_DATABASE_URL = 'file:' + dbFile;
+delete process.env.TURSO_AUTH_TOKEN;
+const { after } = require('node:test');
+after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
 test('getHighlights reports growth, new countries and skips bots', async () => {
-  fs.rmSync('data/amushroom.db', { force: true }); fs.mkdirSync('data', { recursive: true });
   const db = require('../src/db.js'); await db.dbReady;
-  const { createClient } = require('@libsql/client'); const c = createClient({ url: 'file:data/amushroom.db' });
+  const { createClient } = require('@libsql/client'); const c = createClient({ url: 'file:' + dbFile });
   const at = (d) => new Date(Date.now() - d * 864e5).toISOString();
   const ua = 'Mozilla/5.0 Chrome/120 Safari';
   const add = (event, ip, country, d, agent = ua, meta = null) => c.execute({ sql: 'INSERT INTO analytics_events (event, ip, country, user_agent, metadata, created_at) VALUES (?,?,?,?,?,?)', args: [event, ip, country, agent, meta, at(d)] });
