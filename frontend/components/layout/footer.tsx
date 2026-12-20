@@ -32,6 +32,9 @@ export function Footer() {
           <Link href="/privacy" className="hover:text-foreground transition-colors">
             Privacy
           </Link>
+          <Link href="/contact" className="hover:text-foreground transition-colors">
+            Contact
+          </Link>
           <Link href="/refund" className="hover:text-foreground transition-colors">
             Refunds
           </Link>

@@ -84,6 +84,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: "https://orangutany.com/contact",
+      lastModified: new Date(),
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    {
       url: "https://orangutany.com/privacy",
       lastModified: new Date("2026-03-07"),
       changeFrequency: "yearly",
