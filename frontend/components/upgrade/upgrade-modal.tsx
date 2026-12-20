@@ -2,6 +2,7 @@
 
 import { Sparkles, Zap, Shield, Loader2, X, Check, Crown } from "lucide-react";
 import { useUpgrade } from "@/hooks/use-upgrade";
+import { SAME_BENEFITS_NOTE } from "@/components/upgrade/checkout-confirm";
 import { useAuth } from "@/hooks/use-auth";
 import { canShowUpgradeCTA } from "@/lib/app-review-policy";
 
@@ -151,7 +152,9 @@ export function UpgradeModal() {
           />
         </div>
 
-        <p className="mt-4 text-center text-[11px] text-muted-foreground/60">
+        <p className="mt-3 text-center text-xs font-medium text-foreground/75">{SAME_BENEFITS_NOTE}</p>
+
+        <p className="mt-2 text-center text-[11px] text-muted-foreground/60">
           Cancel Pro Monthly anytime. Pro Lifetime is yours forever. Powered by Stripe.
         </p>
       </div>

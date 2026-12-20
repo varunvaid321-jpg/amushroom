@@ -5,6 +5,7 @@ import { useUpgrade } from "@/hooks/use-upgrade";
 import { canShowUpgradeCTA } from "@/lib/app-review-policy";
 import { Container } from "@/components/layout/container";
 import { Zap, Shield, Check, Sparkles, Crown, Loader2 } from "lucide-react";
+import { SAME_BENEFITS_NOTE } from "@/components/upgrade/checkout-confirm";
 
 const BENEFITS = [
   { icon: Sparkles, title: "Scan to your heart's content", desc: "Identify as much as you want" },
@@ -59,11 +60,8 @@ export default function UpgradePage() {
     );
   }
 
+  // Same path for everyone: confirmation first; a signed-out visitor's plan is kept through sign-up.
   function handlePlan(plan: "monthly" | "lifetime") {
-    if (!user) {
-      openAuthModal("register");
-      return;
-    }
     startCheckout(plan);
   }
 
@@ -121,6 +119,8 @@ export default function UpgradePage() {
           <p className="mt-3 text-xs text-muted-foreground">Cancel anytime</p>
         </button>
       </div>
+
+      <p className="mb-4 text-center text-sm font-medium text-foreground/80">{SAME_BENEFITS_NOTE}</p>
 
       {!user && (
         <p className="text-center text-sm text-muted-foreground">

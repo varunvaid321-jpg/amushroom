@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CookieChoicesLink } from "@/components/layout/consent-banner";
 import Image from "next/image";
 import { Container } from "./container";
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
@@ -32,6 +33,7 @@ export function Footer() {
           <Link href="/privacy" className="hover:text-foreground transition-colors">
             Privacy
           </Link>
+          <CookieChoicesLink className="hover:text-foreground transition-colors" />
           <Link href="/contact" className="hover:text-foreground transition-colors">
             Contact
           </Link>
