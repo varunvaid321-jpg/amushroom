@@ -149,7 +149,7 @@ export default function BillingPage() {
             <>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Plan</span>
-                <span className="text-sm text-foreground">{canShowPricingLinks() ? "$7.99 / month" : "Pro monthly"}</span>
+                <span className="text-sm text-foreground">{canShowPricingLinks() ? "US$7.99 / month" : "Pro monthly"}</span>
               </div>
               {user.membershipExpiresAt && (
                 <div className="flex items-center justify-between">
@@ -165,7 +165,7 @@ export default function BillingPage() {
           {isLifetime && (
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Plan</span>
-              <span className="text-sm text-foreground">{canShowPricingLinks() ? "$49.99 one-time (paid)" : "Pro lifetime"}</span>
+              <span className="text-sm text-foreground">{canShowPricingLinks() ? "US$49.99 one-time (paid)" : "Pro lifetime"}</span>
             </div>
           )}
         </div>
@@ -191,7 +191,7 @@ export default function BillingPage() {
               onClick={() => startCheckout("lifetime")}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 px-6 py-3 text-sm font-medium text-primary hover:bg-primary/10 transition"
             >
-              Switch to Pro Lifetime ($49.99 one-time)
+              Switch to Pro Lifetime (US$49.99 one-time)
             </button>
             )}
 

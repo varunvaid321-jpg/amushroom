@@ -67,7 +67,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
   const closeUpgrade = useCallback(() => setUpgradeOpen(false), []);
 
   const doCheckout = useCallback((plan: "monthly" | "lifetime") => {
-    const planLabel = plan === "lifetime" ? "Pro Lifetime ($49.99 once)" : "Pro Monthly ($7.99/month)";
+    const planLabel = plan === "lifetime" ? "Pro Lifetime (US$49.99 once)" : "Pro Monthly (US$7.99/month)";
     setRedirectMessage(`You're logged in! Taking you to checkout for ${planLabel}...`);
     setCheckoutLoading(true);
     createCheckoutSession(plan)
