@@ -1558,7 +1558,59 @@ async function deleteUserAccount(userId) {
   }
 }
 
+
+// "Good news this week" for the top of the admin page (Varun, Dec 20 2026). Real people only:
+// internal users, internal IPs and bots are left out. Each item is a plain sentence; only good news.
+async function getHighlights() {
+  await refreshInternal();
+  const DAY = 864e5, now = Date.now();
+  const rows = (await client.execute({
+    sql: `SELECT event, ip, country, city, user_agent, metadata, created_at FROM analytics_events
+          WHERE ${REAL_EVENT('')} AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-14 days')`,
+    args: []
+  })).rows.filter(r => !BOT_PATTERNS.some(p => p.test(String(r.user_agent || ''))) && !/headlesschrome/i.test(String(r.user_agent || '')));
+  const t = (r) => Date.parse(String(r.created_at).replace(' ', 'T') + (String(r.created_at).endsWith('Z') ? '' : 'Z'));
+  const cur = rows.filter(r => now - t(r) < 7 * DAY), prev = rows.filter(r => now - t(r) >= 7 * DAY);
+  const people = (xs) => new Set(xs.map(r => r.ip).filter(Boolean)).size;
+  const count = (xs, ev) => xs.filter(r => r.event === ev).length;
+  const items = [];
+  const pct = (a, b) => Math.round(((a - b) / b) * 100);
+
+  const pNow = people(cur), pPrev = people(prev);
+  if (pPrev > 0 && pNow > pPrev) items.push({ kind: 'traffic', text: `Visitors up ${pct(pNow, pPrev)}% on last week (${pNow} people vs ${pPrev}).` });
+  else if (pPrev === 0 && pNow > 0) items.push({ kind: 'traffic', text: `${pNow} people visited this week.` });
+
+  const before = new Set((await client.execute({
+    sql: `SELECT DISTINCT country FROM analytics_events WHERE ${REAL_EVENT('')} AND country IS NOT NULL AND country != ''
+          AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days')`, args: [] })).rows.map(r => r.country));
+  const fresh = [...new Set(cur.map(r => r.country).filter(c => c && !before.has(c)))];
+  if (fresh.length === 1) items.push({ kind: 'reach', text: `First ever visitor from ${fresh[0]}.` });
+  else if (fresh.length > 1) items.push({ kind: 'reach', text: `${fresh.length} new countries this week: ${fresh.slice(0, 5).join(', ')}${fresh.length > 5 ? '…' : ''}.` });
+  const countries = new Set(cur.map(r => r.country).filter(Boolean));
+  if (countries.size >= 3) items.push({ kind: 'reach', text: `People from ${countries.size} countries used Orangutany this week.` });
+
+  const sNow = count(cur, 'scan'), sPrev = count(prev, 'scan');
+  if (sNow > 0 && sNow > sPrev) items.push({ kind: 'usage', text: sPrev ? `Scans up ${pct(sNow, sPrev)}% (${sNow} vs ${sPrev}).` : `${sNow} mushroom scan${sNow > 1 ? "s" : ""} this week.` });
+
+  const su = Number((await client.execute(`SELECT COUNT(*) n FROM users WHERE is_internal = 0 AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days')`)).rows[0].n);
+  if (su > 0) items.push({ kind: 'conversion', text: `${su} new sign-up${su > 1 ? 's' : ''} this week.` });
+  const pro = Number((await client.execute(`SELECT COUNT(*) n FROM users WHERE is_internal = 0 AND tier = 'pro' AND membership_started_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days')`)).rows[0].n);
+  if (pro > 0) items.push({ kind: 'conversion', text: `${pro} new Pro member${pro > 1 ? 's' : ''} this week.` });
+
+  const pages = new Map();
+  for (const r of cur) if (r.event === 'guide_view') { let m = {}; try { m = JSON.parse(r.metadata || '{}'); } catch {} const pg = String(m.page || ''); if (pg && pg !== '/') pages.set(pg, (pages.get(pg) || 0) + 1); }
+  const top = [...pages.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (top && top[1] >= 3) items.push({ kind: 'content', text: `Most-read guide page: ${top[0]} (${top[1]} views).`, href: `https://guide.orangutany.com${top[0]}` });
+
+  const shares = (await client.execute({ sql: `SELECT user_agent FROM analytics_events WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days')
+    AND (user_agent LIKE '%facebookexternalhit%' OR user_agent LIKE '%WhatsApp%' OR user_agent LIKE '%Twitterbot%' OR user_agent LIKE '%LinkedInBot%' OR user_agent LIKE '%Slackbot%' OR user_agent LIKE '%Discordbot%' OR user_agent LIKE '%TelegramBot%')`, args: [] })).rows.length;
+  if (shares > 0) items.push({ kind: 'reach', text: `Someone shared an Orangutany link ${shares} time${shares > 1 ? 's' : ''} this week (seen from link previews).` });
+
+  return { generatedAt: new Date().toISOString(), items };
+}
+
 module.exports = {
+  getHighlights,
   isInternalEmail,
   refreshInternal,
   dbReady,

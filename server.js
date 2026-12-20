@@ -60,6 +60,7 @@ const {
   getPageViewsByDay,
   getEventFunnel,
   getFeatureUsage,
+  getHighlights,
   updateUploadStory,
   getCoverImageBlob,
   getImageBlob,
@@ -2470,6 +2471,8 @@ const server = http.createServer(async (req, res) => {
     const days = Number(url.searchParams.get('days') || 30);
     if (route === 'summary') {
       sendJson(req, res, 200, await getAnalyticsSummary());
+    } else if (route === 'highlights') {
+      sendJson(req, res, 200, await getHighlights());
     } else if (route === 'feature-usage') {
       sendJson(req, res, 200, await getFeatureUsage(days, [...ADMIN_EMAILS]));
     } else if (route === 'scan-credits') {
