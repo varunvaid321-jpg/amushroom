@@ -1202,6 +1202,17 @@ async function handleAuthLogout(req, res) {
   sendJson(req, res, 200, { ok: true });
 }
 
+// Users' scan photos are private: only the signed-in owner (or an admin) may load them.
+// Returns false for anonymous visitors, other accounts, expired sessions and ownerless batches,
+// and the caller answers 404 so image ids cannot be probed (Doof review #99).
+async function canViewUserImage(req, row) {
+  if (!row) return false;
+  const auth = await getAuthContext(req);
+  if (!auth?.user) return false;
+  if (isAdmin(auth.user)) return true;
+  return row.owner_id != null && Number(row.owner_id) === Number(auth.user.id);
+}
+
 async function handleDeleteAccount(req, res) {
   const auth = await getAuthContext(req);
   if (!auth) { jsonError(req, res, 401, 'Not authenticated'); return; }
@@ -2065,9 +2076,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname.startsWith('/api/uploads/') && url.pathname.endsWith('/cover-image')) {
     const batchId = decodeURIComponent(url.pathname.slice('/api/uploads/'.length, -'/cover-image'.length)).trim();
     const row = await getCoverImageBlob(batchId);
+    if (!(await canViewUserImage(req, row))) { res.writeHead(404, { 'Cache-Control': 'no-store' }); res.end('Not found'); return; }
     if (!row) { res.writeHead(404); res.end('Not found'); return; }
     const blob = row.image_blob instanceof ArrayBuffer ? Buffer.from(row.image_blob) : Buffer.isBuffer(row.image_blob) ? row.image_blob : Buffer.from(row.image_blob);
-    res.writeHead(200, { 'Content-Type': row.mime_type || 'image/jpeg', 'Cache-Control': 'public, max-age=86400' });
+    res.writeHead(200, { 'Content-Type': row.mime_type || 'image/jpeg', 'Cache-Control': 'private, no-store', 'Vary': 'Cookie' });
     res.end(blob);
     return;
   }
@@ -2077,9 +2089,10 @@ const server = http.createServer(async (req, res) => {
     const imageId = decodeURIComponent(url.pathname.slice('/api/images/'.length)).trim();
     if (!imageId || isNaN(Number(imageId))) { res.writeHead(400); res.end('Bad request'); return; }
     const row = await getImageBlob(imageId);
+    if (!(await canViewUserImage(req, row))) { res.writeHead(404, { 'Cache-Control': 'no-store' }); res.end('Not found'); return; }
     if (!row) { res.writeHead(404); res.end('Not found'); return; }
     const imgBlob = row.image_blob instanceof ArrayBuffer ? Buffer.from(row.image_blob) : Buffer.isBuffer(row.image_blob) ? row.image_blob : Buffer.from(row.image_blob);
-    res.writeHead(200, { 'Content-Type': row.mime_type || 'image/jpeg', 'Cache-Control': 'public, max-age=86400' });
+    res.writeHead(200, { 'Content-Type': row.mime_type || 'image/jpeg', 'Cache-Control': 'private, no-store', 'Vary': 'Cookie' });
     res.end(imgBlob);
     return;
   }

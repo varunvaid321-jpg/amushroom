@@ -1169,7 +1169,7 @@ async function listFeedback(limit = 100) {
 
 async function getCoverImageBlob(batchId) {
   const result = await client.execute({
-    sql: 'SELECT image_blob, mime_type FROM upload_images WHERE batch_id = ? ORDER BY id ASC LIMIT 1',
+    sql: 'SELECT i.image_blob, i.mime_type, b.user_id AS owner_id FROM upload_images i JOIN upload_batches b ON b.id = i.batch_id WHERE i.batch_id = ? ORDER BY i.id ASC LIMIT 1',
     args: [batchId]
   });
   return result.rows[0] || null;
@@ -1177,7 +1177,7 @@ async function getCoverImageBlob(batchId) {
 
 async function getImageBlob(imageId) {
   const result = await client.execute({
-    sql: 'SELECT image_blob, mime_type FROM upload_images WHERE id = ? LIMIT 1',
+    sql: 'SELECT i.image_blob, i.mime_type, b.user_id AS owner_id FROM upload_images i JOIN upload_batches b ON b.id = i.batch_id WHERE i.id = ? LIMIT 1',
     args: [Number(imageId)]
   });
   return result.rows[0] || null;
