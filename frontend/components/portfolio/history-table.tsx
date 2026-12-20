@@ -116,8 +116,15 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
           />
         </div>
 
-        {/* Table */}
-        <div className="overflow-hidden rounded-xl border border-border/50">
+        {/* Phone: one compact card per scan (Varun, Dec 20 2026) */}
+        <ul className="divide-y divide-border/30 overflow-hidden rounded-xl border border-border/50 sm:hidden">
+          {pageUploads.map((u) => (
+            <HistoryCard key={u.id} upload={u} onView={() => { track("button_click", { button: "view_scan", uploadId: u.id }); onLoadUpload(u.id); }} />
+          ))}
+        </ul>
+
+        {/* Table (tablet and desktop) */}
+        <div className="hidden overflow-hidden rounded-xl border border-border/50 sm:block">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -291,6 +298,50 @@ function HistoryRow({
         )}
       </td>
     </tr>
+  );
+}
+
+
+function HistoryCard({ upload, onView }: { upload: UploadSummary; onView: () => void }) {
+  const d = new Date(upload.createdAt);
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  const when = `${d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) })} · ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+  const top = upload.topMatches[0];
+  const low = (upload.primaryConfidence ?? 0) < 30;
+  const name = low ? "No confident match" : top?.commonName || upload.primaryMatch;
+  const sci = low ? "Try clearer photos from several angles" : top?.scientificName || "";
+  const body = (
+    <>
+      {upload.coverImageUrl ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={upload.coverImageUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg bg-black/40 object-cover"
+          onError={(e) => { (e.target as HTMLImageElement).style.visibility = "hidden"; }} />
+      ) : (
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted/30"><ImageIcon className="h-4 w-4 text-muted-foreground" /></div>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className={`truncate text-[15px] font-medium leading-tight ${low ? "italic text-muted-foreground" : "text-foreground"}`}>{name}</p>
+        {sci && <p className="truncate text-xs italic text-muted-foreground">{sci}</p>}
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {when} · {upload.imageCount} photo{upload.imageCount !== 1 ? "s" : ""}
+          {upload.userStory && <BookOpen className="ml-1 inline h-3 w-3 text-primary/60" aria-label="Has journal entry" />}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <span className={`text-sm font-bold tabular-nums ${confidenceColor(upload.primaryConfidence ?? 0)}`}>{upload.primaryConfidence ?? 0}%</span>
+        {upload.mixedSpecies && <AlertTriangle className="h-3 w-3 text-yellow-400" />}
+        {!low && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+      </div>
+    </>
+  );
+  return (
+    <li className={low ? "opacity-60" : ""}>
+      {low ? (
+        <div className="flex items-center gap-3 px-3 py-3">{body}</div>
+      ) : (
+        <button type="button" onClick={onView} className="flex w-full items-center gap-3 px-3 py-3 text-left transition-colors active:bg-muted/30">{body}</button>
+      )}
+    </li>
   );
 }
 
