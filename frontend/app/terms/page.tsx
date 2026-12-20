@@ -26,7 +26,9 @@ export default function TermsPage() {
           <h2 className="text-xl font-semibold text-foreground">1. Acceptance</h2>
           <p>
             By accessing orangutany.com (&ldquo;Orangutany&rdquo;), you agree to these Terms of Service.
-            If you do not agree, do not use our service.
+            If you do not agree, do not use our service. Orangutany is operated by Nomadic Shepherd
+            Limited, a Canadian federal corporation based in Markham, Ontario (&ldquo;we&rdquo;,
+            &ldquo;us&rdquo;).
           </p>
 
           <h2 className="text-xl font-semibold text-foreground">2. Service Description</h2>

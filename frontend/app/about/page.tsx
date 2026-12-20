@@ -86,6 +86,24 @@ export default function AboutPage() {
               expert guidance.
             </p>
           </div>
+
+          <div className="space-y-4" id="company">
+            <h2 className="text-xl font-semibold text-foreground">
+              Who Runs Orangutany
+            </h2>
+            <p>
+              Orangutany is a product of <strong>Nomadic Shepherd Limited</strong>, a Canadian
+              federal corporation based in Markham, Ontario. Nomadic Shepherd Limited builds and
+              operates orangutany.com, the Orangutany field guide and the Orangutany apps.
+            </p>
+            <p>
+              Questions, privacy requests or corrections:{" "}
+              <a href="mailto:support@orangutany.com" className="text-primary hover:underline">
+                support@orangutany.com
+              </a>{" "}
+              or the <a href="/contact" className="text-primary hover:underline">contact page</a>.
+            </p>
+          </div>
         </article>
       </Container>
     </section>

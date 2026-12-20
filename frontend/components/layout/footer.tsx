@@ -53,6 +53,9 @@ export function Footer() {
             support@orangutany.com
           </a>
         </div>
+        <p className="w-full text-center text-xs text-muted-foreground/80 sm:w-auto">
+          &copy; {new Date().getFullYear()} Nomadic Shepherd Limited &middot; Markham, Ontario, Canada
+        </p>
       </Container>
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </footer>
