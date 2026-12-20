@@ -28,7 +28,13 @@ function Photo({ s }: { s: Side }) {
   return (
     <figure className="min-w-0">
       <a href={`${G}/mushrooms/${s.slug}?utm_source=app&utm_medium=confusions`} target="_blank" rel="noopener noreferrer" className="relative block overflow-hidden rounded-lg bg-muted">
-        <img src={`${G}/images/species/${s.slug}/${s.img}`} alt={`${s.name} (${s.sci}), ${s.view.toLowerCase()}`} loading="lazy" className="aspect-[4/3] w-full object-contain bg-black/40" />
+        {/* Every frame is filled edge to edge: a blurred copy of the same photo sits behind the
+            whole, uncropped photo, so tall and wide photos look equally centred (no side bars) and
+            safety features such as the death cap's cup are never cropped off. */}
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/40">
+          <img src={`${G}/images/species/${s.slug}/${s.img}`} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+          <img src={`${G}/images/species/${s.slug}/${s.img}`} alt={`${s.name} (${s.sci}), ${s.view.toLowerCase()}`} loading="lazy" className="relative h-full w-full object-contain object-center" />
+        </div>
       </a>
       <p className={`m-0 mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold sm:text-[11px] ${m.c}`}>{m.t}</p>
       <figcaption className="mt-1.5 text-xs">
