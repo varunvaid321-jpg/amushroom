@@ -41,11 +41,26 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
   const { user, openAuthModal } = useAuth();
 
   // Restore pending plan from sessionStorage (survives Google OAuth redirect)
+  // Stored as "plan|timestamp"; only resumed within 30 minutes so nobody is surprised by a
+  // payment page long after they chose a plan (Doof #108).
   useEffect(() => {
     const stored = sessionStorage.getItem("pendingUpgradePlan");
-    if (stored && !pendingPlan.current) {
-      pendingPlan.current = { plan: stored as "monthly" | "lifetime" };
-    }
+    if (!stored || pendingPlan.current) return;
+    const [plan, ts] = stored.split("|");
+    const fresh = Number(ts) > 0 && Date.now() - Number(ts) < 30 * 60 * 1000;
+    if (fresh && (plan === "monthly" || plan === "lifetime")) pendingPlan.current = { plan };
+    else sessionStorage.removeItem("pendingUpgradePlan");
+  }, []);
+
+  // Closing sign-up without signing in means "not now": forget the plan, so a later sign-in
+  // anywhere on the site never jumps to payment.
+  useEffect(() => {
+    const drop = () => {
+      pendingPlan.current = null;
+      sessionStorage.removeItem("pendingUpgradePlan");
+    };
+    window.addEventListener("orangutany:auth-dismissed", drop);
+    return () => window.removeEventListener("orangutany:auth-dismissed", drop);
   }, []);
 
   const openUpgrade = useCallback(() => setUpgradeOpen(true), []);
@@ -82,7 +97,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
     track("button_click", { button: "upgrade_confirm", plan });
     if (!user) {
       pendingPlan.current = { plan };
-      sessionStorage.setItem("pendingUpgradePlan", plan);
+      sessionStorage.setItem("pendingUpgradePlan", `${plan}|${Date.now()}`);
       openAuthModal("register");
       return;
     }
