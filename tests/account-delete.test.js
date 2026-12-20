@@ -51,10 +51,14 @@ test('delete handler: literal true only, and never deletes when a subscription c
   assert.ok((h.slice(0, del).match(/return;/g) || []).length >= 4, 'error paths return before deleting');
   assert.match(h, /if \(!stripe\)[\s\S]{0,200}503/);
   assert.match(h, /502/);
+  assert.match(h, /tier === 'pro' && !customerId[\s\S]{0,120}409/, 'monthly Pro without billing reference is blocked');
+  assert.match(h, /subscriptions\.list\(\{ customer: customerId/, 'checks every subscription of the customer');
+  assert.doesNotMatch(h, /resource_missing/, 'a missing subscription is not treated as safe');
 });
 test('checkout rejects unknown or unavailable plans', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
   const h = src.slice(src.indexOf('async function handleStripeCheckout'), src.indexOf('async function', src.indexOf('async function handleStripeCheckout') + 10));
   assert.match(h, /plan !== 'monthly' && plan !== 'lifetime'[\s\S]{0,80}400/);
   assert.match(h, /plan === 'lifetime' && !STRIPE_LIFETIME_PRICE_ID[\s\S]{0,80}503/);
+  assert.doesNotMatch(h, /body\.plan === undefined \? 'monthly'|body\.plan \|\| 'monthly'/, 'no default plan');
 });

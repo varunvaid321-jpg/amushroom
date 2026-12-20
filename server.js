@@ -1221,33 +1221,35 @@ async function handleDeleteAccount(req, res) {
 
   const user = auth.user;
 
-  // A recurring subscription must be cancelled before the account is deleted; otherwise the
-  // customer could keep being billed with no account to manage it (Doof review #79/#80).
-  // If cancellation cannot be confirmed, nothing is deleted and the user is told how to get help.
+  // Billing must be provably stopped before the account is deleted; otherwise the customer could
+  // keep being billed with no account to manage it (Doof review #79/#80/#82). Billing is checked
+  // per Stripe customer (not only the stored subscription id, which can be stale or invalid):
+  // every live subscription of that customer is cancelled first. Any doubt => nothing is deleted.
   const fullUser = await getPublicUser(user.id);
-  const subId = fullUser?.stripe_subscription_id || null;
-  if (subId) {
-    if (!stripe) {
-      jsonError(req, res, 503, 'We could not cancel your subscription right now, so your account was not deleted. Please try again, or email support@orangutany.com.');
-      return;
-    }
+  const customerId = fullUser?.stripe_customer_id || null;
+  const supportMsg = 'We could not confirm your subscription is cancelled, so your account was not deleted. Please try again, or email support@orangutany.com and we will do it for you.';
+  if (fullUser?.tier === 'pro' && !customerId) {
+    // Monthly Pro with no billing reference: we cannot prove billing has stopped.
+    jsonError(req, res, 409, supportMsg);
+    return;
+  }
+  if (customerId) {
+    if (!stripe) { jsonError(req, res, 503, supportMsg); return; }
     try {
-      const sub = await stripe.subscriptions.retrieve(subId);
-      if (sub && !['canceled', 'incomplete_expired'].includes(sub.status)) {
-        await stripe.subscriptions.cancel(subId);
+      const LIVE = new Set(['active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused']);
+      const subs = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
+      for (const sub of subs.data || []) {
+        if (LIVE.has(sub.status)) await stripe.subscriptions.cancel(sub.id);
       }
+      const after = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 100 });
+      if ((after.data || []).some((sub) => LIVE.has(sub.status))) throw new Error('subscription still live after cancel');
       // eslint-disable-next-line no-console
-      console.log(`[account-delete] Subscription ${subId} cancelled or already ended for user ${user.id}`);
+      console.log(`[account-delete] No live subscriptions remain for user ${user.id}`);
     } catch (stripeErr) {
-      if (stripeErr && stripeErr.code === 'resource_missing') {
-        // eslint-disable-next-line no-console
-        console.log(`[account-delete] Subscription ${subId} no longer exists at Stripe for user ${user.id}`);
-      } else {
-        // eslint-disable-next-line no-console
-        console.error(`[account-delete] Could not cancel ${subId} for user ${user.id}:`, stripeErr && stripeErr.message);
-        jsonError(req, res, 502, 'We could not cancel your subscription right now, so your account was not deleted. Please try again, or email support@orangutany.com.');
-        return;
-      }
+      // eslint-disable-next-line no-console
+      console.error(`[account-delete] Billing check failed for user ${user.id}:`, stripeErr && stripeErr.message);
+      jsonError(req, res, 502, supportMsg);
+      return;
     }
   }
 
@@ -1537,7 +1539,7 @@ async function handleStripeCheckout(req, res) {
   if (!auth?.user) { jsonError(req, res, 401, 'Authentication required.'); return; }
 
   const body = typeof req.body === 'object' ? req.body : {};
-  const plan = body.plan === undefined ? 'monthly' : body.plan;
+  const plan = body.plan; // must be explicit: no default (Doof review #82)
   // Only known plans; never silently turn an unknown or unavailable plan into a monthly
   // subscription (Doof review #73).
   if (plan !== 'monthly' && plan !== 'lifetime') { jsonError(req, res, 400, 'Unknown plan.'); return; }
