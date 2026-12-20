@@ -603,7 +603,11 @@ function isInternalEmail(email) {
   const at = e.lastIndexOf('@');
   const local = e.slice(0, at), domain = e.slice(at + 1);
   if (domain === 'orangutany.com') return true;
-  if (/^varun[._-]?vaid/.test(local)) return true;
+  // Owner and family: any address with the family name, and the family company's addresses.
+  // Owner's rule (Dec 19 2026): owner and spouse first-name addresses are internal, even if that drops
+  // a stranger with the same first name. Other family members are real users and stay counted.
+  if (/puja|varun|^vvaid/.test(local)) return true;
+  if (/nomadicshepherd/.test(local) || /(^|\.)nomadicshepherd\.com$/.test(domain)) return true;
   if (/(^|\.)(example\.(com|org|net)|example|test|invalid|localhost)$/.test(domain) || /fake-domain|mailinator/.test(domain)) return true;
   if (/(^|[._+-])(test|tester|testing|qa|e2e)([._+-]|\d|$)/.test(local)) return true;
   return false;
@@ -1151,14 +1155,16 @@ async function insertFeedback({ userId, email, name, message, alsoEmail, ip }) {
 }
 
 async function listFeedback(limit = 100) {
+  await refreshInternal();
   const result = await client.execute({
     sql: `SELECT f.*, u.email as user_email, u.name as user_name
           FROM feedback f
           LEFT JOIN users u ON u.id = f.user_id
+          WHERE ${REAL_USER('f.user_id')} AND ${REAL_IP('f.ip')}
           ORDER BY f.created_at DESC LIMIT ?`,
     args: [Math.min(Number(limit), 500)]
   });
-  return result.rows.map(r => ({ ...r, id: Number(r.id), user_id: r.user_id !== null ? Number(r.user_id) : null }));
+  return result.rows.filter(r => !isInternalEmail(r.email) && !isInternalEmail(r.user_email)).map(r => ({ ...r, id: Number(r.id), user_id: r.user_id !== null ? Number(r.user_id) : null }));
 }
 
 async function getCoverImageBlob(batchId) {
@@ -1382,7 +1388,7 @@ async function addNewsletterSubscriber(email, name, country) {
 async function listNewsletterSubscribers() {
   await dbReady;
   const result = await client.execute(`SELECT id, email, name, country, subscribed_at, unsubscribed_at FROM newsletter_subscribers ORDER BY subscribed_at DESC`);
-  return result.rows;
+  return result.rows.filter(r => !isInternalEmail(r.email));
 }
 
 async function unsubscribeNewsletter(email) {
@@ -1396,8 +1402,8 @@ async function unsubscribeNewsletter(email) {
 
 async function getNewsletterStats() {
   await dbReady;
-  const total = await client.execute(`SELECT COUNT(*) as count FROM newsletter_subscribers WHERE unsubscribed_at IS NULL`);
-  return { activeSubscribers: Number(total.rows[0].count) };
+  const rows = (await client.execute(`SELECT email FROM newsletter_subscribers WHERE unsubscribed_at IS NULL`)).rows;
+  return { activeSubscribers: rows.filter(r => !isInternalEmail(r.email)).length };
 }
 
 async function getAdminScanGallery(limit = 200) {
