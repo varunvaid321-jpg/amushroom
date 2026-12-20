@@ -425,6 +425,7 @@ export default function AdminPage() {
   const [scanLog, setScanLog] = useState<ScanLogEntry[]>([]);
   const [featureUsage, setFeatureUsage] = useState<FeatureUsage | null>(null);
   const [featureDays, setFeatureDays] = useState(30);
+  const [highlights, setHighlights] = useState<{ items: { kind: string; text: string; href?: string }[] } | null>(null);
   const [credits, setCredits] = useState<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeKpi, setActiveKpi] = useState<string | null>(null);
@@ -443,6 +444,7 @@ export default function AdminPage() {
       adminFetch<{ feedback: FeedbackRow[] }>("feedback").then((r) => setFeedback(r.feedback)).catch(() => {}),
       adminFetch<{ subscribers: NewsletterSub[]; activeSubscribers: number }>("newsletter").then((r) => { setNewsletterSubs(r.subscribers); setNewsletterCount(r.activeSubscribers); }).catch(() => {}),
       adminFetch<FeatureUsage>("feature-usage?days=30").then(setFeatureUsage).catch(() => {}),
+      adminFetch<{ items: { kind: string; text: string; href?: string }[] }>("highlights").then(setHighlights).catch(() => setHighlights({ items: [] })),
       adminFetch<{ scans: ScanLogEntry[] }>("scan-log?limit=200").then((r) => setScanLog(r.scans)).catch(() => {}),
       adminFetch<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] }>("scan-credits").then(setCredits).catch(() => {}),
       fetch("/api/ping").then(r => r.json()).then((d: { ok: boolean; dbReady: boolean; dbError: string | null; uptime: number }) => {
@@ -605,6 +607,26 @@ export default function AdminPage() {
             </p>
           </div>
         )}
+
+        {/* Good news this week (Varun, Dec 20 2026) */}
+        <section className="rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5">
+          <h2 className="font-[family-name:var(--font-heading)] text-base font-semibold text-foreground sm:text-lg">Good news this week</h2>
+          {!highlights ? (
+            <p className="mt-2 text-sm text-muted-foreground">Loading…</p>
+          ) : highlights.items.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">A quiet week: nothing grew compared with last week yet.</p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {highlights.items.map((h, i) => (
+                <li key={i} className="flex gap-2 text-sm text-foreground/90">
+                  <span aria-hidden className="text-primary">•</span>
+                  {h.href ? <a href={h.href} target="_blank" rel="noopener noreferrer" className="hover:underline">{h.text}</a> : <span>{h.text}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-[11px] text-muted-foreground">Last 7 days vs the 7 before. Real people only: bots, your own visits and test accounts are left out.</p>
+        </section>
 
         {/* KPI cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
