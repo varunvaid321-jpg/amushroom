@@ -1214,27 +1214,40 @@ async function handleDeleteAccount(req, res) {
     return;
   }
 
-  if (!body.confirm) {
+  if (body.confirm !== true) {
     jsonError(req, res, 400, 'Must confirm account deletion');
     return;
   }
 
   const user = auth.user;
 
-  // Cancel Stripe subscription if user is pro with an active subscription
-  if ((user.tier === 'pro') && stripe) {
+  // A recurring subscription must be cancelled before the account is deleted; otherwise the
+  // customer could keep being billed with no account to manage it (Doof review #79/#80).
+  // If cancellation cannot be confirmed, nothing is deleted and the user is told how to get help.
+  const fullUser = await getPublicUser(user.id);
+  const subId = fullUser?.stripe_subscription_id || null;
+  if (subId) {
+    if (!stripe) {
+      jsonError(req, res, 503, 'We could not cancel your subscription right now, so your account was not deleted. Please try again, or email support@orangutany.com.');
+      return;
+    }
     try {
-      // Fetch full user record to get stripe_subscription_id
-      const fullUser = await getPublicUser(user.id);
-      if (fullUser?.stripe_subscription_id) {
-        await stripe.subscriptions.cancel(fullUser.stripe_subscription_id);
-        // eslint-disable-next-line no-console
-        console.log(`[account-delete] Cancelled Stripe subscription ${fullUser.stripe_subscription_id} for user ${user.id}`);
+      const sub = await stripe.subscriptions.retrieve(subId);
+      if (sub && !['canceled', 'incomplete_expired'].includes(sub.status)) {
+        await stripe.subscriptions.cancel(subId);
       }
-    } catch (stripeErr) {
       // eslint-disable-next-line no-console
-      console.error(`[account-delete] Failed to cancel Stripe sub for user ${user.id}:`, stripeErr.message);
-      // Proceed with deletion anyway
+      console.log(`[account-delete] Subscription ${subId} cancelled or already ended for user ${user.id}`);
+    } catch (stripeErr) {
+      if (stripeErr && stripeErr.code === 'resource_missing') {
+        // eslint-disable-next-line no-console
+        console.log(`[account-delete] Subscription ${subId} no longer exists at Stripe for user ${user.id}`);
+      } else {
+        // eslint-disable-next-line no-console
+        console.error(`[account-delete] Could not cancel ${subId} for user ${user.id}:`, stripeErr && stripeErr.message);
+        jsonError(req, res, 502, 'We could not cancel your subscription right now, so your account was not deleted. Please try again, or email support@orangutany.com.');
+        return;
+      }
     }
   }
 
@@ -1524,8 +1537,12 @@ async function handleStripeCheckout(req, res) {
   if (!auth?.user) { jsonError(req, res, 401, 'Authentication required.'); return; }
 
   const body = typeof req.body === 'object' ? req.body : {};
-  const plan = body.plan || 'monthly';
-  const isLifetime = plan === 'lifetime' && STRIPE_LIFETIME_PRICE_ID;
+  const plan = body.plan === undefined ? 'monthly' : body.plan;
+  // Only known plans; never silently turn an unknown or unavailable plan into a monthly
+  // subscription (Doof review #73).
+  if (plan !== 'monthly' && plan !== 'lifetime') { jsonError(req, res, 400, 'Unknown plan.'); return; }
+  if (plan === 'lifetime' && !STRIPE_LIFETIME_PRICE_ID) { jsonError(req, res, 503, 'Lifetime plan is not available right now.'); return; }
+  const isLifetime = plan === 'lifetime';
   const priceId = isLifetime ? STRIPE_LIFETIME_PRICE_ID : STRIPE_PRICE_ID;
 
   // Prevent duplicate purchases

@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/hooks/use-auth";
 import { useUpgrade } from "@/hooks/use-upgrade";
-import { canShowUpgradeCTA } from "@/lib/app-review-policy";
+import { canShowUpgradeCTA, canShowPricingLinks } from "@/lib/app-review-policy";
 import { createPortalSession, cancelSubscription, deleteAccount } from "@/lib/api";
 import { Container } from "@/components/layout/container";
 import { Crown, Loader2, ExternalLink } from "lucide-react";
@@ -149,7 +149,7 @@ export default function BillingPage() {
             <>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Plan</span>
-                <span className="text-sm text-foreground">$7.99 / month</span>
+                <span className="text-sm text-foreground">{canShowPricingLinks() ? "$7.99 / month" : "Pro monthly"}</span>
               </div>
               {user.membershipExpiresAt && (
                 <div className="flex items-center justify-between">
@@ -165,7 +165,7 @@ export default function BillingPage() {
           {isLifetime && (
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Plan</span>
-              <span className="text-sm text-foreground">$49.99 one-time (paid)</span>
+              <span className="text-sm text-foreground">{canShowPricingLinks() ? "$49.99 one-time (paid)" : "Pro lifetime"}</span>
             </div>
           )}
         </div>
