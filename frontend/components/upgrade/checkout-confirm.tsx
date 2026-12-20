@@ -27,10 +27,25 @@ const PLAN_TEXT: Record<Plan, { name: string; price: string; how: string; cta: s
 export function CheckoutConfirm({ plan, onConfirm, onCancel }: { plan: Plan; onConfirm: () => void; onCancel: () => void }) {
   const t = PLAN_TEXT[plan];
   const panel = useRef<HTMLDivElement>(null);
-  // Keyboard and screen-reader focus starts inside the confirmation (Doof #108).
-  useEffect(() => { panel.current?.focus(); }, []);
+  // Focus starts inside the confirmation (Doof #108), stays inside while it is open and goes back
+  // to the button that opened it when it closes (Doof #113).
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onCancel(); };
+    const opener = document.activeElement as HTMLElement | null;
+    panel.current?.focus();
+    return () => { if (opener && document.contains(opener)) opener.focus(); };
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onCancel(); return; }
+      if (e.key !== "Tab" || !panel.current) return;
+      const items = Array.from(panel.current.querySelectorAll<HTMLElement>("button, a[href]"));
+      if (!items.length) return;
+      // Move focus ourselves (Safari skips buttons on Tab by default), cycling within the box.
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const next = i === -1 ? (e.shiftKey ? items.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+      items[next].focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onCancel]);
