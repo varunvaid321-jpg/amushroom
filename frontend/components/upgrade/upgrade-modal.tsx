@@ -83,14 +83,14 @@ export function UpgradeModal() {
           </div>
           <h2 className="text-lg font-bold text-foreground">You&apos;re on Pro Monthly</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Switch to Pro Lifetime for a one-time payment of $49.99 — no more monthly charges.
+            Switch to Pro Lifetime for a one-time payment of US$49.99 — no more monthly charges.
           </p>
           <button
             onClick={() => { closeUpgrade(); startCheckout("lifetime"); }}
             disabled={checkoutLoading}
             className="mt-5 w-full rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
-            {checkoutLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Switch to Pro Lifetime ($49.99)"}
+            {checkoutLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Switch to Pro Lifetime (US$49.99)"}
           </button>
           <a href="/account/billing" className="mt-3 inline-block text-xs text-muted-foreground hover:text-foreground">
             Manage billing &rarr;
@@ -137,7 +137,7 @@ export function UpgradeModal() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <PlanButton
             plan="lifetime"
-            label="$49.99"
+            label="US$49.99"
             sublabel="Pro Lifetime · one time"
             primary
             onClick={startCheckout}
@@ -145,7 +145,7 @@ export function UpgradeModal() {
           />
           <PlanButton
             plan="monthly"
-            label="$7.99"
+            label="US$7.99"
             sublabel="Pro Monthly · per month"
             onClick={startCheckout}
             loading={checkoutLoading}

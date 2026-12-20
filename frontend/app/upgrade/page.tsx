@@ -102,7 +102,7 @@ export default function UpgradePage() {
             BEST VALUE
           </div>
           <p className="text-xs font-medium text-primary uppercase tracking-wider">Pro Lifetime</p>
-          <p className="mt-2 text-3xl font-bold text-foreground">$49.99</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">US$49.99</p>
           <p className="text-sm text-muted-foreground">one-time payment</p>
           <p className="mt-3 text-xs text-muted-foreground">Pay once, keep forever</p>
         </button>
@@ -114,7 +114,7 @@ export default function UpgradePage() {
           className="rounded-2xl border border-border bg-card p-6 text-center transition hover:border-primary/50 disabled:opacity-50"
         >
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Pro Monthly</p>
-          <p className="mt-2 text-3xl font-bold text-foreground">$7.99</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">US$7.99</p>
           <p className="text-sm text-muted-foreground">per month</p>
           <p className="mt-3 text-xs text-muted-foreground">Cancel anytime</p>
         </button>

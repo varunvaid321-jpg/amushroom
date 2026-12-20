@@ -16,8 +16,8 @@ export const PRO_BENEFITS = [
 export const SAME_BENEFITS_NOTE = "Both plans include the same Pro benefits. Only the way you pay is different.";
 
 const PLAN_TEXT: Record<Plan, { name: string; price: string; how: string; cta: string }> = {
-  lifetime: { name: "Pro Lifetime", price: "$49.99", how: "One payment. Yours forever, no monthly charges.", cta: "Continue to payment ($49.99 once)" },
-  monthly: { name: "Pro Monthly", price: "$7.99 / month", how: "Billed monthly. Cancel anytime.", cta: "Continue to payment ($7.99 / month)" },
+  lifetime: { name: "Pro Lifetime", price: "US$49.99", how: "One payment. Yours forever, no monthly charges.", cta: "Continue to payment (US$49.99 once)" },
+  monthly: { name: "Pro Monthly", price: "US$7.99 / month", how: "Billed monthly. Cancel anytime.", cta: "Continue to payment (US$7.99 / month)" },
 };
 
 /**
@@ -66,7 +66,7 @@ export function CheckoutConfirm({ plan, onConfirm, onCancel }: { plan: Plan; onC
         <button onClick={onCancel} className="mt-2 w-full rounded-lg px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground">
           Not now
         </button>
-        <p className="mt-3 text-center text-[11px] text-muted-foreground/60">Secure payment by Stripe on the next page.</p>
+        <p className="mt-3 text-center text-[11px] text-muted-foreground/60">Prices are in US dollars. Stripe shows your local currency at checkout where available.</p>
       </div>
     </div>
   );
