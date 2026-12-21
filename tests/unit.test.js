@@ -902,13 +902,12 @@ test('format-utils: ensureSentence handles empty string', () => {
   assert.ok(fnBody.includes('!trimmed') || fnBody.includes('""'), 'ensureSentence must handle empty string');
 });
 
-test('format-utils: confidenceColor covers all ranges', () => {
+test('format-utils: confidenceColor is neutral at every band (no traffic-light safety signal)', () => {
+  // Varun option A + Doof #337, Dec 20 2026: a match score is an identification signal, never a safety one.
   const src = fs.readFileSync(path.join(root, 'frontend/lib/format-utils.ts'), 'utf8');
-  assert.ok(src.includes('score >= 80'), 'Must handle high confidence (>=80)');
-  assert.ok(src.includes('score >= 50'), 'Must handle medium confidence (>=50)');
-  assert.ok(src.includes('text-red-400'), 'Must handle low confidence with red');
-  assert.ok(src.includes('text-green-400'), 'Must handle high confidence with green');
-  assert.ok(src.includes('text-yellow-400'), 'Must handle medium confidence with yellow');
+  const fn = src.slice(src.indexOf('export function confidenceColor'), src.indexOf('export function buildConfidenceGuidance'));
+  assert.ok(fn.includes('return "text-foreground"'), 'Must return the neutral foreground colour');
+  for (const c of ['text-green', 'text-yellow', 'text-red']) assert.ok(!fn.includes(c), `Must not use ${c}`);
 });
 
 test('format-utils: chipVariant handles poisonous/toxic/deadly as destructive', () => {
