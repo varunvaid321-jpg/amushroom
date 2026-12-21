@@ -48,7 +48,8 @@ export default function AboutPage() {
             <p>
               <strong>Safety First</strong> &mdash; Edibility info, look-alike warnings,
               and the honesty to say &ldquo;not sure&rdquo; when confidence is low.
-              Matches below 50% are flagged so you never get a false sense of certainty.
+              Low matches are flagged, and a photo match score is never confirmation
+              of what a mushroom is.
             </p>
           </div>
 
@@ -57,11 +58,10 @@ export default function AboutPage() {
               Think Global, Forage Local
             </h2>
             <p>
-              Mushrooms don&rsquo;t respect borders. The same chanterelle
-              that grows in Ontario woodlands fruits in Scandinavian forests and
-              Indian hill stations. Our identification covers species from every
-              continent, but foraging is always local&mdash;shaped by your climate,
-              your soil, and the trees around you.
+              What grows near you depends on your climate, your soil and the trees
+              around you. Coverage varies by region, and the look-alikes that matter
+              most can differ from one place to another, so always check local
+              sources and experts.
             </p>
             <p>
               That&rsquo;s why Orangutany pairs broad species knowledge with
