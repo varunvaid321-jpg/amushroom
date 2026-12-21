@@ -118,7 +118,7 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
         {/* Phone: one compact card per scan (Varun, Dec 20 2026) */}
         <ul className="divide-y divide-border/30 overflow-hidden rounded-xl border border-border/50 sm:hidden">
           {pageUploads.map((u) => (
-            <HistoryCard key={u.id} upload={u} onView={() => { track("button_click", { button: "view_scan", uploadId: u.id }); onLoadUpload(u.id); }} />
+            <HistoryCard key={u.id} upload={u} onView={() => { track("button_click", { button: "view_scan" }); onLoadUpload(u.id); }} />
           ))}
         </ul>
 
@@ -150,7 +150,7 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
               </thead>
               <tbody>
                 {pageUploads.map((u) => (
-                  <HistoryRow key={u.id} upload={u} onView={() => { track("button_click", { button: "view_scan", uploadId: u.id }); onLoadUpload(u.id); }} />
+                  <HistoryRow key={u.id} upload={u} onView={() => { track("button_click", { button: "view_scan" }); onLoadUpload(u.id); }} />
                 ))}
               </tbody>
             </table>
@@ -236,7 +236,7 @@ function HistoryRow({
       : "Single match";
 
   return (
-    <tr className={`border-b border-border/30 transition-colors hover:bg-muted/20 ${isLowConfidence ? "opacity-60" : ""}`}>
+    <tr className="border-b border-border/30 transition-colors hover:bg-muted/20">
       <td className="px-4 py-3">
         <div className="text-foreground">{date}</div>
         <div className="text-xs text-muted-foreground">{time}</div>
@@ -340,7 +340,7 @@ export function HistoryCard({ upload, onView }: { upload: UploadSummary; onView:
     </>
   );
   return (
-    <li className={low ? "opacity-60" : ""}>
+    <li>
       {low ? (
         <div className="flex items-center gap-3 px-3 py-3">{body}</div>
       ) : (
