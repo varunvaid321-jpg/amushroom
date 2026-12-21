@@ -4,7 +4,7 @@
 // reveal. Static files only: no scan, no account, no tracking event, no network call. Nothing shows until tapped,
 // so the main scan flow is unchanged. Rendered only in builds made with NEXT_PUBLIC_TRY_SAMPLE=1.
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { NeverEatNote } from "@/components/results/never-eat-note";
 
 export const TRY_SAMPLE_ENABLED = process.env.NEXT_PUBLIC_TRY_SAMPLE === "1";
@@ -13,7 +13,14 @@ export function TrySample() {
   const [open, setOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const clueRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
+
+  // On reveal, keep the photo with its highlight and the explanation in view together (Doof #254 review): nudge
+  // only as far as needed, never a jump away.
+  useEffect(() => {
+    if (revealed) clueRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [revealed]);
 
   const close = () => {
     setOpen(false);
@@ -41,12 +48,17 @@ export function TrySample() {
           <p className="mb-3 text-sm text-muted-foreground">
             This is the underside of a chanterelle. Where would you look first to tell it from its look-alike?
           </p>
+          <div className="mb-3">
+            <NeverEatNote tone="strong">A photo cannot tell you a mushroom is safe. Never eat a wild mushroom based on a photo or an app.</NeverEatNote>
+          </div>
+
+          <div ref={clueRef} className="scroll-my-4">
 
           <button
             type="button"
             onClick={() => setRevealed(true)}
             aria-label={revealed ? "Clue shown on the photo" : "Show the clue on the photo"}
-            className="relative block w-full overflow-hidden rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="relative mx-auto block w-fit max-w-full overflow-hidden rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -54,7 +66,7 @@ export function TrySample() {
               width={554}
               height={548}
               alt="Underside of a chanterelle: blunt, shallow, vein-like ridges running down onto the stem"
-              className="block h-auto w-full"
+              className="block h-auto max-h-[min(42vh,340px)] w-auto max-w-full object-contain"
             />
             {revealed && (
               <span
@@ -79,10 +91,8 @@ export function TrySample() {
               gills. It is a clue, not proof.
             </p>
           )}
-
-          <div className="mt-3">
-            <NeverEatNote tone="strong">A photo cannot tell you a mushroom is safe. Never eat a wild mushroom based on a photo or an app.</NeverEatNote>
           </div>
+
 
           <p className="mt-2 text-[11px] text-muted-foreground">
             Photo: Japonica, Wikimedia Commons,{" "}
