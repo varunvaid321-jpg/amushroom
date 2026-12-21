@@ -5,6 +5,7 @@ import { Hero } from "@/components/hero/hero";
 import { track } from "@/lib/track";
 import { trackPurchaseConversion } from "@/lib/gtag";
 import { PhotoSlots } from "@/components/upload/photo-slots";
+import { TrySample, TRY_SAMPLE_ENABLED } from "@/components/upload/try-sample";
 import { UploadPanel } from "@/components/upload/upload-panel";
 import { ResultsDock } from "@/components/results/results-dock";
 import { HistoryTable } from "@/components/portfolio/history-table";
@@ -132,6 +133,7 @@ export default function Home() {
                 quotaBlocked={quotaBlocked}
                 quotaReason={quota.reason}
               />
+              {TRY_SAMPLE_ENABLED && <TrySample />}
             </div>
             <div id="results" className="scroll-mt-[72px] lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
               <ResultsDock
