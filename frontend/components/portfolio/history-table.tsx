@@ -6,7 +6,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { confidenceColor } from "@/lib/format-utils";
 import {
   ChevronLeft,
   ChevronRight,
@@ -266,7 +265,7 @@ function HistoryRow({
       </td>
       <td className="px-4 py-3">
         <span
-          className={`font-bold tabular-nums ${confidenceColor(upload.primaryConfidence ?? 0)}`}
+          className="font-bold tabular-nums text-foreground"
         >
           {upload.primaryConfidence ?? 0}%
         </span>
@@ -302,7 +301,7 @@ function HistoryRow({
 }
 
 
-function HistoryCard({ upload, onView }: { upload: UploadSummary; onView: () => void }) {
+export function HistoryCard({ upload, onView }: { upload: UploadSummary; onView: () => void }) {
   const d = new Date(upload.createdAt);
   const sameYear = d.getFullYear() === new Date().getFullYear();
   const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + (sameYear ? "" : ` '${String(d.getFullYear()).slice(-2)}`);
@@ -323,14 +322,14 @@ function HistoryCard({ upload, onView }: { upload: UploadSummary; onView: () => 
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
-          <p className={`min-w-0 flex-1 truncate text-[15px] font-medium leading-tight ${low ? "italic text-muted-foreground" : "text-foreground"}`}>{name}</p>
-          <span className={`shrink-0 text-sm font-bold tabular-nums ${confidenceColor(upload.primaryConfidence ?? 0)}`}>{upload.primaryConfidence ?? 0}%</span>
+          <p className={`min-w-0 flex-1 text-[15px] font-medium leading-tight ${low ? "italic text-muted-foreground" : "truncate text-foreground"}`}>{name}</p>
+          <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">{upload.primaryConfidence ?? 0}%</span>
           {upload.mixedSpecies && (<><AlertTriangle className="h-3 w-3 shrink-0 self-center text-yellow-400" aria-hidden="true" /><span className="sr-only">Warning: photos may show more than one species</span></>)}
         </div>
         {sci && <p className={`text-xs italic text-muted-foreground ${low ? "" : "truncate"}`}>{sci}</p>}
-        <p className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-xs leading-4 text-muted-foreground">
-          <span>{date} · {time} ·</span>
-          <span className="inline-flex items-center gap-0.5" title={photos}>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs leading-4 text-muted-foreground">
+          <span className="whitespace-nowrap">{date} · {time} ·</span>
+          <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={photos}>
             <ImageIcon className="h-3 w-3 shrink-0" aria-hidden="true" />{upload.imageCount}
             <span className="sr-only">{` ${photos.replace(/^\d+ /, "")}`}</span>
           </span>
