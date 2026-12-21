@@ -1571,7 +1571,7 @@ const BOT_KINDS = [
     pats: [/facebookexternalhit/i, /twitterbot/i, /linkedinbot/i, /whatsapp/i, /slackbot/i, /discordbot/i, /telegrambot/i, /skypeuripreview/i, /pinterest/i] },
   { kind: 'Automated browsers', why: 'Scripted browsers, including our own layout tests and uptime checks. Doof and Daffy test runs are marked internal and left out of your visitor counts.',
     pats: [/headlesschrome/i, /playwright/i, /puppeteer/i, /lighthouse/i, /uptime/i, /pingdom/i] },
-  { kind: 'Scripts and scanners', why: 'Simple programs fetching pages directly, often security scanners probing every site on the internet. Harmless to you unless they hammer the server.',
+  { kind: 'Scripts and scanners', why: 'Simple programs fetching pages directly, such as command-line tools, code libraries and automated security scanners.',
     pats: [/python-requests/i, /go-http-client/i, /curl\//i, /wget\//i, /axios\//i, /node-fetch/i, /java\//i, /okhttp/i, /libwww/i, /scrapy/i, /httpclient/i, /zgrab/i, /masscan/i] },
 ];
 function botKind(ua) {

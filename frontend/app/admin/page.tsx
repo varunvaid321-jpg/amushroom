@@ -851,7 +851,7 @@ export default function AdminPage() {
             <BarChart items={eventBarItems} />
           </Section>
 
-          <Section title="Bots: who they are and why they visit" subtitle="Automated visitors grouped by type. Feature Usage already leaves them out.">
+          <Section title="Bots: who they are and why they visit" subtitle="Automated activity grouped by the name reported by the software.">
             <BotBreakdown data={bots} days={botDays} error={botsError} onRetry={() => loadBots(botDays)} onDays={(d) => { setBotDays(d); loadBots(d); }} />
           </Section>
 
