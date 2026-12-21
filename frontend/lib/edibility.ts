@@ -121,5 +121,5 @@ export const TONE_CLASSES: Record<EdibilityTone, { box: string; text: string; ic
 /** Share-image pill colours per tone. */
 export const TONE_SHARE: Record<EdibilityTone, { bg: string; fg: string }> = {
   danger: { bg: "#dc2626", fg: "#ffffff" },
-  neutral: { bg: "#3a5a3a", fg: "#f0e4cc" },
+  neutral: { bg: "#3f3f46", fg: "#f4f4f5" },
 };

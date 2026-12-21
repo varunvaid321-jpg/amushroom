@@ -152,14 +152,14 @@ export function ProfilePanel({
             <Separator className="bg-border/50" />
             <div>
               <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-foreground/60 flex items-center gap-1.5">
-                <Leaf className="h-3 w-3 text-green-500" />
+                <Leaf className="h-3 w-3 text-muted-foreground" />
                 Key Traits
               </h4>
               <div className="flex flex-wrap gap-2">
                 {traits.map((trait, i) => (
                   <span
                     key={i}
-                    className="rounded-full bg-green-500/10 border border-green-500/20 px-3 py-1 text-xs font-medium text-foreground/90"
+                    className="rounded-full bg-muted/50 border border-border/50 px-3 py-1 text-xs font-medium text-foreground/90"
                   >
                     {trait}
                   </span>

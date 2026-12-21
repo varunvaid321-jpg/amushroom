@@ -66,7 +66,7 @@ export function MatchCard({ match, rank, margin = -1, isExpanded, onToggle }: Ma
             </span>
             {/* Confidence pill — solid bg, always readable */}
             <div className={`absolute top-2 right-2 rounded-full px-2.5 py-1 backdrop-blur-sm ${
-              match.score >= 80 ? "bg-green-600/90" : match.score >= 50 ? "bg-yellow-600/90" : "bg-red-600/90"
+              "bg-zinc-700/90"
             }`}>
               <span className="text-sm font-bold tabular-nums text-white">
                 {match.score}%
@@ -87,7 +87,7 @@ export function MatchCard({ match, rank, margin = -1, isExpanded, onToggle }: Ma
                 #{rank}
               </span>
               <div className={`rounded-full px-2.5 py-1 ${
-                match.score >= 80 ? "bg-green-600/90" : match.score >= 50 ? "bg-yellow-600/90" : "bg-red-600/90"
+                "bg-zinc-700/90"
               }`}>
                 <span className="text-sm font-bold tabular-nums text-white">{match.score}%</span>
               </div>

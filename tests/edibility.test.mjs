@@ -111,3 +111,12 @@ test('matchMargin and isUncertain boundaries', () => {
   assert.equal(isUncertain(95, null), false);
   assert.equal(isUncertain(95, -1), true);
 });
+
+test('match score colour is neutral at every band, and non-hazard share pills are grey', async () => {
+  const { confidenceColor } = await import('../frontend/lib/format-utils.ts');
+  const { TONE_SHARE } = await import('../frontend/lib/edibility.ts');
+  for (const s of [0, 19, 49, 50, 79, 80, 95, 100]) assert.equal(confidenceColor(s), 'text-foreground', String(s));
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(TONE_SHARE.neutral.bg.slice(i, i + 2), 16));
+  assert.ok(!(g > r + 8 && g > b + 8), `neutral share pill must not be green: ${TONE_SHARE.neutral.bg}`);
+  assert.equal(TONE_SHARE.danger.bg, '#dc2626');
+});
