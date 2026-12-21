@@ -1957,6 +1957,10 @@ async function handleIdentify(req, res) {
   } catch (error) {
     // The request failed, so give the scan back.
     await releaseReservation();
+    // A garbled 200 reply was still a call the provider handled: log its cost, but not as a user scan.
+    if (error instanceof IdentifyError && (error.reason === 'bad_json' || error.reason === 'unreadable')) {
+      recordKindwiseUsage(usageTier, { calls: 1, scans: 0 }).catch(() => {});
+    }
     // The browser gets a plain message; our log keeps a short, redacted reason.
     console.error('[identify] failed', identifyLogReason(error));
     sendJson(req, res, 502, { error: 'Identification is not available right now. Please try again.' }, deviceHeaders);

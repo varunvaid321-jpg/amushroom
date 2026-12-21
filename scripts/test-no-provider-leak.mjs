@@ -46,4 +46,11 @@ mode="error500"; stub.listen(4597); await new Promise(r=>setTimeout(r,200));
 const f1=await fetch("http://127.0.0.1:4596/api/identify",{method:"POST",headers:{"content-type":"application/json","cf-connecting-ip":"198.51.100.250"},body:JSON.stringify({images:[img],photoRoles:["top"],imageMeta:[{filename:"a.jpg",mimeType:"image/jpeg",size:2048}]})});
 const q2=await fetch("http://127.0.0.1:4596/api/quota",{headers:{"cf-connecting-ip":"198.51.100.250"}}).then(x=>x.json());
 check("failed scan keeps status 502 and does not use up a free scan", f1.status===502 && q2.used===q.used, `502? ${f1.status}, used ${q.used}->${q2.used}`);
+// Quota: garbled provider reply is a provider failure (scan given back); a real no-match keeps the scan counted.
+const scanAs=(ip)=>fetch("http://127.0.0.1:4596/api/identify",{method:"POST",headers:{"content-type":"application/json","cf-connecting-ip":ip},body:JSON.stringify({images:[img],photoRoles:["top"],imageMeta:[{filename:"a.jpg",mimeType:"image/jpeg",size:2048}]})});
+const usedBy=(ip)=>fetch("http://127.0.0.1:4596/api/quota",{headers:{"cf-connecting-ip":ip}}).then(x=>x.json()).then(j=>j.used);
+mode="badjson"; const b0=await usedBy("198.51.100.251"); const br=await scanAs("198.51.100.251"); const b1=await usedBy("198.51.100.251");
+check("garbled 200 reply: 502 retry message and the free scan is given back", br.status===502 && /not available right now/i.test(await br.text()) && b1===b0, `used ${b0}->${b1}`);
+mode="empty"; const e0=await usedBy("198.51.100.252"); const er=await scanAs("198.51.100.252"); const e1=await usedBy("198.51.100.252");
+check("real no-match: 'No match found' and the scan stays counted", er.status===502 && /No match found/.test(await er.text()) && e1===e0+1, `used ${e0}->${e1}`);
 srv.kill(); console.log(out.join("\n")); const f=out.filter(x=>x.startsWith("FAIL")).length; console.log(`\n${out.length-f}/${out.length} PASS`); process.exit(f?1:0);
