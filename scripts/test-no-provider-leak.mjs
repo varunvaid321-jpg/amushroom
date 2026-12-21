@@ -4,11 +4,14 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 const SP = process.argv[2] || (await import("node:os")).tmpdir(); const ROOT = process.argv[3] || new URL("..", import.meta.url).pathname;
-const LEAK = /kindwise|flowerchecker|mushroom\.id|api-key|127\.0\.0\.1:4597/i;
+const LEAK = /SENTINELSECRET|PHOTOSENTINEL|kindwise|flowerchecker|mushroom\.id|api-key|127\.0\.0\.1:4597/i;
 let mode = "error500";
 const stub = http.createServer((req, res) => { let b=""; req.on("data",c=>b+=c); req.on("end",()=>{
   if (mode === "error500") { res.writeHead(500,{"content-type":"application/json"}); res.end(JSON.stringify({error:"Kindwise internal error at mushroom.kindwise.com (FlowerChecker)",message:"echo key="+req.headers["api-key"]+" body="+b.slice(0,400)})); return; }
   if (mode === "text401") { res.writeHead(401,{"content-type":"text/plain"}); res.end("Invalid Api-Key "+req.headers["api-key"]+" for Kindwise mushroom.id body="+b.slice(0,200)); return; }
+  if (mode === "sentinel") { res.writeHead(400,{"content-type":"application/json"}); res.end(JSON.stringify({error:"SENTINELSECRET-"+req.headers["api-key"]+" PHOTOSENTINEL-"+b.slice(20,60)})); return; }
+  if (mode === "badjson") { res.writeHead(200,{"content-type":"application/json"}); res.end("{not json SENTINELSECRET kindwise"); return; }
+  if (mode === "dropped") { req.socket.destroy(); return; }
   if (mode === "empty") { res.writeHead(200,{"content-type":"application/json"}); res.end(JSON.stringify({result:{classification:{suggestions:[]}}})); return; }
   res.writeHead(200,{"content-type":"application/json"}); res.end(JSON.stringify({result:{classification:{suggestions:[{name:"Amanita muscaria",probability:0.9,details:{common_names:["Fly agaric"]}}]}}}));
 }); });
@@ -21,7 +24,7 @@ for (let i=0;i<60;i++){ try { await fetch("http://127.0.0.1:4596/api/quota"); br
 const img = Buffer.alloc(2048, 7).toString("base64");
 let n=10; const scan = () => fetch("http://127.0.0.1:4596/api/identify",{method:"POST",headers:{"content-type":"application/json","cf-connecting-ip":`198.51.100.${n++}`},body:JSON.stringify({images:[img],photoRoles:["top"],imageMeta:[{filename:"a.jpg",mimeType:"image/jpeg",size:2048}]})}).then(async r=>({s:r.status,t:await r.text(),h:[...r.headers].map(x=>x.join(": ")).join("\n")}));
 const out=[]; const check=(name,ok,detail="")=>{out.push(`${ok?"PASS":"FAIL"}  ${name}${detail?"  ("+detail+")":""}`);};
-for (const m of ["error500","text401","empty","ok"]) {
+for (const m of ["error500","text401","sentinel","badjson","dropped","empty","ok"]) {
   mode = m; const r = await scan();
   check(`${m}: response body has no provider text`, !LEAK.test(r.t), `${r.s} ${r.t.slice(0,90)}`);
   check(`${m}: response headers have no provider text`, !LEAK.test(r.h));
@@ -31,7 +34,10 @@ check("upstream failure gives a plain retry message", e.s===502 && /not availabl
 // Provider down entirely (connection refused)
 stub.close(); await new Promise(r=>setTimeout(r,200)); const d = await scan();
 check("provider unreachable: no host/port or provider text", !LEAK.test(d.t) && d.s===502, `${d.s} ${d.t}`);
-check("server log keeps a short reason with the upstream status", /identification request failed: status 500/.test(log) && /status 401/.test(log), log.split("\n").filter(l=>l.includes("[identify]")).slice(0,3).join(" | "));
+const idLines = log.split("\n").filter(l=>l.includes("[identify]"));
+check("server log keeps only a fixed reason code and the status", /reason=bad_status status=500/.test(log) && /reason=bad_status status=401/.test(log) && /reason=bad_json/.test(log) && /reason=unreachable/.test(log), idLines.slice(0,6).join(" | "));
+check("every [identify] log line is from the closed set", idLines.length>0 && idLines.every(l=>/^\[identify\] (failed reason=(unreachable|bad_status|unreadable|bad_json|unexpected)( status=\d{3})?|identification key is not configured)$/.test(l.trim())), idLines.filter(l=>!/reason=/.test(l)).join(" | "));
+check("provider error text never reaches the log", !/SENTINELSECRET|PHOTOSENTINEL|kindwise|flowerchecker|Invalid Api-Key/i.test(log));
 check("server log never contains the API key", !/SECRETKEY123/.test(log));
 check("server log never contains uploaded image data", !log.includes(img.slice(0,40)));
 // Quota: a failed scan is given back (status codes and quota behaviour unchanged)

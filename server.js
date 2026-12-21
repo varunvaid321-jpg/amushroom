@@ -916,6 +916,21 @@ function buildIdentifyUrl(includeDetails = true) {
   return targetUrl.toString();
 }
 
+// Closed set of reasons we log for a failed identification. Never log provider text or error.message:
+// either can echo request data.
+const IDENTIFY_REASONS = new Set(['unreachable', 'bad_status', 'unreadable', 'bad_json']);
+class IdentifyError extends Error {
+  constructor(reason, status) {
+    super('identification failed');
+    this.reason = IDENTIFY_REASONS.has(reason) ? reason : 'unexpected';
+    this.status = Number.isInteger(status) ? status : undefined;
+  }
+}
+function identifyLogReason(error) {
+  if (!(error instanceof IdentifyError)) return 'reason=unexpected';
+  return `reason=${error.reason}${error.status !== undefined ? ` status=${error.status}` : ''}`;
+}
+
 async function requestIdentification(images, includeDetails = true) {
   let upstreamResponse;
   try {
@@ -928,25 +943,25 @@ async function requestIdentification(images, includeDetails = true) {
       body: JSON.stringify({ images, similar_images: true })
     });
   } catch {
-    throw new Error('Failed to reach identification API.');
+    throw new IdentifyError('unreachable');
   }
 
-  const rawText = await upstreamResponse.text();
-  let parsed = {};
-  try {
-    parsed = rawText ? JSON.parse(rawText) : {};
-  } catch {
-    parsed = {};
-  }
-
+  // Nothing the provider sends back is logged or shown: only our own reason code and the HTTP status.
   if (!upstreamResponse.ok) {
-    // Log only the status and the provider's short error code, never its body: the body can
-    // echo request data. Nothing from here is sent to the browser.
-    const code = typeof parsed.error === 'string' ? parsed.error.replace(/[^\w .:-]/g, '').slice(0, 80) : '';
-    throw new Error(`identification request failed: status ${upstreamResponse.status}${code ? ` (${code})` : ''}`);
+    throw new IdentifyError('bad_status', upstreamResponse.status);
   }
 
-  return parsed;
+  let rawText;
+  try {
+    rawText = await upstreamResponse.text();
+  } catch {
+    throw new IdentifyError('unreadable', upstreamResponse.status);
+  }
+  try {
+    return rawText ? JSON.parse(rawText) : {};
+  } catch {
+    throw new IdentifyError('bad_json', upstreamResponse.status);
+  }
 }
 
 function extractTopPrediction(payload) {
@@ -1943,7 +1958,7 @@ async function handleIdentify(req, res) {
     // The request failed, so give the scan back.
     await releaseReservation();
     // The browser gets a plain message; our log keeps a short, redacted reason.
-    console.error('[identify]', error instanceof Error ? error.message : 'identification request failed');
+    console.error('[identify] failed', identifyLogReason(error));
     sendJson(req, res, 502, { error: 'Identification is not available right now. Please try again.' }, deviceHeaders);
     return;
   }
