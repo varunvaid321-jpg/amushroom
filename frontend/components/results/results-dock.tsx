@@ -47,6 +47,7 @@ export function ResultsDock({
   const [storyText, setStoryText] = useState("");
   const [storySaved, setStorySaved] = useState(false);
   const [storySaving, setStorySaving] = useState(false);
+  const [storyError, setStoryError] = useState(false);
   const [storyDismissed, setStoryDismissed] = useState(false);
   const [expandedSet, setExpandedSet] = useState<Set<number>>(new Set());
   const [shareState, setShareState] = useState<"idle" | "rendering" | "downloaded" | "error">("idle");
@@ -160,9 +161,12 @@ export function ResultsDock({
   const handleSaveStory = async () => {
     if (!storyText.trim() || !onSaveStory) return;
     setStorySaving(true);
+    setStoryError(false);
     try {
       await onSaveStory(storyText.trim());
       setStorySaved(true);
+    } catch {
+      setStoryError(true);
     } finally {
       setStorySaving(false);
     }
@@ -291,6 +295,9 @@ export function ResultsDock({
               {storySaving ? <Loader2 className="h-3 w-3 animate-spin" /> : "Save"}
             </Button>
           </div>
+          {storyError && (
+            <p role="alert" className="mt-2 text-xs text-red-300">Your note was not saved. Please try again.</p>
+          )}
         </div>
       )}
 

@@ -2270,7 +2270,8 @@ const server = http.createServer(async (req, res) => {
     let body;
     try { body = await parseBody(req, 4 * 1024); } catch { jsonError(req, res, 400, 'Bad request.'); return; }
     const story = typeof body.story === 'string' ? body.story.slice(0, 500) : null;
-    await updateUploadStory({ uploadId, userId: auth.user.id, story });
+    const saved = await updateUploadStory({ uploadId, userId: auth.user.id, story });
+    if (!saved) { jsonError(req, res, 404, 'Scan not found.'); return; }
     sendJson(req, res, 200, { ok: true });
     return;
   }
