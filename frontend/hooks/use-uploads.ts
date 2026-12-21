@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { identify, getUploadDetail, saveStory as apiSaveStory, type Match, type UploadGuidance, type ConsistencyCheck, type ImageMeta, type QuotaInfo } from "@/lib/api";
 import { prepareImageForUpload } from "@/lib/image-utils";
 import { SLOT_ROLES } from "@/components/upload/photo-slots";
@@ -17,6 +17,8 @@ export function useUploads() {
   const [qualityNotice, setQualityNotice] = useState<string>("");
   const [statusText, setStatusText] = useState("");
   const [currentUploadId, setCurrentUploadId] = useState<string | null>(null);
+  const activeUploadId = useRef<string | null>(null);
+  useEffect(() => { activeUploadId.current = currentUploadId; }, [currentUploadId]);
   const [uploadStory, setUploadStory] = useState<string | null>(null);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
   const [quotaInfo, setQuotaInfo] = useState<QuotaInfo | null>(null);
@@ -186,8 +188,10 @@ export function useUploads() {
 
   const saveStory = useCallback(async (story: string) => {
     if (!currentUploadId) throw new Error("No saved scan to attach this note to.");
-    await apiSaveStory(currentUploadId, story);
-    setUploadStory(story);
+    const id = currentUploadId;
+    await apiSaveStory(id, story);
+    // Only show the note if the user is still on the scan it was saved to.
+    if (activeUploadId.current === id) setUploadStory(story);
   }, [currentUploadId]);
 
   // Handle popstate

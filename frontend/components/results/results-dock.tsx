@@ -53,10 +53,13 @@ export function ResultsDock({
   const [storyDismissed, setStoryDismissed] = useState(false);
 
   // A new result (new scan, or the same scan getting its id) starts a fresh note prompt.
+  const resultGen = useRef(0);
   useEffect(() => {
+    resultGen.current += 1; // a save still in flight belongs to the previous result
     setStoryText("");
     setStorySaved(false);
     setStoryError(false);
+    setStorySaving(false);
     setStoryDismissed(false);
   }, [storyScanId, matches]);
   const [expandedSet, setExpandedSet] = useState<Set<number>>(new Set());
@@ -170,15 +173,16 @@ export function ResultsDock({
 
   const handleSaveStory = async () => {
     if (!storyText.trim() || !onSaveStory) return;
+    const gen = resultGen.current;
     setStorySaving(true);
     setStoryError(false);
     try {
       await onSaveStory(storyText.trim());
-      setStorySaved(true);
+      if (gen === resultGen.current) setStorySaved(true);
     } catch {
-      setStoryError(true);
+      if (gen === resultGen.current) setStoryError(true);
     } finally {
-      setStorySaving(false);
+      if (gen === resultGen.current) setStorySaving(false);
     }
   };
 
