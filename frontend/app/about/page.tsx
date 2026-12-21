@@ -36,13 +36,14 @@ export default function AboutPage() {
               model&apos;s estimate of how closely your photos fit each species.
             </p>
             <p>
-              <strong>Distribution Maps</strong> &mdash; See exactly where each species
-              grows around the world. Know whether that mushroom is common in your region
-              or an unusual find.
+              <strong>Distribution Maps</strong> &mdash; See places where each species has
+              been recorded. Maps show recorded observations, not a full range, and a blank
+              area does not mean the species is absent. Coverage varies by region.
             </p>
             <p>
-              <strong>Seasonality</strong> &mdash; Find out when to expect each species.
-              Plan your foraging trips around peak fruiting seasons.
+              <strong>Seasonality</strong> &mdash; See the months when each species has
+              most often been recorded. These are patterns in available observations, not a
+              promise of what you will find.
             </p>
             <p>
               <strong>Safety First</strong> &mdash; Edibility info, look-alike warnings,
@@ -64,8 +65,8 @@ export default function AboutPage() {
             </p>
             <p>
               That&rsquo;s why Orangutany pairs broad species knowledge with
-              local context: distribution maps that show where species grow,
-              seasonality data for your region, and educational content that
+              local context: maps of recorded observations, seasonal patterns from
+              those records, and educational content that
               respects the diversity of ecosystems worldwide.
             </p>
           </div>
