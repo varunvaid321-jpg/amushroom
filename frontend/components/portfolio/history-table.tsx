@@ -283,7 +283,7 @@ function HistoryRow({
       </td>
       <td className="px-4 py-3 text-right">
         {isLowConfidence ? (
-          <span className="text-xs text-muted-foreground/50">No results</span>
+          <span className="text-xs text-muted-foreground">No results</span>
         ) : (
           <Button
             variant="ghost"
