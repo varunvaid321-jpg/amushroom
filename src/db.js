@@ -381,7 +381,7 @@ async function deleteSession(sessionId) {
 
 async function deleteExpiredSessions() {
   await client.execute({
-    sql: 'DELETE FROM sessions WHERE expires_at < ?',
+    sql: 'DELETE FROM sessions WHERE expires_at <= ?',
     args: [nowIso()]
   });
 }
