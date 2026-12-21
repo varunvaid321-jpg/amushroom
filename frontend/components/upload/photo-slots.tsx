@@ -96,8 +96,9 @@ function Slot({
 
   return (
     <div
+      id={`photo-slot-${index}`}
       className={cn(
-        "group relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
+        "group relative flex aspect-square scroll-mt-24 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
         hasImage
           ? "border-primary/30 bg-muted/30"
           : "border-border hover:border-primary/50 hover:bg-muted/20",
@@ -129,14 +130,15 @@ function Slot({
           <div className="flex gap-3">
             <button
               onClick={handleGallery}
-              className="rounded-xl bg-muted/50 p-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              data-slot-add={index}
+              className="rounded-xl bg-muted/50 p-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
               aria-label={`Select photo for ${label}`}
             >
               <ImagePlus className="h-7 w-7" />
             </button>
             <button
               onClick={handleCamera}
-              className="rounded-xl bg-muted/50 p-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="rounded-xl bg-muted/50 p-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               aria-label={`Take photo for ${label}`}
             >
               <Camera className="h-7 w-7" />

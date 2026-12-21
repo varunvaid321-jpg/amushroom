@@ -5,6 +5,7 @@ import { Hero } from "@/components/hero/hero";
 import { track } from "@/lib/track";
 import { trackPurchaseConversion } from "@/lib/gtag";
 import { PhotoSlots } from "@/components/upload/photo-slots";
+import { nextPhoto } from "@/lib/next-photo";
 import { UploadPanel } from "@/components/upload/upload-panel";
 import { ResultsDock } from "@/components/results/results-dock";
 import { HistoryTable } from "@/components/portfolio/history-table";
@@ -147,6 +148,16 @@ export default function Home() {
                 uploadStory={uploadStory}
                 onSaveStory={saveStory}
                 photoUrl={previews.find((p) => p) ?? null}
+                nextPhoto={nextPhoto(files.map((f, i) => !!f || !!previews[i]))}
+                onNextPhoto={() => {
+                  const n = nextPhoto(files.map((f, i) => !!f || !!previews[i]));
+                  if (!n) return;
+                  // Bring the slot into view and move keyboard focus to its "select photo" button.
+                  // Nothing opens, nothing is cleared, and nothing is analysed until the user asks.
+                  const slot = document.getElementById(`photo-slot-${n.slot}`);
+                  slot?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  slot?.querySelector<HTMLButtonElement>(`[data-slot-add="${n.slot}"]`)?.focus({ preventScroll: true });
+                }}
               />
             </div>
           </div>
