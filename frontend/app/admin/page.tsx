@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Container } from "@/components/layout/container";
 import { Card, CardContent } from "@/components/ui/card";
@@ -222,19 +222,25 @@ const BOT_NAMES: Record<string, string> = {
   "go-http-client": "Go script", "curl/": "curl",
 };
 
-function BotBreakdown({ data, days, onDays }: { data: BotData | null; days: number; onDays: (d: number) => void }) {
+function BotBreakdown({ data, days, onDays, error, onRetry }: { data: BotData | null; days: number; onDays: (d: number) => void; error?: boolean; onRetry?: () => void }) {
   return (
     <div>
       <div className="mb-3 flex gap-2">
         {[7, 30, 90].map((d) => (
           <button key={d} onClick={() => onDays(d)}
+            aria-pressed={days === d}
             className={`rounded-full border px-3 py-1 text-xs ${days === d ? "border-primary bg-primary/15 text-primary" : "border-border/40 text-muted-foreground"}`}>
             {d} days
           </button>
         ))}
       </div>
-      {!data ? <p className="text-sm text-muted-foreground">Loading…</p> : data.kinds.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No bot visits in this period.</p>
+      {error ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-red-300">
+          Could not load bot visits for the last {days} days.
+          {onRetry && <button onClick={onRetry} className="rounded-full border border-border/40 px-3 py-1 text-xs text-foreground">Try again</button>}
+        </div>
+      ) : !data ? <p className="text-sm text-muted-foreground">Loading…</p> : data.kinds.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No bot visits in the last {data.days} days ({data.total.toLocaleString()} recorded events, none from known bots).</p>
       ) : (
         <>
           <p className="mb-3 text-sm text-foreground/85">
@@ -481,6 +487,15 @@ export default function AdminPage() {
   const [featureDays, setFeatureDays] = useState(30);
   const [botDays, setBotDays] = useState(30);
   const [bots, setBots] = useState<BotData | null>(null);
+  const [botsError, setBotsError] = useState(false);
+  const botReq = useRef(0);
+  const loadBots = useCallback((d: number) => {
+    const n = ++botReq.current; // only the newest period's answer may land
+    setBots(null); setBotsError(false);
+    adminFetch<BotData>(`bots?days=${d}`)
+      .then((r) => { if (n === botReq.current) setBots(r); })
+      .catch(() => { if (n === botReq.current) setBotsError(true); });
+  }, []);
   const [credits, setCredits] = useState<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeKpi, setActiveKpi] = useState<string | null>(null);
@@ -499,7 +514,7 @@ export default function AdminPage() {
       adminFetch<{ feedback: FeedbackRow[] }>("feedback").then((r) => setFeedback(r.feedback)).catch(() => {}),
       adminFetch<{ subscribers: NewsletterSub[]; activeSubscribers: number }>("newsletter").then((r) => { setNewsletterSubs(r.subscribers); setNewsletterCount(r.activeSubscribers); }).catch(() => {}),
       adminFetch<FeatureUsage>("feature-usage?days=30").then(setFeatureUsage).catch(() => {}),
-      adminFetch<BotData>("bots?days=30").then(setBots).catch(() => {}),
+      Promise.resolve(loadBots(30)),
       adminFetch<{ scans: ScanLogEntry[] }>("scan-log?limit=200").then((r) => setScanLog(r.scans)).catch(() => {}),
       adminFetch<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] }>("scan-credits").then(setCredits).catch(() => {}),
       fetch("/api/ping").then(r => r.json()).then((d: { ok: boolean; dbReady: boolean; dbError: string | null; uptime: number }) => {
@@ -837,7 +852,7 @@ export default function AdminPage() {
           </Section>
 
           <Section title="Bots: who they are and why they visit" subtitle="Automated visitors grouped by type. Feature Usage already leaves them out.">
-            <BotBreakdown data={bots} days={botDays} onDays={(d) => { setBotDays(d); setBots(null); adminFetch<BotData>(`bots?days=${d}`).then(setBots).catch(() => {}); }} />
+            <BotBreakdown data={bots} days={botDays} error={botsError} onRetry={() => loadBots(botDays)} onDays={(d) => { setBotDays(d); loadBots(d); }} />
           </Section>
 
           {/* Paid identification usage */}
