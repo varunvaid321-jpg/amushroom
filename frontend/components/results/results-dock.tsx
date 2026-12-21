@@ -282,7 +282,8 @@ export function ResultsDock({
             <span className="text-sm font-medium text-foreground">Add to your foraging journal</span>
             <button
               onClick={() => setStoryDismissed(true)}
-              className="ml-auto text-xs text-muted-foreground/60 hover:text-muted-foreground"
+              disabled={storySaving}
+              className="ml-auto text-xs text-muted-foreground/60 hover:text-muted-foreground disabled:opacity-40"
             >
               Skip
             </button>
@@ -358,7 +359,16 @@ function SavedStoryEditor({
   const [error, setError] = useState(false);
   const lastSaved = useRef<string | null>(null);
 
+  const textRef = useRef(text);
+  textRef.current = text;
+  const editingRef = useRef(editing);
+  editingRef.current = editing;
+  const prevStory = useRef(story);
   useEffect(() => {
+    const before = (prevStory.current || "").trim();
+    prevStory.current = story;
+    // An open edit with unsaved changes is the user's newer draft: keep it.
+    if (editingRef.current && textRef.current.trim() !== before && textRef.current.trim() !== (story || "").trim()) return;
     setText(story || "");
     setEditing(!story);
     setError(false);

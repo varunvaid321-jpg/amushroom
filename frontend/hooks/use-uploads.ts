@@ -22,6 +22,8 @@ export function useUploads() {
   // One note save per scan at a time, so an older save can never land after a newer one.
   const pendingSave = useRef<Map<string, Promise<unknown>>>(new Map());
   const [loadedFromLibrary, setLoadedFromLibrary] = useState(false);
+  const activeUploadId = useRef<string | null>(null);
+  useEffect(() => { activeUploadId.current = currentUploadId; }, [currentUploadId]);
   const [uploadStory, setUploadStory] = useState<string | null>(null);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
   const [quotaInfo, setQuotaInfo] = useState<QuotaInfo | null>(null);
@@ -198,7 +200,6 @@ export function useUploads() {
   const saveStory = useCallback(async (story: string) => {
     if (!currentUploadId) throw new Error("No saved scan to attach this note to.");
     const id = currentUploadId;
-    const gen = viewGen.current;
     const prev = pendingSave.current.get(id);
     const run = (prev ? prev.catch(() => {}) : Promise.resolve()).then(() => apiSaveStory(id, story));
     pendingSave.current.set(id, run);
@@ -207,8 +208,9 @@ export function useUploads() {
     } finally {
       if (pendingSave.current.get(id) === run) pendingSave.current.delete(id);
     }
-    // Only show the note if the user is still looking at the same result it was saved from.
-    if (viewGen.current === gen) setUploadStory(story);
+    // Show the confirmed note whenever this scan is on screen (even after leaving and coming back),
+    // unless a newer save for it is already queued; the editor keeps any unsaved newer draft.
+    if (activeUploadId.current === id && !pendingSave.current.has(id)) setUploadStory(story);
   }, [currentUploadId]);
 
   // Handle popstate
