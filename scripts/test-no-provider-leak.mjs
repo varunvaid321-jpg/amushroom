@@ -7,14 +7,14 @@ const SP = process.argv[2] || (await import("node:os")).tmpdir(); const ROOT = p
 const LEAK = /kindwise|flowerchecker|mushroom\.id|api-key|127\.0\.0\.1:4597/i;
 let mode = "error500";
 const stub = http.createServer((req, res) => { let b=""; req.on("data",c=>b+=c); req.on("end",()=>{
-  if (mode === "error500") { res.writeHead(500,{"content-type":"application/json"}); res.end(JSON.stringify({error:"Kindwise internal error at mushroom.kindwise.com (FlowerChecker)"})); return; }
-  if (mode === "text401") { res.writeHead(401,{"content-type":"text/plain"}); res.end("Invalid Api-Key for Kindwise mushroom.id"); return; }
+  if (mode === "error500") { res.writeHead(500,{"content-type":"application/json"}); res.end(JSON.stringify({error:"Kindwise internal error at mushroom.kindwise.com (FlowerChecker)",message:"echo key="+req.headers["api-key"]+" body="+b.slice(0,400)})); return; }
+  if (mode === "text401") { res.writeHead(401,{"content-type":"text/plain"}); res.end("Invalid Api-Key "+req.headers["api-key"]+" for Kindwise mushroom.id body="+b.slice(0,200)); return; }
   if (mode === "empty") { res.writeHead(200,{"content-type":"application/json"}); res.end(JSON.stringify({result:{classification:{suggestions:[]}}})); return; }
   res.writeHead(200,{"content-type":"application/json"}); res.end(JSON.stringify({result:{classification:{suggestions:[{name:"Amanita muscaria",probability:0.9,details:{common_names:["Fly agaric"]}}]}}}));
 }); });
 await new Promise(r=>stub.listen(4597,r));
 for (const f of ["v.db","v.db-wal","v.db-shm"]) { try { fs.unlinkSync(`${SP}/${f}`); } catch {} }
-const env = { ...process.env, PORT:"4596", MUSHROOM_API_URL:"http://127.0.0.1:4597/id", MUSHROOM_API_KEY:"stub", TURSO_DATABASE_URL:`file:${SP}/v.db`, TURSO_AUTH_TOKEN:"", TRUST_PROXY:"true", ANON_DAILY_CAP:"50", NODE_ENV:"test", STRIPE_SECRET_KEY:"", RESEND_API_KEY:"" };
+const env = { ...process.env, PORT:"4596", MUSHROOM_API_URL:"http://127.0.0.1:4597/id", MUSHROOM_API_KEY:"SECRETKEY123", TURSO_DATABASE_URL:`file:${SP}/v.db`, TURSO_AUTH_TOKEN:"", TRUST_PROXY:"true", ANON_DAILY_CAP:"50", NODE_ENV:"test", STRIPE_SECRET_KEY:"", RESEND_API_KEY:"" };
 const srv = spawn("node", ["server.js"], { cwd: ROOT, env, stdio: ["ignore","pipe","pipe"] });
 let log=""; srv.stdout.on("data",d=>log+=d); srv.stderr.on("data",d=>log+=d);
 for (let i=0;i<60;i++){ try { await fetch("http://127.0.0.1:4596/api/quota"); break; } catch { await new Promise(r=>setTimeout(r,250)); } }
@@ -31,5 +31,13 @@ check("upstream failure gives a plain retry message", e.s===502 && /not availabl
 // Provider down entirely (connection refused)
 stub.close(); await new Promise(r=>setTimeout(r,200)); const d = await scan();
 check("provider unreachable: no host/port or provider text", !LEAK.test(d.t) && d.s===502, `${d.s} ${d.t}`);
-check("server log keeps the real upstream error for us", /Kindwise internal error/.test(log));
+check("server log keeps a short reason with the upstream status", /identification request failed: status 500/.test(log) && /status 401/.test(log), log.split("\n").filter(l=>l.includes("[identify]")).slice(0,3).join(" | "));
+check("server log never contains the API key", !/SECRETKEY123/.test(log));
+check("server log never contains uploaded image data", !log.includes(img.slice(0,40)));
+// Quota: a failed scan is given back (status codes and quota behaviour unchanged)
+const q=await fetch("http://127.0.0.1:4596/api/quota",{headers:{"cf-connecting-ip":"198.51.100.250"}}).then(x=>x.json());
+mode="error500"; stub.listen(4597); await new Promise(r=>setTimeout(r,200));
+const f1=await fetch("http://127.0.0.1:4596/api/identify",{method:"POST",headers:{"content-type":"application/json","cf-connecting-ip":"198.51.100.250"},body:JSON.stringify({images:[img],photoRoles:["top"],imageMeta:[{filename:"a.jpg",mimeType:"image/jpeg",size:2048}]})});
+const q2=await fetch("http://127.0.0.1:4596/api/quota",{headers:{"cf-connecting-ip":"198.51.100.250"}}).then(x=>x.json());
+check("failed scan keeps status 502 and does not use up a free scan", f1.status===502 && q2.used===q.used, `502? ${f1.status}, used ${q.used}->${q2.used}`);
 srv.kill(); console.log(out.join("\n")); const f=out.filter(x=>x.startsWith("FAIL")).length; console.log(`\n${out.length-f}/${out.length} PASS`); process.exit(f?1:0);

@@ -940,9 +940,10 @@ async function requestIdentification(images, includeDetails = true) {
   }
 
   if (!upstreamResponse.ok) {
-    const rawSnippet = typeof rawText === 'string' ? rawText.trim().slice(0, 200) : '';
-    const message = parsed.message || parsed.error || rawSnippet || `API request failed (${upstreamResponse.status}).`;
-    throw new Error(message);
+    // Log only the status and the provider's short error code, never its body: the body can
+    // echo request data. Nothing from here is sent to the browser.
+    const code = typeof parsed.error === 'string' ? parsed.error.replace(/[^\w .:-]/g, '').slice(0, 80) : '';
+    throw new Error(`identification request failed: status ${upstreamResponse.status}${code ? ` (${code})` : ''}`);
   }
 
   return parsed;
@@ -1828,7 +1829,7 @@ async function runAbuseDetection(userId, userEmail, ip) {
 async function handleIdentify(req, res) {
   if (!process.env.MUSHROOM_API_KEY) {
     console.error('[identify] identification key is not configured');
-    sendJson(req, res, 503, { error: 'Identification is not available right now. Please try again later.' });
+    sendJson(req, res, 500, { error: 'Identification is not available right now. Please try again later.' });
     return;
   }
 
@@ -1941,8 +1942,8 @@ async function handleIdentify(req, res) {
   } catch (error) {
     // The request failed, so give the scan back.
     await releaseReservation();
-    // Keep the upstream service's own error text in our logs only: it can name the provider.
-    console.error('[identify] upstream request failed:', error instanceof Error ? error.message : error);
+    // The browser gets a plain message; our log keeps a short, redacted reason.
+    console.error('[identify]', error instanceof Error ? error.message : 'identification request failed');
     sendJson(req, res, 502, { error: 'Identification is not available right now. Please try again.' }, deviceHeaders);
     return;
   }
