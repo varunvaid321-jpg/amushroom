@@ -102,13 +102,11 @@ export function MatchCard({ match, rank, margin = -1, isExpanded, onToggle }: Ma
 
           {/* Edibility — large, unmissable. One rule for colour and wording: lib/edibility.ts */}
           <div className={`w-full rounded-lg py-2 px-3 flex items-center justify-center gap-2 ${TONE_CLASSES[ed.tone].box}`} data-edibility-tone={ed.tone}>
-            {ed.icon === "leaf" ? (
-              <Leaf className={`h-4 w-4 flex-shrink-0 ${TONE_CLASSES[ed.tone].icon}`} />
-            ) : ed.icon === "alert" ? (
+            {ed.icon === "alert" ? (
               <ShieldAlert className={`h-4 w-4 flex-shrink-0 ${TONE_CLASSES[ed.tone].icon}`} />
             ) : null}
             <span className={`text-sm font-bold ${TONE_CLASSES[ed.tone].text}`}>
-              {ed.label}
+              {ed.cardLabel}
             </span>
           </div>
 

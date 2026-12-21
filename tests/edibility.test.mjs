@@ -1,74 +1,113 @@
-// Edibility display rule (lib/edibility.ts): every label the server can send,
-// at strong and weak scores, top and lower matches. Pure function, no mocks.
+// Edibility display rule (frontend/lib/edibility.ts), option A approved by
+// Varun Dec 20 2026: a scan never gives an eating verdict. Pure function, no mocks.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { edibilityView, matchMargin } from '../frontend/lib/edibility.ts';
+import { edibilityView, matchMargin, isUncertain, NEVER_EAT_NOTE } from '../frontend/lib/edibility.ts';
 
 const STRONG = { score: 92, margin: 40 };
 const WEAK = { score: 45, margin: 5 };
 const CLOSE = { score: 85, margin: 10 };
 const LOWER = { score: 82, margin: -1 };
-const ALONE = { score: 81, margin: null };
+const LONE_HIGH = { score: 95, margin: null };
+const LONE_LOW = { score: 60, margin: null };
+const ALL = [STRONG, WEAK, CLOSE, LOWER, LONE_HIGH, LONE_LOW, { score: 80, margin: 15 }, { score: 79, margin: 50 }, { score: 80, margin: 14 }];
 
-// Every label server.js inferEdible() can return, plus raw pass-throughs.
-const LABELS = ['Edible (choice)', 'Edible', 'Edible when cooked', 'Caution', 'Medicinal', 'Inedible',
-  'Poisonous', 'Deadly poisonous', 'Not edible', 'Unknown', '', 'toxic', 'Edible with caution', 'yes', 'no'];
+// Every label server.js inferEdible() returns, raw pass-throughs, and odd upstream values.
+const POSITIVE = ['Edible (choice)', 'Edible', 'Edible when cooked', 'Caution', 'Edible with caution', 'Medicinal', 'yes', 'choice', 'Psychoactive', 'Some strange upstream label'];
+const NEGATIVE = ['Not edible', 'Non edible', 'non-edible', 'no', 'false', 'Never edible'];
+const INEDIBLE = ['Inedible', 'inedible (bitter)'];
+const TOXIC = ['Poisonous', 'toxic', 'Edible when cooked; poisonous raw', 'Toxic if eaten raw'];
+const DEADLY = ['Deadly poisonous', 'deadly', 'Fatal', 'Lethal'];
+const UNKNOWN = ['Unknown', '', null, undefined];
+const EVERY = [...POSITIVE, ...NEGATIVE, ...INEDIBLE, ...TOXIC, ...DEADLY, ...UNKNOWN];
 
-test('nothing dangerous or non-edible is ever green, at any score', () => {
-  for (const label of ['Inedible', 'Poisonous', 'Deadly poisonous', 'Not edible', 'toxic', 'no', 'Caution', 'Medicinal', 'Unknown', '']) {
-    for (const o of [STRONG, WEAK, CLOSE, LOWER, ALONE]) {
-      assert.notEqual(edibilityView(label, o).tone, 'safe', `${label} at ${JSON.stringify(o)}`);
+const EATING_CLAIM = /\bedible\b(?!\s*unknown)/i;
+
+test('no card or share label ever claims a mushroom is edible, for any label at any score', () => {
+  for (const label of EVERY) for (const o of ALL) {
+    const v = edibilityView(label, o);
+    for (const text of [v.cardLabel, v.shareLabel]) {
+      const negative = /\b(not|non|in)[\s-]?edible\b|INEDIBLE|NOT EDIBLE/i.test(text);
+      assert.ok(negative || !EATING_CLAIM.test(text), `${label} ${JSON.stringify(o)} -> "${text}"`);
     }
   }
 });
 
-test('danger labels are red with poison help', () => {
-  for (const label of ['Poisonous', 'Deadly poisonous', 'Not edible', 'toxic', 'no']) {
-    const v = edibilityView(label, STRONG);
-    assert.equal(v.tone, 'danger', label);
-    assert.equal(v.showPoisonHelp, true, label);
-    assert.equal(v.icon, 'alert', label);
+test('nothing is ever green or carries a leaf', () => {
+  for (const label of EVERY) for (const o of ALL) {
+    const v = edibilityView(label, o);
+    assert.ok(['danger', 'neutral'].includes(v.tone), `${label}`);
+    assert.notEqual(v.icon, 'leaf');
   }
-  assert.equal(edibilityView('Deadly poisonous', WEAK).shareLabel, 'DEADLY');
 });
 
-test('Inedible is grey, never green, and keeps poison help', () => {
-  const v = edibilityView('Inedible', STRONG);
-  assert.equal(v.tone, 'neutral');
-  assert.equal(v.label, 'Inedible');
-  assert.equal(v.shareLabel, 'INEDIBLE');
-  assert.equal(v.showPoisonHelp, true);
-});
-
-test('edible labels are green only for a strong, clearly-ahead top match', () => {
-  for (const label of ['Edible (choice)', 'Edible', 'Edible when cooked', 'yes']) {
-    assert.equal(edibilityView(label, STRONG).tone, 'safe', label);
-    assert.equal(edibilityView(label, ALONE).tone, 'safe', label + ' alone');
-    for (const o of [WEAK, CLOSE, LOWER, { score: 79, margin: 50 }, { score: 80, margin: 14 }]) {
-      const v = edibilityView(label, o);
-      assert.equal(v.tone, 'neutral', `${label} ${JSON.stringify(o)}`);
-      assert.equal(v.label, 'Edible species, not confirmed');
-      assert.equal(v.unconfirmed, true);
-      assert.equal(v.icon, 'none');
-    }
+test('deadly and toxic are red with poison help, even on weak matches', () => {
+  for (const label of DEADLY) for (const o of ALL) {
+    const v = edibilityView(label, o);
+    assert.equal(v.tone, 'danger'); assert.equal(v.cardLabel, 'Deadly poisonous'); assert.equal(v.shareLabel, 'DEADLY'); assert.equal(v.showPoisonHelp, true);
   }
-  assert.equal(edibilityView('Edible', { score: 80, margin: 15 }).tone, 'safe', 'boundary 80/15');
+  for (const label of TOXIC) for (const o of ALL) {
+    const v = edibilityView(label, o);
+    assert.equal(v.tone, 'danger', label); assert.equal(v.shareLabel, 'TOXIC', label); assert.equal(v.showPoisonHelp, true);
+  }
 });
 
-test('caution is amber, unknown and medicinal are grey', () => {
-  assert.equal(edibilityView('Caution', STRONG).tone, 'caution');
-  assert.equal(edibilityView('Edible with caution', STRONG).tone, 'caution');
-  assert.equal(edibilityView('Unknown', STRONG).label, 'Edibility Unknown');
-  assert.equal(edibilityView('', STRONG).label, 'Edibility Unknown');
-  assert.equal(edibilityView('Medicinal', STRONG).tone, 'neutral');
+test('not edible and inedible are neutral (not claimed poisonous) and keep poison help', () => {
+  for (const label of NEGATIVE) for (const o of ALL) {
+    const v = edibilityView(label, o);
+    assert.equal(v.tone, 'neutral', label); assert.equal(v.cardLabel, 'Not edible', label); assert.equal(v.shareLabel, 'NOT EDIBLE'); assert.equal(v.showPoisonHelp, true);
+  }
+  for (const label of INEDIBLE) for (const o of ALL) {
+    const v = edibilityView(label, o);
+    assert.equal(v.tone, 'neutral'); assert.equal(v.cardLabel, 'Inedible'); assert.equal(v.shareLabel, 'INEDIBLE'); assert.equal(v.showPoisonHelp, true);
+  }
 });
 
-test('every label produces a view', () => {
-  for (const label of LABELS) for (const o of [STRONG, WEAK]) assert.ok(edibilityView(label, o).label, label);
+test('positive labels: strong match reports the species only in the panel, beside the never-eat note', () => {
+  for (const label of POSITIVE) for (const o of [STRONG, LONE_HIGH, { score: 80, margin: 15 }]) {
+    const v = edibilityView(label, o);
+    assert.equal(v.cardLabel, 'Identification only', label);
+    assert.equal(v.shareLabel, 'IDENTIFICATION ONLY');
+    assert.match(v.panelLabel, /^Reported for this species: /);
+    assert.equal(v.panelNote, NEVER_EAT_NOTE);
+    assert.equal(v.showPoisonHelp, false);
+  }
 });
 
-test('matchMargin: only the top match has a real margin', () => {
+test('positive labels: weak, close, lower-ranked or lone-low matches make no edibility statement', () => {
+  for (const label of POSITIVE) for (const o of [WEAK, CLOSE, LOWER, LONE_LOW, { score: 79, margin: 50 }, { score: 80, margin: 14 }]) {
+    const v = edibilityView(label, o);
+    assert.equal(v.cardLabel, 'Identification uncertain', `${label} ${JSON.stringify(o)}`);
+    assert.equal(v.panelLabel, 'Identification uncertain');
+    assert.equal(v.shareLabel, 'IDENTIFICATION UNCERTAIN');
+    assert.equal(v.panelNote, NEVER_EAT_NOTE);
+    assert.doesNotMatch(v.panelLabel, /edible/i);
+  }
+});
+
+test('unknown edibility', () => {
+  for (const label of UNKNOWN) {
+    assert.equal(edibilityView(label, STRONG).cardLabel, 'Edibility unknown');
+    assert.equal(edibilityView(label, WEAK).cardLabel, 'Identification uncertain');
+    assert.equal(edibilityView(label, STRONG).showPoisonHelp, false);
+  }
+});
+
+test('edible top match above a deadly lower candidate: top is neutral, lower is red', () => {
+  const scores = [88, 41];
+  const top = edibilityView('Edible', { score: 88, margin: matchMargin(scores, 0) });
+  const lower = edibilityView('Deadly poisonous', { score: 41, margin: matchMargin(scores, 1) });
+  assert.equal(top.tone, 'neutral'); assert.equal(top.cardLabel, 'Identification only'); assert.equal(top.shareLabel, 'IDENTIFICATION ONLY');
+  assert.equal(lower.tone, 'danger'); assert.equal(lower.showPoisonHelp, true);
+});
+
+test('matchMargin and isUncertain boundaries', () => {
   assert.equal(matchMargin([90, 60, 40], 0), 30);
   assert.equal(matchMargin([90, 60, 40], 1), -1);
   assert.equal(matchMargin([90], 0), null);
+  assert.equal(isUncertain(80, 15), false);
+  assert.equal(isUncertain(80, 14), true);
+  assert.equal(isUncertain(79, null), true);
+  assert.equal(isUncertain(95, null), false);
+  assert.equal(isUncertain(95, -1), true);
 });

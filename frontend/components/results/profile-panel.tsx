@@ -34,6 +34,8 @@ export function ProfilePanel({
   margin = -1,
 }: ProfilePanelProps) {
   const ed = edibilityView(match.edible, { score: match.score, margin });
+  // Edibility never appears as a trait: it is shown once, through the rule above.
+  const traits = match.traits.filter((t) => !/^\s*(edib|edible species|not considered edible)/i.test(t));
 
   return (
     <Card className="border-border/50 bg-card">
@@ -60,13 +62,9 @@ export function ProfilePanel({
           </div>
         </div>
         <div className="flex flex-wrap gap-2 pt-2">
-          <Badge variant="outline" className={`${TONE_CLASSES[ed.tone].box} ${TONE_CLASSES[ed.tone].text}`} data-edibility-tone={ed.tone}>
-            {ed.icon === "leaf" ? (
-              <Leaf className="mr-1 h-3 w-3" />
-            ) : ed.icon === "alert" ? (
-              <ShieldAlert className="mr-1 h-3 w-3" />
-            ) : null}
-            {ed.label}
+          <Badge variant="outline" className={`${TONE_CLASSES[ed.tone].box} ${TONE_CLASSES[ed.tone].text} whitespace-normal text-left`} data-edibility-tone={ed.tone}>
+            {ed.icon === "alert" ? <ShieldAlert className="mr-1 h-3 w-3 flex-shrink-0" /> : null}
+            {ed.panelLabel}
           </Badge>
           {match.psychedelic !== "Unknown" && match.psychedelic !== "Psychoactivity Unknown" && (
             <Badge variant={chipVariant(match.psychedelic)}>
@@ -76,6 +74,9 @@ export function ProfilePanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {ed.panelNote && (
+          <p className="text-sm font-semibold text-foreground/90" data-testid="never-eat-note">{ed.panelNote}</p>
+        )}
         {ed.showPoisonHelp && <PoisonHelp />}
         {/* Did You Know? — curated story from our database */}
         {match.story && (
@@ -146,7 +147,7 @@ export function ProfilePanel({
         </div>
 
         {/* Key Traits */}
-        {match.traits.length > 0 && (
+        {traits.length > 0 && (
           <>
             <Separator className="bg-border/50" />
             <div>
@@ -155,7 +156,7 @@ export function ProfilePanel({
                 Key Traits
               </h4>
               <div className="flex flex-wrap gap-2">
-                {match.traits.map((trait, i) => (
+                {traits.map((trait, i) => (
                   <span
                     key={i}
                     className="rounded-full bg-green-500/10 border border-green-500/20 px-3 py-1 text-xs font-medium text-foreground/90"
