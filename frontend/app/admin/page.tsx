@@ -236,11 +236,11 @@ function BotBreakdown({ data, days, onDays, error, onRetry }: { data: BotData | 
       </div>
       {error ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-red-300">
-          Could not load bot visits for the last {days} days.
+          Could not load bot events for the last {days} days.
           {onRetry && <button onClick={onRetry} className="rounded-full border border-border/40 px-3 py-1 text-xs text-foreground">Try again</button>}
         </div>
       ) : !data ? <p className="text-sm text-muted-foreground">Loading…</p> : data.kinds.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No bot visits in the last {data.days} days ({data.total.toLocaleString()} recorded events, none from known bots).</p>
+        <p className="text-sm text-muted-foreground">No events from known bots in the last {data.days} days ({data.total.toLocaleString()} recorded events in total).</p>
       ) : (
         <>
           <p className="mb-3 text-sm text-foreground/85">
@@ -251,7 +251,7 @@ function BotBreakdown({ data, days, onDays, error, onRetry }: { data: BotData | 
               <li key={k.kind} className="rounded-lg border border-border/40 p-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="font-medium text-foreground">{k.kind}</p>
-                  <p className="text-xs tabular-nums text-muted-foreground">{k.events.toLocaleString()} visits · {k.sources.toLocaleString()} addresses</p>
+                  <p className="text-xs tabular-nums text-muted-foreground">{k.events.toLocaleString()} events · {k.sources.toLocaleString()} distinct network addresses</p>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{k.why}</p>
                 <p className="mt-1.5 text-xs text-foreground/80">
