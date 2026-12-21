@@ -26,14 +26,17 @@ interface ProfilePanelProps {
   rank?: number;
   /** Points ahead of the next match (top match only); -1 for lower matches, null if alone. */
   margin?: number | null;
+  /** Another displayed candidate is rated deadly. */
+  alternateDeadly?: boolean;
 }
 
 export function ProfilePanel({
   match,
   rank,
   margin = -1,
+  alternateDeadly = false,
 }: ProfilePanelProps) {
-  const ed = edibilityView(match.edible, { score: match.score, margin });
+  const ed = edibilityView(match.edible, { score: match.score, margin, alternateDeadly });
   // Edibility never appears as a trait: it is shown once, through the rule above.
   const traits = match.traits.filter((t) => !/^\s*(edib|edible species|not considered edible)/i.test(t));
 
@@ -58,7 +61,7 @@ export function ProfilePanel({
             className={`text-3xl font-bold tabular-nums ${confidenceColor(match.score)}`}
           >
             {match.score}%
-            <p className="text-xs font-normal text-muted-foreground">confident</p>
+            <p className="text-xs font-normal text-muted-foreground">match estimate</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2 pt-2">

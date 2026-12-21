@@ -12,10 +12,10 @@ export function PoisonHelp() {
         Call a poison centre now, even if there are no symptoms yet. Keep the mushroom and your photos for the doctors.
       </p>
       <ul className="mt-2 space-y-0.5 text-sm text-foreground">
-        <li>Emergency: <a className="font-semibold underline" href="tel:911">911</a> (North America), <a className="font-semibold underline" href="tel:112">112</a> (Europe), <a className="font-semibold underline" href="tel:999">999</a> (UK)</li>
-        <li>USA Poison Control: <a className="font-semibold underline" href="tel:18002221222">1-800-222-1222</a></li>
-        <li>Ontario Poison Centre: <a className="font-semibold underline" href="tel:18002689017">1-800-268-9017</a></li>
-        <li>UK: NHS <a className="font-semibold underline" href="tel:111">111</a></li>
+        <li>Emergency: <a className="font-semibold underline whitespace-nowrap" href="tel:911">911</a> (North America), <a className="font-semibold underline whitespace-nowrap" href="tel:112">112</a> (Europe), <a className="font-semibold underline whitespace-nowrap" href="tel:999">999</a> (UK)</li>
+        <li>USA Poison Control: <a className="font-semibold underline whitespace-nowrap" href="tel:18002221222">1-800-222-1222</a></li>
+        <li>Ontario Poison Centre: <a className="font-semibold underline whitespace-nowrap" href="tel:18002689017">1-800-268-9017</a></li>
+        <li>UK: NHS <a className="font-semibold underline whitespace-nowrap" href="tel:111">111</a></li>
       </ul>
     </div>
   );

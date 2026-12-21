@@ -2,7 +2,7 @@
 // Varun Dec 20 2026: a scan never gives an eating verdict. Pure function, no mocks.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { edibilityView, matchMargin, isUncertain, NEVER_EAT_NOTE } from '../frontend/lib/edibility.ts';
+import { edibilityView, matchMargin, isUncertain, hasDeadlyAlternate, NEVER_EAT_NOTE } from '../frontend/lib/edibility.ts';
 
 const STRONG = { score: 92, margin: 40 };
 const WEAK = { score: 45, margin: 5 };
@@ -13,13 +13,14 @@ const LONE_LOW = { score: 60, margin: null };
 const ALL = [STRONG, WEAK, CLOSE, LOWER, LONE_HIGH, LONE_LOW, { score: 80, margin: 15 }, { score: 79, margin: 50 }, { score: 80, margin: 14 }];
 
 // Every label server.js inferEdible() returns, raw pass-throughs, and odd upstream values.
-const POSITIVE = ['Edible (choice)', 'Edible', 'Edible when cooked', 'Caution', 'Edible with caution', 'Medicinal', 'yes', 'choice', 'Psychoactive', 'Some strange upstream label'];
+const POSITIVE = ['Edible (choice)', 'Edible', 'Edible when cooked', 'Caution', 'Edible with caution', 'Medicinal', 'yes', 'choice'];
+const UNEXPECTED = ['Psychoactive', 'Some strange upstream label', 'Edible!! <b>great</b>', 'edible-ish'];
 const NEGATIVE = ['Not edible', 'Non edible', 'non-edible', 'no', 'false', 'Never edible'];
 const INEDIBLE = ['Inedible', 'inedible (bitter)'];
 const TOXIC = ['Poisonous', 'toxic', 'Edible when cooked; poisonous raw', 'Toxic if eaten raw'];
-const DEADLY = ['Deadly poisonous', 'deadly', 'Fatal', 'Lethal'];
+const DEADLY = ['Deadly poisonous', 'deadly', 'Fatal', 'Lethal', 'unknown, possibly deadly', 'Unknown (possibly fatal)'];
 const UNKNOWN = ['Unknown', '', null, undefined];
-const EVERY = [...POSITIVE, ...NEGATIVE, ...INEDIBLE, ...TOXIC, ...DEADLY, ...UNKNOWN];
+const EVERY = [...POSITIVE, ...UNEXPECTED, ...NEGATIVE, ...INEDIBLE, ...TOXIC, ...DEADLY, ...UNKNOWN];
 
 const EATING_CLAIM = /\bedible\b(?!\s*unknown)/i;
 
@@ -63,8 +64,8 @@ test('not edible and inedible are neutral (not claimed poisonous) and keep poiso
   }
 });
 
-test('positive labels: strong match reports the species only in the panel, beside the never-eat note', () => {
-  for (const label of POSITIVE) for (const o of [STRONG, LONE_HIGH, { score: 80, margin: 15 }]) {
+test('positive labels: strong match with a real runner-up reports the species only in the panel, beside the never-eat note', () => {
+  for (const label of POSITIVE) for (const o of [STRONG, { score: 80, margin: 15 }]) {
     const v = edibilityView(label, o);
     assert.equal(v.cardLabel, 'Identification only', label);
     assert.equal(v.shareLabel, 'IDENTIFICATION ONLY');
@@ -85,6 +86,32 @@ test('positive labels: weak, close, lower-ranked or lone-low matches make no edi
   }
 });
 
+test('lone candidate or a deadly alternate: no reported-edibility line, never-eat note kept', () => {
+  for (const label of POSITIVE) {
+    for (const o of [LONE_HIGH, { ...STRONG, alternateDeadly: true }]) {
+      const v = edibilityView(label, o);
+      assert.doesNotMatch(v.panelLabel, /edible|medicinal|reported/i, `${label} ${JSON.stringify(o)}`);
+      assert.equal(v.cardLabel, 'Identification only');
+      assert.equal(v.panelNote, NEVER_EAT_NOTE);
+    }
+  }
+});
+
+test('unexpected upstream text is never echoed and is treated as unknown', () => {
+  for (const label of UNEXPECTED) for (const o of ALL) {
+    const v = edibilityView(label, o);
+    for (const t of [v.cardLabel, v.panelLabel, v.shareLabel]) assert.ok(!t.toLowerCase().includes(label.toLowerCase()), `${label} echoed in "${t}"`);
+    assert.equal(v.tone, 'neutral');
+  }
+});
+
+test('hasDeadlyAlternate looks only at the other displayed candidates', () => {
+  assert.equal(hasDeadlyAlternate(['Edible', 'Deadly poisonous'], 0), true);
+  assert.equal(hasDeadlyAlternate(['Edible', 'Deadly poisonous'], 1), false);
+  assert.equal(hasDeadlyAlternate(['Edible', 'Inedible', 'unknown, possibly deadly'], 0), true);
+  assert.equal(hasDeadlyAlternate(['Edible', 'Poisonous'], 0), false);
+});
+
 test('unknown edibility', () => {
   for (const label of UNKNOWN) {
     assert.equal(edibilityView(label, STRONG).cardLabel, 'Edibility unknown');
@@ -95,9 +122,10 @@ test('unknown edibility', () => {
 
 test('edible top match above a deadly lower candidate: top is neutral, lower is red', () => {
   const scores = [88, 41];
-  const top = edibilityView('Edible', { score: 88, margin: matchMargin(scores, 0) });
+  const top = edibilityView('Edible', { score: 88, margin: matchMargin(scores, 0), alternateDeadly: hasDeadlyAlternate(['Edible', 'Deadly poisonous'], 0) });
   const lower = edibilityView('Deadly poisonous', { score: 41, margin: matchMargin(scores, 1) });
   assert.equal(top.tone, 'neutral'); assert.equal(top.cardLabel, 'Identification only'); assert.equal(top.shareLabel, 'IDENTIFICATION ONLY');
+  assert.doesNotMatch(top.panelLabel, /edible/i, 'no reported edibility above a deadly alternate');
   assert.equal(lower.tone, 'danger'); assert.equal(lower.showPoisonHelp, true);
 });
 

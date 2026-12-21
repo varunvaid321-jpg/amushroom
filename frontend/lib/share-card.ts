@@ -16,8 +16,8 @@ const COPPER = "#c8956c";
 const W = 1080;
 const H = 1350; // 4:5 — feed-friendly
 
-function edibilityStyle(edible: string, score: number, margin: number | null): { label: string; bg: string; fg: string } {
-  const v = edibilityView(edible, { score, margin });
+function edibilityStyle(edible: string, score: number, margin: number | null, alternateDeadly: boolean): { label: string; bg: string; fg: string } {
+  const v = edibilityView(edible, { score, margin, alternateDeadly });
   return { label: v.shareLabel, ...TONE_SHARE[v.tone] };
 }
 
@@ -38,7 +38,7 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: numb
   ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
 }
 
-export async function renderShareCard(match: Match, photoUrl: string, margin: number | null = -1): Promise<Blob> {
+export async function renderShareCard(match: Match, photoUrl: string, margin: number | null = -1, alternateDeadly = false): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -86,7 +86,7 @@ export async function renderShareCard(match: Match, photoUrl: string, margin: nu
 
   // Edibility pill
   y += 76;
-  const ed = edibilityStyle(match.edible, match.score, margin);
+  const ed = edibilityStyle(match.edible, match.score, margin, alternateDeadly);
   ctx.font = "800 34px Sora, system-ui, sans-serif";
   const pillPadX = 28;
   const pillW = ctx.measureText(ed.label).width + pillPadX * 2;
@@ -116,7 +116,7 @@ export async function renderShareCard(match: Match, photoUrl: string, margin: nu
   y += 78;
   ctx.fillStyle = CREAM;
   ctx.font = "800 40px Sora, system-ui, sans-serif";
-  ctx.fillText("Identified with Orangutany", x, y);
+  ctx.fillText("Possible match from Orangutany", x, y);
   ctx.fillStyle = COPPER;
   ctx.font = "700 36px Manrope, system-ui, sans-serif";
   ctx.fillText("orangutany.com", x, y + 52);
@@ -127,8 +127,8 @@ export async function renderShareCard(match: Match, photoUrl: string, margin: nu
 }
 
 /** Share via the native share sheet when possible, otherwise download. */
-export async function shareMatchCard(match: Match, photoUrl: string, margin: number | null = -1): Promise<"shared" | "downloaded"> {
-  const blob = await renderShareCard(match, photoUrl, margin);
+export async function shareMatchCard(match: Match, photoUrl: string, margin: number | null = -1, alternateDeadly = false): Promise<"shared" | "downloaded"> {
+  const blob = await renderShareCard(match, photoUrl, margin, alternateDeadly);
   const file = new File([blob], `orangutany-${match.scientificName.toLowerCase().replace(/\s+/g, "-")}.png`, {
     type: "image/png",
   });
@@ -137,7 +137,7 @@ export async function shareMatchCard(match: Match, photoUrl: string, margin: num
     try {
       await navigator.share({
         files: [file],
-        title: `${match.commonName} — identified with Orangutany`,
+        title: `${match.commonName}: possible match from Orangutany`,
         text: `I found ${match.commonName} (${match.scientificName}) — identified at orangutany.com`,
       });
       track("share_card", { method: "native", species: match.scientificName });

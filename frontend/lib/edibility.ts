@@ -46,6 +46,11 @@ export function matchMargin(scores: number[], index: number): number | null {
   return (Number(scores[0]) || 0) - (Number(scores[1]) || 0);
 }
 
+/** True when any displayed match other than `index` is rated deadly. */
+export function hasDeadlyAlternate(labels: (string | null | undefined)[], index: number): boolean {
+  return labels.some((l, i) => i !== index && classify(String(l ?? "")) === "deadly");
+}
+
 export function isUncertain(score: number, margin: number | null): boolean {
   const s = Number(score) || 0;
   if (s < CONFIDENT_MIN_SCORE) return true;
@@ -55,23 +60,40 @@ export function isUncertain(score: number, margin: number | null): boolean {
 
 type Kind = "deadly" | "toxic" | "not-edible" | "inedible" | "reported" | "unknown";
 
+// Labels we will repeat as "Reported for this species: ...". Anything else from upstream is
+// never echoed (Doof DOOF-AM249-A2-REVIEW): it is treated as unknown.
+const REPORTED_LABELS: Record<string, string> = {
+  "edible (choice)": "edible (choice)",
+  choice: "edible (choice)",
+  edible: "edible",
+  yes: "edible",
+  "edible when cooked": "edible when cooked",
+  "edible with caution": "edible with caution",
+  caution: "edible with caution",
+  medicinal: "medicinal",
+};
+
 function classify(raw: string): Kind {
   const l = raw.toLowerCase();
-  if (!l || l.includes("unknown")) return "unknown";
+  // Hazards are checked first, so "unknown, possibly deadly" can never be suppressed as unknown.
   if (l.includes("deadly") || l.includes("fatal") || l.includes("lethal")) return "deadly";
   if (l.includes("poison") || l.includes("toxic")) return "toxic";
   // Any negation before "edible" ("not edible", "non edible", "non-edible", "no") is negative.
   if (/\b(not|non|never)[\s-]*edible\b/.test(l) || l === "no" || l === "false") return "not-edible";
   if (l.includes("inedible") || l.includes("uneatable")) return "inedible";
-  return "reported"; // edible, choice, edible when cooked, caution, medicinal, anything else
+  if (REPORTED_LABELS[l.trim()]) return "reported";
+  return "unknown"; // empty, "unknown", or anything unexpected
 }
 
 export function edibilityView(
   edible: string | null | undefined,
-  opts: { score: number; margin: number | null },
+  opts: { score: number; margin: number | null; alternateDeadly?: boolean },
 ): EdibilityView {
   const raw = String(edible ?? "").trim();
   const uncertain = isUncertain(opts.score, opts.margin);
+  // The optional "Reported for this species" line is only shown when there is a real runner-up to
+  // be ahead of (not a lone candidate) and no other displayed candidate is rated deadly.
+  const mayReport = !uncertain && opts.margin !== null && !opts.alternateDeadly;
   const idLabel = uncertain ? "Identification uncertain" : "Identification only";
   const kind = classify(raw);
 
@@ -87,11 +109,11 @@ export function edibilityView(
   if (kind === "inedible") {
     return { tone: "neutral", cardLabel: "Inedible", panelLabel: "Inedible", panelNote: null, shareLabel: "INEDIBLE", icon: "none", showPoisonHelp: true, uncertain };
   }
-  if (kind === "reported" && !uncertain) {
+  if (kind === "reported" && mayReport) {
     return {
       tone: "neutral",
       cardLabel: idLabel,
-      panelLabel: `Reported for this species: ${raw.toLowerCase()}`,
+      panelLabel: `Reported for this species: ${REPORTED_LABELS[raw.toLowerCase()]}`,
       panelNote: NEVER_EAT_NOTE,
       shareLabel: "IDENTIFICATION ONLY",
       icon: "none",
@@ -99,11 +121,12 @@ export function edibilityView(
       uncertain,
     };
   }
-  // Reported edibility on an uncertain match, or unknown: no edibility statement at all.
+  // Reported edibility we will not repeat (uncertain, lone, deadly alternate), or unknown:
+  // no edibility statement at all.
   return {
     tone: "neutral",
     cardLabel: kind === "unknown" && !uncertain ? "Edibility unknown" : idLabel,
-    panelLabel: kind === "unknown" && !uncertain ? "Edibility unknown" : "Identification uncertain",
+    panelLabel: kind === "unknown" && !uncertain ? "Edibility unknown" : uncertain ? "Identification uncertain" : "Identification only",
     panelNote: NEVER_EAT_NOTE,
     shareLabel: uncertain ? "IDENTIFICATION UNCERTAIN" : "IDENTIFICATION ONLY",
     icon: "none",

@@ -22,12 +22,14 @@ interface MatchCardProps {
   rank: number;
   /** Points ahead of the next match (top match only); -1 for lower matches, null if alone. */
   margin?: number | null;
+  /** Another displayed candidate is rated deadly. */
+  alternateDeadly?: boolean;
   isExpanded?: boolean;
   onToggle?: () => void;
 }
 
-export function MatchCard({ match, rank, margin = -1, isExpanded, onToggle }: MatchCardProps) {
-  const ed = edibilityView(match.edible, { score: match.score, margin });
+export function MatchCard({ match, rank, margin = -1, alternateDeadly = false, isExpanded, onToggle }: MatchCardProps) {
+  const ed = edibilityView(match.edible, { score: match.score, margin, alternateDeadly });
   const cardImage = match.guideHeroImage || match.representativeImage;
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
