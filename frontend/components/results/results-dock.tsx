@@ -27,7 +27,7 @@ interface ResultsDockProps {
   onSaveStory?: (story: string) => Promise<void>;
   photoUrl?: string | null;
   nextPhoto?: NextPhoto | null;
-  onNextPhoto?: () => void;
+  onNextPhoto?: (button: HTMLButtonElement | null) => void;
 }
 
 export function ResultsDock({
@@ -100,7 +100,7 @@ export function ResultsDock({
               <p className="text-sm text-muted-foreground">
                 Field guides usually need {nextPhoto.why} to tell similar mushrooms apart.
               </p>
-              <Button variant="outline" size="sm" className="mt-3" onClick={onNextPhoto}>
+              <Button variant="outline" size="sm" className="mt-3" onClick={(e) => onNextPhoto?.(e.currentTarget)}>
                 {nextPhoto.action}
               </Button>
             </div>

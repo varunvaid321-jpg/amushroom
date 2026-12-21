@@ -5,7 +5,8 @@ import { Hero } from "@/components/hero/hero";
 import { track } from "@/lib/track";
 import { trackPurchaseConversion } from "@/lib/gtag";
 import { PhotoSlots } from "@/components/upload/photo-slots";
-import { nextPhoto } from "@/lib/next-photo";
+import { nextPhoto, photoEvidence } from "@/lib/next-photo";
+import { isNative, pickImageNative } from "@/lib/capacitor-camera";
 import { UploadPanel } from "@/components/upload/upload-panel";
 import { ResultsDock } from "@/components/results/results-dock";
 import { HistoryTable } from "@/components/portfolio/history-table";
@@ -148,13 +149,25 @@ export default function Home() {
                 uploadStory={uploadStory}
                 onSaveStory={saveStory}
                 photoUrl={previews.find((p) => p) ?? null}
-                nextPhoto={nextPhoto(files.map((f, i) => !!f || !!previews[i]))}
-                onNextPhoto={() => {
-                  const n = nextPhoto(files.map((f, i) => !!f || !!previews[i]));
+                nextPhoto={resultsState === "ready" ? nextPhoto(photoEvidence(), files.map((f, i) => !!f || !!previews[i])) : null}
+                onNextPhoto={async (button) => {
+                  const n = nextPhoto(photoEvidence(), files.map((f, i) => !!f || !!previews[i]));
                   if (!n) return;
-                  // Bring the slot into view and move keyboard focus to its "select photo" button.
-                  // Nothing opens, nothing is cleared, and nothing is analysed until the user asks.
+                  // One deliberate tap opens the existing photo picker for that slot. Nothing is cleared and nothing
+                  // is analysed until the user presses Analyze. Cancel leaves the result and returns focus here.
+                  if (isNative()) {
+                    const f = await pickImageNative("gallery");
+                    if (f) addFile(f, n.slot); else button?.focus();
+                    return;
+                  }
                   const slot = document.getElementById(`photo-slot-${n.slot}`);
+                  const input = slot?.querySelector<HTMLInputElement>("input[type=file]:not([capture])");
+                  if (input) {
+                    input.addEventListener("cancel", () => button?.focus(), { once: true });
+                    input.click();
+                    return;
+                  }
+                  // Fallback: bring the slot into view and focus its select-photo button.
                   slot?.scrollIntoView({ behavior: "smooth", block: "center" });
                   slot?.querySelector<HTMLButtonElement>(`[data-slot-add="${n.slot}"]`)?.focus({ preventScroll: true });
                 }}
