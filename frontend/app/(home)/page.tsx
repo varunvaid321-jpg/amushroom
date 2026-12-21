@@ -55,6 +55,7 @@ export default function Home() {
     loadSavedUpload,
     uploadStory,
     saveStory,
+    currentUploadId,
     quotaExceeded,
     quotaInfo,
   } = uploads;
@@ -145,6 +146,7 @@ export default function Home() {
                 onBackToLibrary={handleBackToLibrary}
                 isLoggedIn={!!user}
                 uploadStory={uploadStory}
+                storyScanId={currentUploadId}
                 onSaveStory={saveStory}
                 photoUrl={previews.find((p) => p) ?? null}
               />

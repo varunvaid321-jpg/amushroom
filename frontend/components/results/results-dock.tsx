@@ -24,6 +24,7 @@ interface ResultsDockProps {
   isLoggedIn?: boolean;
   uploadStory?: string | null;
   onSaveStory?: (story: string) => Promise<void>;
+  storyScanId?: string | null;
   photoUrl?: string | null;
 }
 
@@ -39,6 +40,7 @@ export function ResultsDock({
   isLoggedIn,
   uploadStory,
   onSaveStory,
+  storyScanId,
   photoUrl,
 }: ResultsDockProps) {
   const { openAuthModal, user } = useAuth();
@@ -311,7 +313,7 @@ export function ResultsDock({
 
       {/* Show/edit story when viewing a saved scan */}
       {isSavedScan && (
-        <SavedStoryEditor story={uploadStory ?? null} onSave={onSaveStory} />
+        <SavedStoryEditor key={storyScanId ?? "none"} story={uploadStory ?? null} onSave={onSaveStory} />
       )}
 
       {/* Upgrade nudge for free users after seeing results */}
