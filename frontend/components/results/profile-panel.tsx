@@ -171,26 +171,26 @@ export function ProfilePanel({
               <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-foreground/60">
                 Taxonomy
               </h4>
-              <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="@container"><div className="grid grid-cols-1 gap-1.5 text-xs @min-[30rem]:grid-cols-3 @min-[30rem]:gap-2">
                 {match.taxonomy.genus && (
-                  <div className="rounded-lg bg-muted/30 border border-border/50 px-2.5 py-2 text-center">
+                  <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-muted/30 border border-border/50 px-2.5 py-2 text-left @min-[30rem]:block @min-[30rem]:text-center">
                     <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Genus</span>
-                    <p className="font-semibold text-foreground italic">{match.taxonomy.genus}</p>
+                    <p className="min-w-0 text-right font-semibold text-foreground [overflow-wrap:anywhere] @min-[30rem]:text-center italic">{match.taxonomy.genus}</p>
                   </div>
                 )}
                 {match.taxonomy.family && (
-                  <div className="rounded-lg bg-muted/30 border border-border/50 px-2.5 py-2 text-center">
+                  <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-muted/30 border border-border/50 px-2.5 py-2 text-left @min-[30rem]:block @min-[30rem]:text-center">
                     <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Family</span>
-                    <p className="font-semibold text-foreground">{match.taxonomy.family}</p>
+                    <p className="min-w-0 text-right font-semibold text-foreground [overflow-wrap:anywhere] @min-[30rem]:text-center">{match.taxonomy.family}</p>
                   </div>
                 )}
                 {match.taxonomy.order && (
-                  <div className="rounded-lg bg-muted/30 border border-border/50 px-2.5 py-2 text-center">
+                  <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-muted/30 border border-border/50 px-2.5 py-2 text-left @min-[30rem]:block @min-[30rem]:text-center">
                     <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Order</span>
-                    <p className="font-semibold text-foreground">{match.taxonomy.order}</p>
+                    <p className="min-w-0 text-right font-semibold text-foreground [overflow-wrap:anywhere] @min-[30rem]:text-center">{match.taxonomy.order}</p>
                   </div>
                 )}
-              </div>
+              </div></div>
             </div>
           </>
         )}
