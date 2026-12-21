@@ -51,6 +51,14 @@ export function ResultsDock({
   const [storySaving, setStorySaving] = useState(false);
   const [storyError, setStoryError] = useState(false);
   const [storyDismissed, setStoryDismissed] = useState(false);
+
+  // A new result (new scan, or the same scan getting its id) starts a fresh note prompt.
+  useEffect(() => {
+    setStoryText("");
+    setStorySaved(false);
+    setStoryError(false);
+    setStoryDismissed(false);
+  }, [storyScanId, matches]);
   const [expandedSet, setExpandedSet] = useState<Set<number>>(new Set());
   const [shareState, setShareState] = useState<"idle" | "rendering" | "downloaded" | "error">("idle");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
