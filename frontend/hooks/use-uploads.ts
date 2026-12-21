@@ -21,6 +21,7 @@ export function useUploads() {
   const viewGen = useRef(0);
   // One note save per scan at a time, so an older save can never land after a newer one.
   const pendingSave = useRef<Map<string, Promise<unknown>>>(new Map());
+  const confirmedStory = useRef<Map<string, string>>(new Map());
   const [loadedFromLibrary, setLoadedFromLibrary] = useState(false);
   const activeUploadId = useRef<string | null>(null);
   useEffect(() => { activeUploadId.current = currentUploadId; }, [currentUploadId]);
@@ -173,6 +174,7 @@ export function useUploads() {
       viewGen.current += 1;
       setCurrentUploadId(uploadId);
       setUploadStory(detail.userStory ?? null);
+      if (!pendingSave.current.has(uploadId)) confirmedStory.current.set(uploadId, detail.userStory ?? "");
       setLoadedFromLibrary(true);
       setResultsState("ready");
       setStatusText("");
@@ -201,16 +203,21 @@ export function useUploads() {
     if (!currentUploadId) throw new Error("No saved scan to attach this note to.");
     const id = currentUploadId;
     const prev = pendingSave.current.get(id);
-    const run = (prev ? prev.catch(() => {}) : Promise.resolve()).then(() => apiSaveStory(id, story));
+    const run = (prev ? prev.catch(() => {}) : Promise.resolve()).then(async () => {
+      await apiSaveStory(id, story);
+      confirmedStory.current.set(id, story); // the server now holds this text
+    });
     pendingSave.current.set(id, run);
     try {
       await run;
     } finally {
       if (pendingSave.current.get(id) === run) pendingSave.current.delete(id);
+      // Once this scan's queue is empty, show the newest text the server confirmed, even if this
+      // particular save failed after an earlier one succeeded. The editor keeps unsaved drafts.
+      if (activeUploadId.current === id && !pendingSave.current.has(id) && confirmedStory.current.has(id)) {
+        setUploadStory(confirmedStory.current.get(id) || null);
+      }
     }
-    // Show the confirmed note whenever this scan is on screen (even after leaving and coming back),
-    // unless a newer save for it is already queued; the editor keeps any unsaved newer draft.
-    if (activeUploadId.current === id && !pendingSave.current.has(id)) setUploadStory(story);
   }, [currentUploadId]);
 
   // Handle popstate
