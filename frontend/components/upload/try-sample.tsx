@@ -18,8 +18,17 @@ export function TrySample() {
 
   // On reveal, keep the photo with its highlight and the explanation in view together (Doof #254 review): nudge
   // only as far as needed, never a jump away.
+  // The sticky site header (taller on notched phones) must not cover the photo, so measure it rather than guess.
   useEffect(() => {
-    if (revealed) clueRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const el = clueRef.current;
+    if (!revealed || !el) return;
+    const headerBottom = Math.max(0, document.querySelector("header")?.getBoundingClientRect().bottom ?? 0);
+    const gap = 12;
+    const r = el.getBoundingClientRect();
+    let dy = 0;
+    if (r.top < headerBottom + gap) dy = r.top - headerBottom - gap; // photo under the header: move down
+    else if (r.bottom > window.innerHeight - gap) dy = Math.min(r.bottom - window.innerHeight + gap, r.top - headerBottom - gap); // answer below the fold: move up, never past the header
+    if (dy) window.scrollBy({ top: dy, behavior: "smooth" });
   }, [revealed]);
 
   const close = () => {
@@ -52,7 +61,7 @@ export function TrySample() {
             <NeverEatNote tone="strong">A photo cannot tell you a mushroom is safe. Never eat a wild mushroom based on a photo or an app.</NeverEatNote>
           </div>
 
-          <div ref={clueRef} className="scroll-my-4">
+          <div ref={clueRef}>
 
           <button
             type="button"
