@@ -56,6 +56,7 @@ export default function Home() {
     uploadStory,
     saveStory,
     currentUploadId,
+    loadedFromLibrary,
     quotaExceeded,
     quotaInfo,
   } = uploads;
@@ -142,7 +143,7 @@ export default function Home() {
                 qualityNotice={qualityNotice}
                 quotaExceeded={quotaExceeded}
                 quotaTier={quotaInfo?.tier}
-                isSavedScan={viewingSavedScan}
+                isSavedScan={viewingSavedScan || loadedFromLibrary}
                 onBackToLibrary={handleBackToLibrary}
                 isLoggedIn={!!user}
                 uploadStory={uploadStory}

@@ -17,8 +17,11 @@ export function useUploads() {
   const [qualityNotice, setQualityNotice] = useState<string>("");
   const [statusText, setStatusText] = useState("");
   const [currentUploadId, setCurrentUploadId] = useState<string | null>(null);
-  const activeUploadId = useRef<string | null>(null);
-  useEffect(() => { activeUploadId.current = currentUploadId; }, [currentUploadId]);
+  // Bumped on every new result or reload, so a late note save never rewrites what is on screen now.
+  const viewGen = useRef(0);
+  // One note save per scan at a time, so an older save can never land after a newer one.
+  const pendingSave = useRef<Map<string, Promise<unknown>>>(new Map());
+  const [loadedFromLibrary, setLoadedFromLibrary] = useState(false);
   const [uploadStory, setUploadStory] = useState<string | null>(null);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
   const [quotaInfo, setQuotaInfo] = useState<QuotaInfo | null>(null);
@@ -66,8 +69,10 @@ export function useUploads() {
     setConsistencyCheck(null);
     setQualityNotice("");
     setStatusText("");
+    viewGen.current += 1;
     setCurrentUploadId(null);
     setUploadStory(null);
+    setLoadedFromLibrary(false);
     setQuotaExceeded(false);
     setQuotaInfo(null);
     // Clear URL param
@@ -126,6 +131,8 @@ export function useUploads() {
       setUploadGuidance(result.uploadGuidance);
       setConsistencyCheck(result.consistencyCheck);
       setQualityNotice(notice);
+      viewGen.current += 1;
+      setLoadedFromLibrary(false);
       setCurrentUploadId(result.uploadId);
       setQuotaExceeded(result.quota_exceeded || false);
       setQuotaInfo(result.quota || null);
@@ -161,8 +168,10 @@ export function useUploads() {
       setMatches(detail.matches);
       setConsistencyCheck(detail.consistencyCheck || null);
       setUploadGuidance(detail.uploadGuidance || null);
+      viewGen.current += 1;
       setCurrentUploadId(uploadId);
       setUploadStory(detail.userStory ?? null);
+      setLoadedFromLibrary(true);
       setResultsState("ready");
       setStatusText("");
 
@@ -189,9 +198,17 @@ export function useUploads() {
   const saveStory = useCallback(async (story: string) => {
     if (!currentUploadId) throw new Error("No saved scan to attach this note to.");
     const id = currentUploadId;
-    await apiSaveStory(id, story);
-    // Only show the note if the user is still on the scan it was saved to.
-    if (activeUploadId.current === id) setUploadStory(story);
+    const gen = viewGen.current;
+    const prev = pendingSave.current.get(id);
+    const run = (prev ? prev.catch(() => {}) : Promise.resolve()).then(() => apiSaveStory(id, story));
+    pendingSave.current.set(id, run);
+    try {
+      await run;
+    } finally {
+      if (pendingSave.current.get(id) === run) pendingSave.current.delete(id);
+    }
+    // Only show the note if the user is still looking at the same result it was saved from.
+    if (viewGen.current === gen) setUploadStory(story);
   }, [currentUploadId]);
 
   // Handle popstate
@@ -216,6 +233,7 @@ export function useUploads() {
     qualityNotice,
     statusText,
     currentUploadId,
+    loadedFromLibrary,
     uploadStory,
     quotaExceeded,
     quotaInfo,
