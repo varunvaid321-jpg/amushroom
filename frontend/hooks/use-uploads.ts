@@ -185,7 +185,7 @@ export function useUploads() {
   }, [loadSavedUpload]);
 
   const saveStory = useCallback(async (story: string) => {
-    if (!currentUploadId) return;
+    if (!currentUploadId) throw new Error("No saved scan to attach this note to.");
     await apiSaveStory(currentUploadId, story);
     setUploadStory(story);
   }, [currentUploadId]);

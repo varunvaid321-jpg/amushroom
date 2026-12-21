@@ -279,7 +279,7 @@ export function ResultsDock({
           <textarea
             ref={textareaRef}
             value={storyText}
-            onChange={(e) => setStoryText(e.target.value.slice(0, 500))}
+            onChange={(e) => { setStoryText(e.target.value.slice(0, 500)); setStoryError(false); }}
             placeholder="e.g. Found a cluster at the base of an oak tree after last night's rain…"
             rows={3}
             className="w-full resize-none rounded-lg border border-border/50 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -339,11 +339,15 @@ function SavedStoryEditor({
   const [text, setText] = useState(story || "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState(false);
+  const lastSaved = useRef<string | null>(null);
 
   useEffect(() => {
     setText(story || "");
     setEditing(!story);
-    setSaved(false);
+    setError(false);
+    // Keep the confirmation only when this story is the one just saved here.
+    setSaved((s) => s && lastSaved.current === (story || "").trim());
   }, [story]);
 
   const hasChanges = text.trim() !== (story || "").trim();
@@ -351,10 +355,14 @@ function SavedStoryEditor({
   const handleSave = async () => {
     if (!text.trim() || !onSave || !hasChanges) return;
     setSaving(true);
+    setError(false);
     try {
+      lastSaved.current = text.trim();
       await onSave(text.trim());
       setSaved(true);
       setEditing(false);
+    } catch {
+      setError(true);
     } finally {
       setSaving(false);
     }
@@ -383,7 +391,7 @@ function SavedStoryEditor({
         <div className="space-y-2">
           <textarea
             value={text}
-            onChange={(e) => { setText(e.target.value.slice(0, 500)); setSaved(false); }}
+            onChange={(e) => { setText(e.target.value.slice(0, 500)); setSaved(false); setError(false); }}
             placeholder="Where did you find it? Anything interesting about the spot?"
             rows={3}
             className="w-full resize-none rounded-lg border border-border/50 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -393,7 +401,7 @@ function SavedStoryEditor({
             <span className="text-xs text-muted-foreground/50">{text.length}/500</span>
             <div className="flex items-center gap-2">
               {story && (
-                <button onClick={() => { setText(story); setEditing(false); setSaved(false); }} className="text-xs text-muted-foreground hover:text-foreground">
+                <button onClick={() => { setText(story); setEditing(false); setSaved(false); setError(false); }} className="text-xs text-muted-foreground hover:text-foreground">
                   Cancel
                 </button>
               )}
@@ -407,6 +415,9 @@ function SavedStoryEditor({
               </Button>
             </div>
           </div>
+          {error && (
+            <p role="alert" className="text-xs text-red-300">Your note was not saved. Please try again.</p>
+          )}
         </div>
       ) : (
         <div className="space-y-2">
