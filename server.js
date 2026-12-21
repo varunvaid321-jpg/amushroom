@@ -1827,7 +1827,8 @@ async function runAbuseDetection(userId, userEmail, ip) {
 
 async function handleIdentify(req, res) {
   if (!process.env.MUSHROOM_API_KEY) {
-    sendJson(req, res, 500, { error: 'Server missing MUSHROOM_API_KEY.' });
+    console.error('[identify] identification key is not configured');
+    sendJson(req, res, 503, { error: 'Identification is not available right now. Please try again later.' });
     return;
   }
 
@@ -1940,8 +1941,9 @@ async function handleIdentify(req, res) {
   } catch (error) {
     // The request failed, so give the scan back.
     await releaseReservation();
-    const message = error instanceof Error ? error.message : 'Identification failed.';
-    sendJson(req, res, 502, { error: message }, deviceHeaders);
+    // Keep the upstream service's own error text in our logs only: it can name the provider.
+    console.error('[identify] upstream request failed:', error instanceof Error ? error.message : error);
+    sendJson(req, res, 502, { error: 'Identification is not available right now. Please try again.' }, deviceHeaders);
     return;
   }
   let kindwiseCalls = 1;
@@ -1951,7 +1953,7 @@ async function handleIdentify(req, res) {
   if (!matches.length) {
     // Paid call was made: the scan stays counted (stops repeat junk uploads).
     recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
-    sendJson(req, res, 502, { error: 'API returned no suggestions. Try different photos.' }, deviceHeaders);
+    sendJson(req, res, 502, { error: 'No match found. Try different photos.' }, deviceHeaders);
     return;
   }
 

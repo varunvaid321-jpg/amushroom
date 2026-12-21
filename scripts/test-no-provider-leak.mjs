@@ -1,0 +1,35 @@
+// End-to-end: real server.js + a fake identification provider that fails with its own
+// name in the error. The browser-facing response must never carry provider text.
+import http from "node:http";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+const SP = process.argv[2] || (await import("node:os")).tmpdir(); const ROOT = process.argv[3] || new URL("..", import.meta.url).pathname;
+const LEAK = /kindwise|flowerchecker|mushroom\.id|api-key|127\.0\.0\.1:4597/i;
+let mode = "error500";
+const stub = http.createServer((req, res) => { let b=""; req.on("data",c=>b+=c); req.on("end",()=>{
+  if (mode === "error500") { res.writeHead(500,{"content-type":"application/json"}); res.end(JSON.stringify({error:"Kindwise internal error at mushroom.kindwise.com (FlowerChecker)"})); return; }
+  if (mode === "text401") { res.writeHead(401,{"content-type":"text/plain"}); res.end("Invalid Api-Key for Kindwise mushroom.id"); return; }
+  if (mode === "empty") { res.writeHead(200,{"content-type":"application/json"}); res.end(JSON.stringify({result:{classification:{suggestions:[]}}})); return; }
+  res.writeHead(200,{"content-type":"application/json"}); res.end(JSON.stringify({result:{classification:{suggestions:[{name:"Amanita muscaria",probability:0.9,details:{common_names:["Fly agaric"]}}]}}}));
+}); });
+await new Promise(r=>stub.listen(4597,r));
+for (const f of ["v.db","v.db-wal","v.db-shm"]) { try { fs.unlinkSync(`${SP}/${f}`); } catch {} }
+const env = { ...process.env, PORT:"4596", MUSHROOM_API_URL:"http://127.0.0.1:4597/id", MUSHROOM_API_KEY:"stub", TURSO_DATABASE_URL:`file:${SP}/v.db`, TURSO_AUTH_TOKEN:"", TRUST_PROXY:"true", ANON_DAILY_CAP:"50", NODE_ENV:"test", STRIPE_SECRET_KEY:"", RESEND_API_KEY:"" };
+const srv = spawn("node", ["server.js"], { cwd: ROOT, env, stdio: ["ignore","pipe","pipe"] });
+let log=""; srv.stdout.on("data",d=>log+=d); srv.stderr.on("data",d=>log+=d);
+for (let i=0;i<60;i++){ try { await fetch("http://127.0.0.1:4596/api/quota"); break; } catch { await new Promise(r=>setTimeout(r,250)); } }
+const img = Buffer.alloc(2048, 7).toString("base64");
+let n=10; const scan = () => fetch("http://127.0.0.1:4596/api/identify",{method:"POST",headers:{"content-type":"application/json","cf-connecting-ip":`198.51.100.${n++}`},body:JSON.stringify({images:[img],photoRoles:["top"],imageMeta:[{filename:"a.jpg",mimeType:"image/jpeg",size:2048}]})}).then(async r=>({s:r.status,t:await r.text(),h:[...r.headers].map(x=>x.join(": ")).join("\n")}));
+const out=[]; const check=(name,ok,detail="")=>{out.push(`${ok?"PASS":"FAIL"}  ${name}${detail?"  ("+detail+")":""}`);};
+for (const m of ["error500","text401","empty","ok"]) {
+  mode = m; const r = await scan();
+  check(`${m}: response body has no provider text`, !LEAK.test(r.t), `${r.s} ${r.t.slice(0,90)}`);
+  check(`${m}: response headers have no provider text`, !LEAK.test(r.h));
+}
+mode="error500"; const e = await scan();
+check("upstream failure gives a plain retry message", e.s===502 && /not available right now/i.test(e.t), e.t);
+// Provider down entirely (connection refused)
+stub.close(); await new Promise(r=>setTimeout(r,200)); const d = await scan();
+check("provider unreachable: no host/port or provider text", !LEAK.test(d.t) && d.s===502, `${d.s} ${d.t}`);
+check("server log keeps the real upstream error for us", /Kindwise internal error/.test(log));
+srv.kill(); console.log(out.join("\n")); const f=out.filter(x=>x.startsWith("FAIL")).length; console.log(`\n${out.length-f}/${out.length} PASS`); process.exit(f?1:0);

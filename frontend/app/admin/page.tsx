@@ -856,7 +856,7 @@ export default function AdminPage() {
           </Section>
 
           {/* Paid identification usage */}
-          <Section title="Scan Credits" subtitle="Paid identification calls (Kindwise), by who scanned">
+          <Section title="Scan Credits" subtitle="Paid identification calls, by who scanned">
             {credits && credits.tiers.length ? (
               <table className="w-full text-sm">
                 <thead>
