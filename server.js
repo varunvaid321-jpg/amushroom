@@ -56,6 +56,7 @@ const {
   getSignupsByDay,
   getTopSpecies,
   getGeoBreakdown,
+  getAudience,
   getVisitorBreakdown,
   getPageViewsByDay,
   getEventFunnel,
@@ -2471,6 +2472,8 @@ const server = http.createServer(async (req, res) => {
     const days = Number(url.searchParams.get('days') || 30);
     if (route === 'summary') {
       sendJson(req, res, 200, await getAnalyticsSummary());
+    } else if (route === 'audience') {
+      sendJson(req, res, 200, await getAudience(days));
     } else if (route === 'bots') {
       sendJson(req, res, 200, await getBotBreakdown(days));
     } else if (route === 'feature-usage') {

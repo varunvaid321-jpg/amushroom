@@ -1,12 +1,15 @@
 // Admin screens at phone + desktop widths in 3 engines, with FAKE admin data (no real users).
 // Usage: node scripts/test-admin-screens.mjs [base=https://orangutany.com]
+import { execFileSync } from "node:child_process";
 import { chromium, webkit, firefox } from "playwright";
 const BASE = process.argv[2] || "https://orangutany.com";
 const D = (i = 0) => new Date(Date.now() - i * 36e5).toISOString();
 const LONG = "maximiliana.alexandrinova.konstantinopoulou@example-very-long-domain.com";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
 const n = (k, f) => Array.from({ length: k }, (_, i) => f(i));
+const REPORT = JSON.parse(execFileSync("node", ["scripts/admin-fixture.js"], { maxBuffer: 5e7, stdio: ["ignore", "pipe", "ignore"] }));
 const FAKE = {
+  audience: REPORT[7],
   "user-scan-stats": { users: n(14, (i) => ({ id: i, email: i ? `user${i}@example.com` : LONG, name: i ? "Sam" : "Maximiliana-Alexandrinova Konstantinopoulou", tier: i % 5 ? "free" : "pro", totalScans: i * 3, lastScanAt: D(i), signedUpAt: D(i * 30), country: "CA" })) },
   events: { events: n(40, (i) => ({ id: i, event: i % 3 ? "page_view" : "scan_completed", user_id: null, user_name: null, user_email: i % 7 ? null : LONG, metadata: JSON.stringify({ path: "/learn/foraging-safety-and-a-very-long-path-name" }), ip: "203.0.113." + i, country: "CA", city: "Toronto", user_agent: UA, created_at: D(i) })) },
   visitors: { summary: { totalHits: 120, botHits: 40, browserHits: 70, unknownHits: 10, uniqueIPs: 26 }, visitors: n(26, (i) => ({ ip: "203.0.113." + i, userAgent: UA, country: "CA", city: "Mississauga", hits: 30 - i, scans: i % 4, firstSeen: D(i * 20), lastSeen: D(i), type: i % 3 ? "browser" : "bot" })) },
@@ -41,7 +44,7 @@ for (const [ename, eng] of Object.entries({ chromium, webkit, firefox })) {
           const W2 = innerWidth; const ticks = [...document.querySelectorAll("svg text")].map((t) => t.getBoundingClientRect()).filter((r) => r.width > 0);
           let tickOverlap = 0; for (let i = 0; i < ticks.length; i++) for (let j = i + 1; j < ticks.length; j++) { const a = ticks[i], c = ticks[j]; if (Math.abs(a.top - c.top) < 2 && Math.min(a.right, c.right) - Math.max(a.left, c.left) > -2) tickOverlap++; }
           const clipped = [...document.querySelectorAll("svg")].flatMap((sv) => { const b = sv.getBoundingClientRect(); return [...sv.querySelectorAll("text")].filter((t) => { const r = t.getBoundingClientRect(); return r.width > 0 && (r.right > b.right + 1 || r.left < b.left - 1); }); }).length;
-          const t = document.body.innerText; return { ovf: document.documentElement.scrollWidth - W, off, tickOverlap, clipped, h: !!document.querySelector("h1,h2"), broke: /Something went wrong/.test(t), dash: location.pathname === "/admin" ? /Scan Credits/i.test(t) && /browser page views/i.test(t) && /Feature Usage/i.test(t) && /Guide → free scan click/.test(t) && /Choose Pro Lifetime/.test(t) : /Laetiporus|Amanita/.test(t) };
+          const t = document.body.innerText; return { ovf: document.documentElement.scrollWidth - W, off, tickOverlap, clipped, h: !!document.querySelector("h1,h2"), broke: /Something went wrong/.test(t), dash: location.pathname === "/admin" ? /Scan Credits/i.test(t) && /real (person|people) visited/i.test(t) && /Registered Users/i.test(t) : /Laetiporus|Amanita/.test(t) };
         });
         const bad = [];
         if (r.ovf > 1) bad.push("sideways scroll " + r.ovf + "px"); if (r.off.length) bad.push("off-screen: " + r.off.join(" | "));

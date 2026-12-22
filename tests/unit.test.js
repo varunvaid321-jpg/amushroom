@@ -997,9 +997,9 @@ test('frontend: scrollToId has fallback for browsers without scroll-margin-top',
 
 // ─── Admin: countryFlag safety ──────────────────────────────────────────────
 
-test('admin: uses countryLabel helper instead of flag emojis', () => {
-  const src = fs.readFileSync(path.join(root, 'frontend/app/admin/page.tsx'), 'utf8');
-  assert.ok(src.includes('countryLabel'), 'admin page must use countryLabel helper for location display');
+test('admin: places are named in words, not flag emojis', () => {
+  const src = ['page', 'audience'].map(f => fs.readFileSync(path.join(root, `frontend/app/admin/${f}.tsx`), 'utf8')).join('');
+  assert.ok(src.includes('function countryName'), 'admin page must use the countryName helper for location display');
   assert.ok(!src.includes('countryFlag'), 'admin page must not use countryFlag (replaced with text labels)');
 });
 
