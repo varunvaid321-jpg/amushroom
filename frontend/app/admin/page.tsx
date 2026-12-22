@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { dayLabel, trafficSeries } from "@/lib/traffic-series";
 import { Container } from "@/components/layout/container";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -347,77 +348,85 @@ function FeatureUsageTable({ data }: { data: FeatureUsage | null }) {
 // ── Traffic sparkline ───────────────────────────────────────────────────────────
 
 function TrafficChart({ data }: { data: DailyPageView[] }) {
-  if (data.length === 0) return <p className="py-8 text-center text-sm text-muted-foreground">No traffic data yet</p>;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [boxW, setBoxW] = useState(700);
+  const { today, series, total, last7, weekChange } = trafficSeries(data);
+  const n = series.length;
 
-  const filled: DailyPageView[] = [];
-  const today = new Date();
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const day = d.toISOString().slice(0, 10);
-    const found = data.find((r) => r.day === day);
-    filled.push({ day, count: found ? found.count : 0 });
-  }
-
-  const max = Math.max(...filled.map((d) => d.count), 1);
-  const totalViews = filled.reduce((s, d) => s + d.count, 0);
-  const last7 = filled.slice(-7).reduce((s, d) => s + d.count, 0);
-  const prev7 = filled.slice(-14, -7).reduce((s, d) => s + d.count, 0);
-  const trend = prev7 > 0 ? Math.round(((last7 - prev7) / prev7) * 100) : last7 > 0 ? 100 : 0;
-
-  const W = 700;
-  const H = 160;
+  // Draw at real pixel size so the numbers stay readable on a phone; scroll sideways when 30 days do not fit.
   const padL = 36;
-  const padB = 20;
-  const padT = 8;
-  const chartW = W - padL;
+  const padR = 18;
+  const W = Math.max(boxW, padL + padR + (n - 1) * 24);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBoxW(Math.max(el.clientWidth, 240)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [n === 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (boxRef.current) boxRef.current.scrollLeft = W; }, [W]);
+
+  if (n === 0) return <p className="py-8 text-center text-sm text-muted-foreground">No traffic data yet</p>;
+
+  const H = 190;
+  const padB = 24;
+  const padT = 24;
+  const chartW = W - padL - padR;
   const chartH = H - padB - padT;
-
-  const points = filled.map((d, i) => {
-    const x = padL + (i / (filled.length - 1)) * chartW;
-    const y = padT + chartH - (d.count / max) * chartH;
-    return { x, y, ...d };
-  });
-
-  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
-  const areaPath = `${linePath} L${points[points.length - 1].x},${padT + chartH} L${padL},${padT + chartH} Z`;
-
-  const yTicks = [0, Math.round(max / 2), max];
+  const max = Math.max(...series.map((d) => d.count), 1);
+  const step = n > 1 ? chartW / (n - 1) : 0;
+  const points = series.map((d, i) => ({ ...d, x: n > 1 ? padL + i * step : padL + chartW / 2, y: padT + chartH - (d.count / max) * chartH }));
+  const path = (ps: typeof points) => ps.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
+  const last = points[n - 1];
+  const areaPath = `${path(points)} L${last.x},${padT + chartH} L${points[0].x},${padT + chartH} Z`;
+  const yTicks = [...new Set([0, Math.round(max / 2), max])];
+  const labelEvery = Math.max(1, Math.ceil(52 / (step || 52)));
 
   return (
     <div>
-      <div className="mb-3 flex items-baseline gap-4">
-        <span className="text-xl font-bold tabular-nums text-foreground">{totalViews.toLocaleString()}</span>
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="text-xl font-bold tabular-nums text-foreground">{total.toLocaleString()}</span>
         <span className="text-xs text-muted-foreground">total views</span>
-        <span className={`flex items-center gap-0.5 text-xs font-medium ${trend >= 0 ? "text-green-400" : "text-red-400"}`}>
-          {trend >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-          {Math.abs(trend)}% WoW
-        </span>
-        <span className="ml-auto text-xs text-muted-foreground tabular-nums">Last 7d: <span className="font-medium text-foreground">{last7}</span></span>
+        {weekChange !== null && (
+          <span className={`flex items-center gap-0.5 text-xs font-medium ${weekChange >= 0 ? "text-green-400" : "text-red-400"}`}>
+            {weekChange >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+            {Math.abs(weekChange)}% vs week before
+          </span>
+        )}
+        <span className="ml-auto text-xs text-muted-foreground tabular-nums">Last 7 days: <span className="font-medium text-foreground">{last7}</span></span>
       </div>
-      <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" preserveAspectRatio="xMidYMid meet">
+      <div ref={boxRef} className="overflow-x-auto">
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Page views per day: ${series.map((p) => `${dayLabel(p.day)} ${p.count}`).join(", ")}`} data-chart="traffic">
           {yTicks.map((t) => {
             const y = padT + chartH - (t / max) * chartH;
             return (
               <g key={t}>
                 <line x1={padL} y1={y} x2={W} y2={y} stroke="currentColor" className="text-border/20" strokeDasharray="3 3" />
-                <text x={padL - 4} y={y + 3} textAnchor="end" className="fill-muted-foreground text-[9px]">{t}</text>
+                <text x={padL - 10} y={y + 3} textAnchor="end" className="fill-muted-foreground text-[10px]">{t}</text>
               </g>
             );
           })}
           <path d={areaPath} className="fill-primary/10" />
-          <path d={linePath} fill="none" className="stroke-primary" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          {points.filter((p) => p.count > 0).map((p) => (
-            <circle key={p.day} cx={p.x} cy={p.y} r="2.5" className="fill-primary" />
+          <path d={path(points.slice(0, -1))} fill="none" className="stroke-primary" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          {n > 1 && <path d={path(points.slice(-2))} fill="none" className="stroke-primary" strokeWidth="2" strokeDasharray="4 4" />}
+          {points.map((p) => (
+            <g key={p.day}>
+              <circle cx={p.x} cy={p.y} r="3.5" strokeWidth="2" className={p.day === today ? "fill-background stroke-primary" : "fill-primary stroke-primary"} />
+              <text x={p.x} y={p.y - 9} textAnchor="middle" data-count={p.count} paintOrder="stroke" strokeWidth="4" strokeLinejoin="round" className="fill-foreground stroke-background text-[11px] font-semibold">{p.count}</text>
+            </g>
           ))}
-          {points.filter((_, i) => (points.length - 1 - i) % 7 === 0).map((p, i, arr) => (
-            <text key={p.day} x={i === arr.length - 1 ? p.x - 4 : p.x} y={H - 2} textAnchor={i === arr.length - 1 ? "end" : "middle"} className="fill-muted-foreground text-[9px]">
-              {new Date(p.day + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          {points.map((p, i) => (n - 1 - i) % labelEvery === 0 && (
+            <text key={p.day} x={i === n - 1 ? W - 5 : p.x} y={H - 4} textAnchor={i === n - 1 ? "end" : "middle"} data-day={p.day} className="fill-muted-foreground text-[10px]">
+              {p.day === today ? "Today" : dayLabel(p.day)}
             </text>
           ))}
         </svg>
       </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Days run midnight to midnight, Toronto time. Today ({dayLabel(today)}) is still counting.
+        {n < 30 && ` Nothing was recorded before ${dayLabel(series[0].day)}.`}
+        {weekChange === null && " A weekly comparison appears once there are two full weeks."}
+      </p>
     </div>
   );
 }
@@ -548,15 +557,7 @@ export default function AdminPage() {
   const uniqueVisitors = browserVisitors.length;
 
   // Weekly trend for KPI
-  const last7Views = dailyViews.filter(d => {
-    const diff = (Date.now() - new Date(d.day + "T12:00:00").getTime()) / 86400000;
-    return diff <= 7;
-  }).reduce((s, d) => s + d.count, 0);
-  const prev7Views = dailyViews.filter(d => {
-    const diff = (Date.now() - new Date(d.day + "T12:00:00").getTime()) / 86400000;
-    return diff > 7 && diff <= 14;
-  }).reduce((s, d) => s + d.count, 0);
-  const viewsTrend = prev7Views > 0 ? Math.round(((last7Views - prev7Views) / prev7Views) * 100) : 0;
+  const viewsTrend = trafficSeries(dailyViews).weekChange ?? undefined;
 
   // Event breakdown
   const eventCounts: Record<string, number> = {};
@@ -690,14 +691,14 @@ export default function AdminPage() {
         {activeKpi === "views" && (
           <Section title="Daily Page Views" subtitle="Last 7 days breakdown">
             {(() => {
-              const last7 = dailyViews
+              const last7 = [...dailyViews]
                 .sort((a, b) => b.day.localeCompare(a.day))
                 .slice(0, 7);
               return last7.length > 0 ? (
                 <div className="space-y-1.5">
                   {last7.map((d) => (
                     <div key={d.day} className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-muted/10">
-                      <span className="text-sm text-foreground">{new Date(d.day + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</span>
+                      <span className="text-sm text-foreground">{dayLabel(d.day, true)}</span>
                       <span className="text-sm font-bold tabular-nums text-foreground">{d.count.toLocaleString()}</span>
                     </div>
                   ))}
@@ -840,7 +841,7 @@ export default function AdminPage() {
         </Section>
 
         {/* Traffic trend */}
-        <Section title="Traffic Trend" subtitle="30-day page views with weekly comparison">
+        <Section title="Traffic Trend" subtitle="Page views per day, last 30 days. Bots and your own visits left out.">
           <TrafficChart data={dailyViews} />
         </Section>
 
@@ -896,6 +897,7 @@ export default function AdminPage() {
 
           {/* Bot vs Real */}
           <Section title="Traffic Quality" subtitle="Real users vs bots, 30 days">
+            {botHits + realHits === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">No traffic data yet</p> : <>
             <div className="flex items-center gap-6 mb-4">
               <div>
                 <p className="text-2xl font-bold tabular-nums text-foreground">{(100 - botPct)}%</p>
@@ -916,6 +918,7 @@ export default function AdminPage() {
                 <p className="text-[11px] text-muted-foreground">Bots</p>
               </div>
             </div>
+            </>}
           </Section>
 
           {/* Countries — donut */}

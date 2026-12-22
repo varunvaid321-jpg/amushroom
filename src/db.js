@@ -698,15 +698,31 @@ async function getTopSpecies(days = 30) {
   return result.rows.map(r => ({ species: r.species, count: Number(r.count) }));
 }
 
+// Calendar day in Toronto (the owner's time zone) for a stored UTC time. Accepts "2026-12-22T05" or longer.
+const TORONTO_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' });
+function torontoDay(utc) {
+  return TORONTO_DAY.format(new Date(`${String(utc).slice(0, 13).replace(' ', 'T')}:00:00Z`));
+}
+
+// Page views per Toronto day, without bots or internal visits (same rules as Feature Usage).
+// Grouped by UTC hour in SQL, because SQLite has no time zones; Toronto is always a whole number of hours from UTC.
 async function getPageViewsByDay(days = 30) {
   await refreshInternal();
+  const span = Math.min(Math.max(Math.abs(Number(days)) || 30, 1), 365);
   const result = await client.execute({
-    sql: `SELECT date(created_at) AS day, COUNT(*) AS count FROM analytics_events
+    sql: `SELECT substr(created_at, 1, 13) AS hour, user_agent, COUNT(*) AS count FROM analytics_events
           WHERE event = 'page_view' AND ${REAL_EVENT()} AND created_at >= date('now', ? || ' days')
-          GROUP BY day ORDER BY day`,
-    args: [String(-Math.abs(days))]
+          GROUP BY hour, user_agent`,
+    args: [String(-(span + 1))]
   });
-  return result.rows.map(r => ({ day: r.day, count: Number(r.count) }));
+  const firstDay = torontoDay(new Date(Date.now() - (span - 1) * 864e5).toISOString());
+  const byDay = new Map();
+  for (const r of result.rows) {
+    if (BOT_PATTERNS.some(p => p.test(r.user_agent || ''))) continue;
+    const day = torontoDay(r.hour);
+    if (day >= firstDay) byDay.set(day, (byDay.get(day) || 0) + Number(r.count));
+  }
+  return [...byDay].sort(([a], [b]) => a.localeCompare(b)).map(([day, count]) => ({ day, count }));
 }
 
 async function getEventFunnel(days = 30) {
@@ -1632,6 +1648,7 @@ module.exports = {
   getGeoBreakdown,
   getVisitorBreakdown,
   getPageViewsByDay,
+  torontoDay,
   getEventFunnel,
   getFeatureUsage,
   featureName,
