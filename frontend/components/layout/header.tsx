@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -25,6 +25,7 @@ function greetingName(name?: string | null, email?: string | null): string {
   return part.length <= 18 ? part : part.slice(0, 17) + "…";
 }
 import { canShowUpgradeCTA } from "@/lib/app-review-policy";
+import { nativePlatform } from "@/lib/platform";
 
 export function Header() {
   const { user, isAdmin, loading, logout, openAuthModal } = useAuth();
@@ -35,6 +36,24 @@ export function Header() {
   const isHome = pathname === "/";
   const isPro = user?.tier === "pro" || user?.tier === "pro_lifetime";
   const showUpgrade = !!user && !isPro && canShowUpgradeCTA();
+
+  // Android's Back button: close what is open, else go back a page, else leave the app.
+  const openRef = useRef(false);
+  openRef.current = menuOpen || feedbackOpen;
+  useEffect(() => {
+    if (nativePlatform() !== "android") return;
+    let remove: (() => void) | undefined;
+    let gone = false;
+    import("@capacitor/app").then(async ({ App }) => {
+      const handle = await App.addListener("backButton", ({ canGoBack }) => {
+        if (openRef.current) { setMenuOpen(false); setFeedbackOpen(false); }
+        else if (canGoBack) window.history.back();
+        else App.exitApp();
+      });
+      if (gone) handle.remove(); else remove = () => handle.remove();
+    });
+    return () => { gone = true; remove?.(); };
+  }, []);
 
   function navTo(hash: string) {
     setMenuOpen(false);

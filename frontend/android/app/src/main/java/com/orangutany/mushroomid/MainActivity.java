@@ -1,7 +1,9 @@
 package com.orangutany.mushroomid;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -10,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(GoogleSignInPlugin.class);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        // The site is always dark, so keep the status and navigation bar icons light.
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
     }
 }
