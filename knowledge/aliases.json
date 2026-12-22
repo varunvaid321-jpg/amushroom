@@ -1,0 +1,23 @@
+{
+ "_note": "Look-alike display names mapped to a guide taxon id or an 'ext:' key in external-hazards.json. Added only on an exact scientific- or common-name match; status: proposed by Daffy, awaiting Doof review.",
+ "Agrocybe pediades (Common Fieldcap)": "agrocybe-pediades",
+ "Entoloma sinuatum (Livid Pinkgill)": "entoloma-sinuatum",
+ "Pear-shaped Puffball (Apioperdon pyriforme)": "lycoperdon-pyriforme",
+ "Phallus impudicus (Common Stinkhorn)": "phallus-impudicus",
+ "Russula emetica (The Sickener)": "russula-emetica",
+ "Russula virescens (Green-Cracked Russula)": "russula-virescens",
+ "Suillus granulatus (Weeping Bolete)": "suillus-granulatus",
+ "Suillus luteus (Slippery Jack)": "suillus-luteus",
+ "Tylopilus felleus (Bitter Bolete)": "tylopilus-felleus",
+ "Xeromphalina campanella": "xeromphalina-campanella",
+ "Western Destroying Angel (Amanita ocreata)": "ext:amanita-ocreata",
+ "Eastern North American Destroying Angel (Amanita bisporigera)": "ext:amanita-bisporigera",
+ "Smith's Amanita (Amanita smithiana)": "ext:amanita-smithiana",
+ "Clitocybe rivulosa (Fool's Funnel)": "ext:clitocybe-rivulosa",
+ "Fool's Funnel (Clitocybe rivulosa)": "ext:clitocybe-rivulosa",
+ "Inocybe geophylla": "ext:inocybe-geophylla",
+ "White Fibrecap (Inocybe geophylla)": "ext:inocybe-geophylla",
+ "Lilac Fibrecap (Inocybe geophylla var. lilacina)": "ext:inocybe-geophylla",
+ "Torn Fibrecap (Inocybe rimosa)": "ext:inocybe-rimosa",
+ "Ghost Fungus (Omphalotus nidiformis)": "ext:omphalotus-nidiformis"
+}

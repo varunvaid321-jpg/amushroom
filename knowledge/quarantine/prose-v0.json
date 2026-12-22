@@ -1,0 +1,2846 @@
+{
+ "schema": "orangutany.knowledge.prose",
+ "note": "UNREVIEWED legacy guide prose. Never consumed by the app.",
+ "source": {
+  "repo": "orangutany-seo",
+  "sha": "03d63c01643439eeae1ccf3812f623cefa1d316a",
+  "files": [
+   "data/species",
+   "lib/types.ts"
+  ]
+ },
+ "rows": [
+  {
+   "ref": "agaricus-arvensis#0",
+   "text": "The critical look-alike to learn. Similar size and white appearance, but stains a harsh chrome-yellow at the cap edge and especially at the stem base when cut or rubbed. The definitive test is the smell: Yellow Stainer has an unpleasant chemical, ink, or phenol odor — completely different from the sweet anise of Horse Mushroom. Causes significant gastrointestinal distress in most people.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agaricus-arvensis#1",
+   "text": "The most dangerous possible confusion. Young Amanita phalloides can look superficially like a white Agaricus, but critical differences include: a volval sac (cup) at the stem base, a white spore print (not brown), white gills that stay white, and no anise smell. Always dig up the entire stem base to check for a volva. Deadly — one cap can kill.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agaricus-arvensis#2",
+   "text": "The classic 'button mushroom' of fields and pastures. Smaller than Horse Mushroom (cap 5–10 cm), with a thinner single ring and no anise smell. Gills start bright pink rather than pale pink. Both are excellent edibles — the main reason to tell them apart is that positive identification of either species rules out Yellow Stainer.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "agaricus-bisporus#0",
+   "text": "Young white buttons of A. bisporus in the wild could theoretically be confused with young Death Caps, though their habitats rarely overlap. Key differences: Death Cap gills are WHITE and remain white. A. bisporus gills are PINK to brown. Death Cap has a sac-like volva at the stem base; A. bisporus does not. This confusion is mainly a risk for people foraging wild Agaricus species, not for those buying cultivated mushrooms.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agaricus-bisporus#1",
+   "text": "Very closely related and nearly identical in the field. A. campestris typically has a thinner, more fragile ring, slightly smaller stature, and 4-spored basidia (vs. 2-spored in A. bisporus). The practical distinction matters little for foragers since both are edible. Microscopic spore analysis is needed for definitive separation.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "agaricus-bisporus#2",
+   "text": "Looks similar in the button stage. The critical test: cut the base of the stem or scratch the cap surface. If it stains bright chrome yellow and emits a strong chemical, ink-like (phenolic) smell, it is A. xanthodermus. Causes unpleasant gastrointestinal symptoms. A. bisporus does not stain yellow and smells pleasantly mushroomy.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agaricus-campestris#0",
+   "text": "The critical confusion. Young Death Caps look almost identical to young Field Mushrooms — both are white and button-shaped. Key differences: Death Cap gills are WHITE and stay white. Field Mushroom gills are PINK turning brown. Death Cap has a sac-like volva (cup) at the stem base — dig it up to check. Death Cap often grows near oaks and other trees, not in open pastures. Getting this wrong is fatal.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agaricus-campestris#1",
+   "text": "Looks very similar — same white cap, same habitat. The giveaway: cut the base of the stem or scratch the cap surface. If it stains bright chrome yellow and smells like ink or chemicals (phenol), it's Agaricus xanthodermus. Causes nasty gastrointestinal distress. Field Mushrooms don't stain yellow and smell pleasantly mushroomy.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agaricus-campestris#2",
+   "text": "Grows in similar grassy habitats and looks like a white Field Mushroom at first glance. Key difference: its gills start WHITE (not pink) and slowly turn pinkish, then brown. The spore print is white to pale cream, not dark brown. Some people eat it, but it's been confused with deadly species and is best avoided.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "agaricus-xanthodermus#0",
+   "text": "Also stains slightly yellowish, but the color is a dull ochre-yellow, not the intense chrome-yellow of the Yellow Stainer. Crucially, the Horse Mushroom smells of anise (aniseed) — a pleasant, sweet smell — not chemicals. The base of the stem does not turn chrome-yellow when cut. Edible and excellent.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "agaricus-xanthodermus#1",
+   "text": "No yellow staining whatsoever — flesh stays white when cut or scratched. Pleasant, classic mushroomy smell. Typically smaller (cap 3–10 cm), with a thinner, more fragile ring. Grows in pastures grazed by horses or cattle rather than gardens. Edible and delicious.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "agaricus-xanthodermus#2",
+   "text": "The cultivated supermarket mushroom. No yellow staining. Mild, pleasant smell. In the wild it's rarely encountered because it's almost entirely a commercially grown species. If you're finding white Agaricus mushrooms in your garden, assume Yellow Stainer until proven otherwise.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agrocybe-pediades#0",
+   "text": "Larger (3-8 cm cap), paler cream to buff, with a distinct membranous ring on the stem. Prefers wood chips, gardens and woodland edges in spring and early summer.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agrocybe-pediades#1",
+   "text": "Deadly. Grows on wood, not in open grass, has a rusty-brown spore print and usually a ring on the stem. Contains amatoxins, the same toxins as the death cap.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agrocybe-pediades#2",
+   "text": "The classic lawnmower's mushroom. Cap brown and hygrophanous, drying in bands; gills mottled dark brown to black; spore print dark purple-brown to black.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agrocybe-pediades#3",
+   "text": "Very fragile, with a conical cap and rusty-brown spore print. Some, such as Conocybe rugosa (Pholiotina rugosa), contain deadly amatoxins. Microscopy is often needed to separate them.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agrocybe-praecox#0",
+   "text": "DEADLY. Much smaller and more fragile than A. praecox, with a rusty cinnamon spore print (not dark brown). The stem is very thin (1-3 mm) compared to the sturdier A. praecox stem. Both can grow in lawns and wood chip beds. Always take a spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "agrocybe-praecox#1",
+   "text": "Very similar, also edible. Slightly smaller, lacks the ring on the stem, and tends to fruit in open grasslands rather than wood chip beds. Spore print is brown. Distinguished mainly by the absence of a ring and the grassland habitat preference.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "agrocybe-praecox#2",
+   "text": "Many Inocybe species are toxic, containing muscarine. They can overlap in size and habitat with A. praecox. Distinguished by the earthy to spermatic odor (not mealy), radially fibrous cap texture, and brown to tobacco-brown spore print. Inocybe caps often have a distinctly fibrillose or cracked surface.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-caesarea#0",
+   "text": "This is the critical confusion. Both have orange-red caps and emerge from a white egg. The dead giveaway: Fly Agaric has WHITE gills and a WHITE stem, while Caesar's has YELLOW gills and a YELLOW stem. Fly Agaric also usually has white wart-like spots on the cap (though rain can wash them off). Fly Agaric is toxic.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-caesarea#1",
+   "text": "The North American counterpart. Very similar in appearance with an orange-red cap and yellow gills. Generally considered edible, but the cap tends to be deeper red and more striated at the margin. Found in eastern North America, not in Europe. If you're in the Americas, this is likely what you have.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-caesarea#2",
+   "text": "The egg stage of Caesar's Mushroom can be confused with the egg stage of the Death Cap — both emerge from a white universal veil. Never eat an Amanita egg unless you can clearly see yellow gills inside when you slice it open. Death Cap eggs reveal white-green gills. This confusion has killed people.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-citrina#0",
+   "text": "The critical confusion. Death Cap has a smooth cap (without large veil patches), a sack-like volva at the base (not a rimmed bulb), and smells faintly sweet or honey-like, not like raw potatoes. If in any doubt, do not eat it.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-citrina#1",
+   "text": "Pure white all over, with a shaggy stem, sack-like volva, and no potato smell. Deadly poisonous. White forms of Amanita citrina can overlap in appearance, so always check the volva shape and odor.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-citrina#2",
+   "text": "Pinkish-brown cap with grayish veil patches. All damaged flesh turns distinctly pink to red. No potato odor. Edible when cooked, but confusion with the False Death Cap is more of a missed-meal risk than a safety risk.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-fulva#0",
+   "text": "THE critical look-alike. The Death Cap HAS A RING on its stem — grisettes do not. Death Cap also tends to have a greenish-yellow to olive cap (though it can be pale or white), non-striate cap margin, and a more bulbous base. Contains amatoxins and is responsible for over 90% of mushroom fatality deaths worldwide. If in doubt, DO NOT EAT.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-fulva#1",
+   "text": "Very similar to A. fulva but brighter orange, with a more vivid orange stem coloring and often a more robust build. Also edible when cooked. Some mycologists consider it a color variant rather than a fully distinct species. Same ringless stem and striate cap margin — the grisette features are the same.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-fulva#2",
+   "text": "The gray version of the grisette group. Cap is gray to lead-gray instead of tawny-orange. Otherwise identical in structure: striate margin, no ring, white volval sac. Edible when cooked, same safety considerations as A. fulva.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-gemmata#0",
+   "text": "Caesar's Mushroom has an orange (not yellow) cap, yellow gills and stem, and a prominent white sack-like volva. Jewelled Amanita has white gills, white stem, and a less conspicuous volva. Range overlap occurs in southern Europe.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-gemmata#1",
+   "text": "The classic red-and-white toadstool. Color is the obvious difference, but yellow-capped varieties of Fly Agaric (var. formosa) can look very similar to Jewelled Amanita. Fly Agaric is typically larger with a more robust stem and layered volva remnants at the base.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-gemmata#2",
+   "text": "Brown to tan cap rather than yellow. Warts tend to be more regularly arranged. Has a distinctly rimmed, collar-like volva. Contains the same class of toxins but usually in higher concentrations.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-gemmata#3",
+   "text": "Pinkish-brown cap with greyish warts. The key tell: all damaged flesh turns pink to reddish. Jewelled Amanita does not blush. The Blusher is edible when cooked, making correct distinction important for foragers.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-jacksonii#0",
+   "text": "The European counterpart. Very similar in appearance with red-orange cap, yellow gills, and white volva. Distinguished primarily by geography (A. caesarea is European, A. jacksonii is North American) and subtle spore differences. Both are excellent edibles.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-jacksonii#1",
+   "text": "Also has a red cap but is covered in white wart-like patches (remnants of universal veil). Has WHITE gills, not yellow. Has a prominent ring (annulus) on the stem. Stem is white, not yellow. Toxic. The white gills and white stem versus yellow gills and yellow stem is the most reliable field distinction.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-jacksonii#2",
+   "text": "Greenish to yellowish cap (not red). White gills, white stem, white ring. Contains deadly amatoxins. The color differences are significant, but the key safety rule is: if the gills are white, do not eat it as a presumed Caesar's mushroom.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-muscaria#0",
+   "text": "Smooth orange cap (no white spots), bright yellow gills and stem. Hatches from a large white egg. If the gills are yellow, it's not a Fly Agaric.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-muscaria#1",
+   "text": "More dangerous than the Fly Agaric. Brown cap with white warts instead of red. Same general shape. Contains higher concentrations of the same toxins. If the cap is brown, be extra cautious.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-muscaria#2",
+   "text": "Eastern North American species. Yellow-orange cap with yellowish warts instead of white. Smaller overall. Toxicity is poorly understood — avoid it.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-novinupta#0",
+   "text": "The most dangerous confusion and the reason most experts advise against eating the Blushing Bride. Both are white Amanitas fruiting under oaks in California during winter. The critical difference: the Destroying Angel does NOT blush pink when cut. It also has a prominent sac-like volva at the base (not a collar) and lacks warts on the cap. If the flesh stays white when you cut it, put it down immediately. Amanita ocreata is responsible for most mushroom poisoning deaths in California.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-novinupta#1",
+   "text": "The European and eastern North American counterpart. The Blusher has a darker reddish-brown to vinaceous cap from the start, while the Blushing Bride begins white. The Blusher is taller and less stocky, with greyer warts. Their ranges do not overlap: rubescens in Europe and eastern North America, novinupta in the west. Both blush pink when cut.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-novinupta#2",
+   "text": "Brown cap with pure white, evenly spaced warts. The critical difference: does NOT blush pink when cut. Has a distinct collar-like volva with a rim. Contains ibotenic acid and muscimol, causing serious neurological poisoning. If the flesh stays white, do not eat it.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-pantherina#0",
+   "text": "The most dangerous confusion. The Blusher has a pinkish-brown cap with grayish or pinkish warts (not pure white). Critically, all damaged flesh turns pink to reddish. If you scratch the stem or cap and it stays white, suspect Panther Cap.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-pantherina#1",
+   "text": "Similar brown cap with grayish warts, but the warts are gray rather than pure white, the volva is less distinctly rimmed, and the flesh does not cause toxic reactions. Often grows in the same habitats.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-pantherina#2",
+   "text": "Classic red cap with white warts is usually obvious, but faded or rain-washed Fly Agaric specimens can appear orange-brown and overlap with Panther Cap. Fly Agaric has a shaggy, multi-layered volva rather than a rimmed collar.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-phalloides#0",
+   "text": "Both have a volva at the base, but the Straw Mushroom has pinkish-brown spores (not white), a darker grayish-brown cap, and gills that turn pink with age. This confusion has killed Southeast Asian immigrants foraging in the US and Australia.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-phalloides#1",
+   "text": "The most commonly eaten poisonous mushroom in North America (causes severe GI distress but is rarely fatal). Much larger than the Death Cap, with a shaggy scaly cap and green spore print. Grows in lawns and open grass, not in woodland. No volva at the base.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-phalloides#2",
+   "text": "Key differences: Field Mushrooms have pink-to-brown gills (never white), a chocolate-brown spore print, and no volva at the base. If the gills are white and there's a sac at the base, you may be holding a Death Cap.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-rubescens#0",
+   "text": "The most dangerous confusion. Panther Cap has pure white warts arranged more evenly on a brown cap, and the flesh does NOT turn pink when cut. The volva at the base forms a distinct rim or collar. Contains ibotenic acid and muscimol, causing serious poisoning. If the flesh stays white when you cut it, do not eat it.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-rubescens#1",
+   "text": "Very similar overall shape and size. The key difference: Grey Spotted Amanita has a greyer cap and does NOT blush pink when cut. The warts are greyer and more angular. Generally considered inedible. Always do the cut test before committing to an identification.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "amanita-rubescens#2",
+   "text": "Smaller and paler, with a yellow to ochre cap and white warts. Does not blush pink. The ring is fragile and often disappears early. Considered mildly toxic. Typically found under conifers rather than broadleaf trees.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-rubescens#3",
+   "text": "The western North American counterpart. Blushing Bride starts white and develops pink tones, while the Blusher has a reddish-brown cap from the start. Blushing Bride is stockier with paler warts. Ranges do not overlap: novinupta in western North America, rubescens in Europe and the east. Both blush pink when cut.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-virosa#0",
+   "text": "The most dangerous confusion. Field Mushrooms have pink gills when young that turn chocolate brown with age — the Destroying Angel's gills stay white forever. Field Mushrooms also lack a volva at the base and have a pleasant mushroomy smell. Always check gill color and dig up the base.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-virosa#1",
+   "text": "Essentially the American counterpart of Amanita virosa — equally deadly. Almost identical in appearance. Distinguished mainly by microscopic spore features (bisporigera has two-spored basidia vs. four-spored). For practical purposes, treat any all-white Amanita with a volva as lethal regardless of which species it is.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "amanita-virosa#2",
+   "text": "A white mushroom that grows in grass and gardens, sometimes confused with both Field Mushrooms and Destroying Angels. Key differences: no volva at the base, gills start white but turn pinkish, and it typically grows in open grassy areas rather than woodland. Some sources list it as edible, but it's caused gastrointestinal issues and is best avoided given the risk of confusion.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "armillaria-mellea#0",
+   "text": "This is the dangerous one. Galerina marginata contains the same amatoxins as death caps and can grow on the same logs as honey fungus. Key differences: Galerina has a brown spore print (honey fungus is white), smaller and thinner overall, grows in small clusters or singly rather than massive clumps, and the ring is fragile and often disappears. Always do a spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "armillaria-mellea#1",
+   "text": "Grows in similar clusters on wood and can overlap in season and habitat. But Pholiota squarrosa has prominent recurved dry scales all over the cap and stem, giving it a shaggy look. Its spore print is brown, not white. The gills start yellowish-green. Not considered safe to eat.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "armillaria-mellea#2",
+   "text": "Very similar to the honey fungus and also edible when cooked. The key difference is right in the name — it lacks a ring on the stem. Cap tends to be smoother with fewer scales. Same clustered growth habit on wood. Previously classified as Armillaria tabescens.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "artomyces-pyxidatus#0",
+   "text": "Grows from the ground, not wood, with a thick white base and pinkish-red branch tips that do not form crowns.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "artomyces-pyxidatus#1",
+   "text": "White to cream, grows on the ground, with frilly, fringed tips rather than crown-shaped cups.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "artomyces-pyxidatus#2",
+   "text": "Grows on wood too, but has tightly upright, parallel branches with pointed yellow tips and a bitter taste; no crowns.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "auricularia-auricula-judae#0",
+   "text": "A dark, gelatinous fungus that also grows on dead hardwood branches. Key differences: E. glandulosa is more irregularly blob-shaped rather than distinctly ear-shaped, has a rougher, more warty surface with visible glandular dots, and is darker (nearly black). Both are harmless, but E. glandulosa is not typically eaten.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "auricularia-auricula-judae#1",
+   "text": "A bright yellow to orange gelatinous fungus on dead hardwood. The color alone distinguishes it: Wood Ear is brown, Yellow Brain is bright yellow. T. mesenterica also has a more irregular, brain-like folded shape rather than a clean ear form. Edible but flavorless.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "bolbitius-titubans#0",
+   "text": "A similarly fragile, lawn-dwelling mushroom with a conical cap on a thin stem. However, Conocybe apala is white to cream-colored (not yellow), lacks the viscid/slimy cap surface, and has a rusty-brown spore print. Found in the same grassy habitats but typically paler and drier in appearance.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "bolbitius-titubans#1",
+   "text": "A dangerously toxic small brown mushroom found in lawns and wood chips. Much darker brown than the bright yellow Bolbitius, with a small but distinct ring on the stem. Contains amatoxins (same as death cap). Bolbitius titubans never has a ring and is bright yellow when fresh — but old, faded Bolbitius specimens could be confused with Conocybe if not carefully examined.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "bolbitius-titubans#2",
+   "text": "Another bright yellow mushroom, but found exclusively in potted plants and greenhouses — not in outdoor pastures. Has a scaly or granular cap surface (not smooth and slimy), white spore print (not rusty brown), and a ring on the stem. Much more persistent than Bolbitius, lasting several days.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "bolbitius-titubans#3",
+   "text": "A small, delicate mushroom that also appears overnight in lawns and grassland. However, it is grey-brown (not yellow), with a deeply pleated cap and black spore print. Shares the same ephemeral habit — appearing at dawn and collapsing by afternoon — but the color difference is unmistakable.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "boletus-edulis#0",
+   "text": "The classic porcini impostor. Looks almost identical at first glance — brown cap, bulbous stem, pore surface. But the net pattern on the stem is darker (brownish, not white), the pores turn pinkish with age, and one tiny taste will tell you everything: it's intensely bitter. A single piece can ruin an entire pot of risotto.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "boletus-edulis#1",
+   "text": "Actually edible and delicious — just paler. Found in western North America under ponderosa pine and Engelmann spruce. Cap is whitish to pale gray instead of brown. If you find one, congratulations — it's a great eat, just a different species.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "boletus-edulis#2",
+   "text": "Another edible look-alike, common in European pine forests. Dark chestnut-brown cap, but the stem lacks the white net pattern of true porcini. The pore surface bruises blue-green when pressed — porcini pores don't. Smaller overall, with thinner flesh.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "boletus-pinophilus#0",
+   "text": "Very closely related and culinarily equivalent. B. edulis has a lighter brown cap (not reddish-brown), is more commonly associated with spruce, oak, and beech (though also found with pine), and has a paler, more uniformly brown cap compared to the deep maroon of B. pinophilus. Both are choice edibles. The practical distinction is academic for the kitchen.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "boletus-pinophilus#1",
+   "text": "Can superficially resemble a porcini-type bolete with a brown cap and reticulated stem. Key differences: the pore surface is pinkish (not white or olive-yellow), the stem reticulation is dark brown and coarse (vs. fine and pale in Boletus), and the flesh is intensely bitter. A tiny taste of the pore surface instantly reveals the bitterness. One Tylopilus can ruin an entire pot of porcini.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "boletus-pinophilus#2",
+   "text": "A toxic bolete with a pale grayish-white cap (not dark reddish-brown), blood-red pore surface, and red reticulation on the stem. Bruises blue instantly. Found under oaks on chalky soils, not under pines on acidic soils. The red pores and blue bruising immediately distinguish it from B. pinophilus.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "boletus-reticulatus#0",
+   "text": "Very similar and equally edible. B. edulis has a slightly sticky or greasy cap surface (not dry and velvety), tends to be darker brown, and typically fruits later in autumn. The reticulation on the stem is usually less extensive. Both are premier edibles, so confusion between them is harmless.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "boletus-reticulatus#1",
+   "text": "Similar shape and brown cap but has pink to pinkish-brown pores (not white to yellow-green) and a brown reticulation on the stem (not white). Extremely bitter taste. One tiny nibble of the flesh reveals the bitter flavor instantly. Not toxic but ruins any dish it touches.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "boletus-reticulatus#2",
+   "text": "Pale whitish cap but with vivid red pores and a red-orange reticulation on a swollen yellow and red stem. Flesh bruises blue when cut. Causes severe GI distress. The red pores and blue bruising are unmistakable warning signs.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "calocybe-gambosa#0",
+   "text": "TOXIC. Fruits at a similar time in spring and can grow in similar habitats. Key differences: Inocybe erubescens has a fibrous, radially cracked cap (not smooth), gills that start white but turn olive-brown, a spermatic rather than mealy smell, and flesh that stains reddish. Contains muscarine.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "calocybe-gambosa#1",
+   "text": "Also white with a strong mealy smell, making confusion possible. Key differences: Clitopilus has decurrent (running down the stem) gills that turn pinkish with spore maturity, and a pink spore print rather than white. Actually edible but the resemblance to toxic white species makes it risky for beginners.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "calvatia-gigantea#0",
+   "text": "The dangerous one to watch for. Earthballs are smaller (5–12 cm), have a thick, tough, yellowish-brown skin with a rough warty texture, and the inside is purplish-black even when young — not white. If you slice it open and see anything other than pure white, put it down. Earthballs cause vomiting and gastrointestinal distress.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "calvatia-gigantea#1",
+   "text": "Much smaller — golf ball to tennis ball sized. Covered in tiny spines or bumps that rub off. Has a visible stem-like base. Also edible when the interior is white, so this is a friendly look-alike. The key difference is simply size — Giant Puffballs dwarf these.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "calvatia-gigantea#2",
+   "text": "A close relative that's also edible when young. Slightly smaller, more pear-shaped, and develops a purple-tinged interior as spores mature (vs. olive-brown in Giant Puffball). Often found in similar habitats. Not dangerous — just a different species.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "cantharellus-cibarius#0",
+   "text": "The dangerous one. Grows in clusters on wood or buried roots (chanterelles grow singly from soil). Has TRUE sharp, blade-like gills — not blunt ridges. Deeper orange color. The gills glow faintly green in total darkness (bioluminescent). Will make you violently ill but isn't lethal.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cantharellus-cibarius#1",
+   "text": "Much more common mix-up than Jack O'Lantern. Has true forked gills (thin and blade-like, not blunt ridges). Cap is more orange-brown and often has a slightly fuzzy or felt-like surface. Thinner flesh. Grows on decaying wood and wood chips. Do not eat: sources disagree on its safety and it causes GI upset in some people.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "cantharellus-cibarius#2",
+   "text": "Vase-shaped like a chanterelle but covered in coarse, shaggy scales on the cap surface. Much larger overall. The inside is hollow. Found mainly in western North America under conifers. Can cause significant GI distress — not considered edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "cantharellus-cinnabarinus#0",
+   "text": "Much larger (up to 12 cm), golden yellow rather than red-pink. The color difference is obvious in person. Both are excellent edibles with false gills, so confusion between them is harmless.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "cantharellus-cinnabarinus#1",
+   "text": "Similar red color but has true blade-like gills, not false ridges. Cap is smooth and waxy rather than dry. Grows in grassy areas and meadows rather than deep forest. Not harmful but not particularly flavorful.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cantharellus-formosus#0",
+   "text": "The most dangerous chanterelle look-alike. Jack O'Lanterns have TRUE gills — thin, blade-like, closely spaced — not the blunt, forking ridges of chanterelles. They grow in dense clusters on wood (stumps, buried roots), not singly from soil. The flesh is orange throughout (chanterelle flesh is pale inside). Bioluminescent — the gills glow faint green in total darkness. Causes severe gastrointestinal distress but is not lethal.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cantharellus-formosus#1",
+   "text": "Thinner-fleshed and more orange than golden. Has TRUE gills that are thin, crowded, and forking — not the blunt waxy ridges of real chanterelles. Cap surface is often finely fuzzy or velvety. Lacks the fruity apricot scent. Grows on decaying wood and woody debris, not mycorrhizally from soil. Do not eat: sources disagree on its safety and it causes GI upset in some people.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "cantharellus-formosus#2",
+   "text": "The European counterpart — extremely similar and historically confused with C. formosus before molecular work separated them. C. cibarius is primarily European and associates with hardwoods (beech, oak, birch) rather than Pacific conifers. In practice, if you're foraging in the Pacific Northwest, you almost certainly have C. formosus, not C. cibarius. Both are excellent edibles.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "cerioporus-squamosus#0",
+   "text": "Bright orange-yellow shelves with no scales — impossible to confuse once you know both. Laetiporus has tiny pores and a much more vivid color. No watermelon smell.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cerioporus-squamosus#1",
+   "text": "Grows as a large rosette of many small, overlapping gray-brown caps at the base of oaks. No feather-like scales. Much smaller individual lobes. Different texture and smell.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cerioporus-squamosus#2",
+   "text": "Smooth, white to gray-brown brackets exclusively on birch trees. No scales, no stem, much smoother surface. Not edible — tough and bitter.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "chlorociboria-aeruginascens#0",
+   "text": "An extremely similar sister species that can only be reliably distinguished by microscopic spore measurements. C. aeruginosa has slightly larger spores. Both produce the same blue-green staining. The two species are often lumped together in field identifications.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "chlorociboria-aeruginascens#1",
+   "text": "Various blue-stain fungi can discolor wood blue-gray, but the color is duller and grayish rather than the vivid turquoise of Chlorociboria. Blue-stain fungi primarily affect conifers (especially pine), while Chlorociboria prefers hardwoods.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "chlorophyllum-molybdites#0",
+   "text": "Very similar in size and appearance, but has a WHITE spore print (never green). The stem of M. procera typically has a snakeskin-like pattern of brown scales below the ring, which C. molybdites lacks. Always take a spore print to distinguish them.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "chlorophyllum-molybdites#1",
+   "text": "Can cause stomach upset in some people. Very similar shape, but has a WHITE spore print and the flesh stains orange-red when cut. C. molybdites flesh does not turn reddish. Spore print color remains the definitive test.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "chlorophyllum-molybdites#2",
+   "text": "Also grows in lawns. Much smaller (5-10 cm cap), with pink to chocolate-brown gills (never green), and a dark brown spore print. Lacks the scaly cap pattern of Chlorophyllum.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "chlorophyllum-rhacodes#0",
+   "text": "The most dangerous look-alike and the #1 cause of mushroom poisonings in North America. Nearly identical when young. Key difference: its spore print is greenish (vs. white for the Shaggy Parasol), and mature gills develop a green tint. Does NOT bruise orange-red when cut. Always do a spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "chlorophyllum-rhacodes#1",
+   "text": "A prized edible that's taller and more slender. Its stem has a distinctive snakeskin pattern of brown zigzag bands — the Shaggy Parasol's stem is smooth. The Parasol's flesh does NOT bruise orange when cut. Cap scales are finer and more neatly arranged.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "chlorophyllum-rhacodes#2",
+   "text": "Toxic Agaricus species that causes GI upset. Superficially similar white-capped mushroom found in the same habitats. Bruises bright chrome yellow at the cap base (not orange-red). Has a strong unpleasant inky or chemical smell, especially when the base is scratched. Gills start pink, turn brown.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "clathrus-ruber#0",
+   "text": "Instead of a lattice cage, devil's fingers produce 4-8 separate tentacle-like arms that spread outward from a central base. Same putrid smell and dark gleba. Also a stinkhorn, also inedible. Both are unmistakable once seen.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "clathrus-ruber#1",
+   "text": "Similar lattice structure but with fewer, thicker arms that are fused at the top, forming a column rather than a sphere. Less vividly colored. Also produces foul-smelling gleba. Found in similar warm-climate habitats.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "clitocybe-dealbata#0",
+   "text": "The most dangerous confusion. Marasmius oreades has a buff to tan cap (not white), a very tough and wiry stem that bends without breaking, and widely spaced gills. The Ivory Funnel has a white cap, a fragile stem, and crowded gills. They can grow side by side in the same fairy ring.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "clitocybe-dealbata#1",
+   "text": "Similar size and white color, but Clitopilus prunulus has pink-tinged gills at maturity, a pink spore print, and a strong mealy smell. It grows in woodland rather than open grass. Edible but easily confused with toxic white Clitocybes.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "clitocybe-dealbata#2",
+   "text": "Extremely similar and possibly the same species; some mycologists treat them as synonyms. Clitocybe rivulosa tends to be slightly larger with a more distinctly funnel-shaped cap. Equally toxic, containing the same muscarine levels.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "clitocybe-nebularis#0",
+   "text": "A dangerous look-alike. Similar in size, stature, and pale coloration, and also grows in deciduous woodland in autumn. The critical difference is the spore print: Entoloma sinuatum has a pink spore print (gills turn pinkish with age), while Clitocybe nebularis has a pale cream print. E. sinuatum also lacks the strong distinctive smell and has sinuate rather than decurrent gills. It causes severe gastrointestinal poisoning.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "clitocybe-nebularis#1",
+   "text": "Much smaller (cap 2–6 cm vs. 6–20 cm), white rather than gray, and found in grassland rather than woodland. Despite the size difference, both are Clitocybe species with decurrent gills, so beginners sometimes confuse them. Clitocybe dealbata contains muscarine and is genuinely dangerous — causes profuse sweating, salivation, and potentially life-threatening cardiac effects.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "clitocybe-nebularis#2",
+   "text": "Similar size and woodland habitat, and also grows in leaf litter. However, Lepista nuda has distinctive violet to purple tints on the cap, gills, and especially the stem — Clitocybe nebularis is gray with no purple whatsoever. The smell is also different: L. nuda has a more floral, perfume-like scent. Both are edible (with caveats).",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "clitocybe-nuda#0",
+   "text": "Several Cortinarius species have violet to purple coloring and can superficially resemble Blewits. Critical differences: Cortinarius species have rusty brown spore prints (Blewits are pinkish-buff), and young Cortinarius specimens have a cobweb-like cortina (partial veil) connecting the cap margin to the stem. Some Cortinarius are dangerously toxic, including those containing orellanine which causes delayed kidney failure. Always take a spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "clitocybe-nuda#1",
+   "text": "A smaller, thinner-fleshed species with similar violet coloring. Generally considered edible but less substantial. Cap typically under 8 cm, more fragile, with thinner flesh. The distinction is somewhat academic for foragers since both are edible when cooked, but C. sordida is not worth collecting due to its small size.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "clitocybe-nuda#2",
+   "text": "A toxic species that can have a faintly lilac-tinged cap, though it is typically more gray-buff than truly violet. Key differences: Entoloma sinuatum has pink spore print (not pinkish-buff), angular spores under microscopy, and gills that turn pink as spores mature. It causes severe gastrointestinal poisoning. The overall gestalt is different from a Blewit, but beginners should be cautious.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "conocybe-filaris#0",
+   "text": "Also small and brown, also found on wood chips. Critical differences: Psilocybe cyanescens bruises blue, has a wavy cap margin, and produces a dark purple-brown spore print. Conocybe filaris never bruises blue and has a rusty brown spore print. Confusing the two could be fatal.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "conocybe-filaris#1",
+   "text": "Larger (3-8 cm cap), sturdier build, with a more persistent ring and a pale buff to yellowish cap. Grows in similar lawn and garden habitats but is significantly more robust. Spore print is dark brown, not rusty cinnamon.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "conocybe-filaris#2",
+   "text": "Also deadly, also has amatoxins and a rusty brown spore print. Galerina typically grows on wood (logs, stumps, chips), while Conocybe filaris prefers soil and lawns. Both should be avoided entirely.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "coprinellus-micaceus#0",
+   "text": "Larger (cap 3–8 cm), smoother, grey to grey-brown without mica-like granules. Grows in similar habitats on buried wood. Contains coprine, which causes severe nausea and vomiting if alcohol is consumed within several days of eating. The grey color and lack of sparkling granules are the key differences.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "coprinellus-micaceus#1",
+   "text": "Much larger (cap 5–15 cm tall), white with shaggy recurved scales. Grows singly or in small groups in lawns and disturbed soil, not typically in dense clusters on stumps. Also deliquesces into black ink but is unmistakable due to its tall, cylindrical, scaly white cap.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "coprinellus-micaceus#2",
+   "text": "Very similar in size and habit, also growing in clusters on dead wood. Distinguished by its more orange-brown cap with coarser, more persistent veil remnants that form a patchy or scaly (rather than granular) surface. Often associated with a conspicuous orange-brown ozonium (felty mycelial mat) on surrounding wood. Edible but not worth collecting.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "coprinellus-micaceus#3",
+   "text": "DEADLY POISONOUS. A critical look-alike that also grows in clusters on dead wood. Smaller, with a brown cap that lacks mica granules and does NOT deliquesce. Has a distinct membranous ring on the stem and a brown (not black) spore print. Contains amatoxins identical to those in the Death Cap. Always check for the ring and spore print color if in any doubt.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "coprinopsis-atramentaria#0",
+   "text": "Taller and more cylindrical with shaggy, upturned white scales covering the cap — looks like a lawyer's wig. Does NOT contain coprine, so it's safe with alcohol. One of the best-known edible mushrooms. If the cap is shaggy and white, it's not the Common Ink Cap.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "coprinopsis-atramentaria#1",
+   "text": "Smaller and more delicate with a tawny-brown cap covered in tiny glistening granules (like mica flakes) when young. Grows in similar clusters on buried wood. Edibility is debated — some sources say it may also cause mild alcohol reactions. If you see sparkly granules, think Mica Cap.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "coprinopsis-atramentaria#2",
+   "text": "Much more fragile and covered in dense white woolly fibers when young, giving it a fuzzy appearance. Grows singly or in small groups on wood chips and compost. Deliquesces rapidly — often gone within hours of appearing. If it looks furry, it's the Hare's Foot.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "coprinus-comatus#0",
+   "text": "Also deliquesces into ink, but the cap is smooth and gray-brown — no shaggy scales. Shorter and stubbier overall. The big danger: it causes violent nausea and heart palpitations if you drink alcohol within several days of eating it (contains coprine, which blocks alcohol metabolism like Antabuse).",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "coprinus-comatus#1",
+   "text": "The most commonly eaten poisonous mushroom in North America. Has a similar white, scaly appearance when young but the cap flattens out into a broad parasol shape (Shaggy Mane stays cylindrical). Key tell: the spore print is green, and mature gills develop a greenish tint. Causes severe gastrointestinal distress.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "coprinus-comatus#2",
+   "text": "Has a similar tall, elongated shape with patches on the cap, but the patches are white on a dark brown-black background (the inverse of Shaggy Mane's pattern). Smells unpleasant. Not considered edible and causes gastrointestinal upset.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "coprinus-picaceus#0",
+   "text": "Much more common, lacks the white patches. Cap is uniformly gray-brown. Grows in clusters at the base of stumps, not singly in beech litter. Contains coprine, which causes illness when combined with alcohol.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "coprinus-picaceus#1",
+   "text": "Edible (before deliquescence). Has a white cap with shaggy, upturned scales rather than black with white patches. Grows in lawns and disturbed ground, not in beech woods. Much larger and more robust.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "coprinus-picaceus#2",
+   "text": "Smaller, orange-brown cap, grows on decaying wood indoors and outdoors. Lacks the dramatic black-and-white pattern. Found in damper environments, often on rotting timber in buildings.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cordyceps-militaris#0",
+   "text": "Very similar in appearance but typically associated with moth pupae in North American coniferous forests. Slightly paler orange. Reliable distinction requires microscopic examination of spore morphology.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cordyceps-militaris#1",
+   "text": "Some small orange club fungi could be confused at a glance. Key difference: Clavulinopsis species grow from soil or leaf litter with no insect attachment at the base. Excavate the base of a suspected Cordyceps, and you should find the mummified host insect.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-orellanus#0",
+   "text": "Equally deadly cousin. Cortinarius rubellus has a more pointed, conical cap and grows with conifers (spruce, pine) rather than broadleaf trees. Both contain orellanine, so distinguishing between them is academically interesting but practically irrelevant: avoid both.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-orellanus#1",
+   "text": "Similar warm orange-brown color, but chanterelles have thick forking ridges instead of true gills, a funnel shape, and a fruity apricot aroma. Chanterelles also lack the fibrous cortina veil.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-orellanus#2",
+   "text": "A smaller, more yellowish-brown Cortinarius that is not considered dangerously toxic. Cap is more olive-yellow than reddish-brown. Grows in similar habitats. Still best avoided, as the Cortinarius genus is notoriously difficult to identify to species level.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-rubellus#0",
+   "text": "The confusion that nearly killed Nicholas Evans. Chanterelles have thick, forking ridges (not true gills), a funnel-shaped cap, and fruity apricot smell. Webcaps have true blade-like gills and a pointed, conical cap. The color overlap is the danger zone.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-rubellus#1",
+   "text": "An equally deadly relative. Cortinarius orellanus has a flatter, more reddish-brown cap with a matte, dry surface and grows with broadleaf trees (especially oak and beech) rather than conifers. Contains the same orellanine toxin.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-rubellus#2",
+   "text": "Grows in clusters on wood (not from soil), has a white spore print, and a prominent ring on the stem. Color can overlap with Webcaps, but the clustered growth on dead wood is distinctive.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-vanduzerensis#0",
+   "text": "DEADLY. Cortinarius rubellus is a slender, dry, orange-brown to tawny European species that lacks the slimy cap and violet stem of C. vanduzerensis. Contains orellanine, causing irreversible kidney failure. Found primarily in Europe under conifers — extremely rare in the Pacific Northwest. Much smaller and drier than C. vanduzerensis.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-vanduzerensis#1",
+   "text": "DEADLY. Another orellanine-containing species. Dry, fibrillose orange-brown cap with no slime layer. Yellow to orange gills, no violet on the stem. Strictly European, associated with broadleaf trees (especially oak and beech). Unlikely to be encountered in the Pacific Northwest.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-vanduzerensis#2",
+   "text": "A similar slimy-capped Pacific Northwest Cortinarius that also has violet tones on the stem. Distinguished by its paler, more yellowish-brown cap, more slender stature, and association with different microhabitats. Expert-level microscopy may be needed for certain specimens.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cortinarius-vanduzerensis#3",
+   "text": "A European species with a bluish-violet slimy cap and violet stem. Distinguished by the overall violet-blue coloration of the cap rather than chestnut-brown. Not found in North America. Sometimes confused in photographs but easily separated by cap color and geography.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "craterellus-cornucopioides#0",
+   "text": "Similar trumpet shape but yellowish-brown cap and distinctive yellow-orange stem. Has visible veins or ridges on the underside rather than the smooth surface of the Black Trumpet. Also edible and delicious — no danger in mixing these up.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "craterellus-cornucopioides#1",
+   "text": "Cup-shaped rather than trumpet-shaped, with a leathery, dark brown to black exterior. Grows on dead hardwood sticks in spring, not from soil. Interior is smooth and black. Not edible. Appears earlier in the season (March–May) than Black Trumpets.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "craterellus-cornucopioides#2",
+   "text": "Very similar dark gray-brown color but has well-defined gill-like ridges on the outer surface rather than a smooth or slightly wrinkled exterior. Cap surface is more scaly. Also edible — sometimes considered the same species complex in older field guides.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "craterellus-tubaeformis#0",
+   "text": "Has true, thin, blade-like gills rather than blunt ridges. Cap is more uniformly orange and often slightly fuzzy. Grows directly on decaying wood. Do not eat: sources disagree on its safety and it causes GI upset in some people.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "cyclocybe-aegerita#0",
+   "text": "DEADLY. Can grow on wood and has a ring on the stem. Key differences: Galerina is much smaller, with a rusty brown spore print (not dark brown), and grows on conifer wood rather than hardwood. It typically appears as scattered individuals, not dense clusters. Contains amatoxins.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "cyclocybe-aegerita#1",
+   "text": "Edible but could cause confusion. Grows in clusters on wood, has a ring. However, the cap is distinctly two-toned (darker in the center, paler at the margin) and hygrophanous. Smaller overall. Stem is scaly below the ring.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "daldinia-concentrica#0",
+   "text": "Much smaller (typically under 1 cm across), brick-red to reddish-brown rather than black, and found specifically on dead beech bark. Grows in dense clusters that form a crusty layer. Lacks the concentric internal rings of Daldinia. Not a confusing look-alike once you slice them open.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "daldinia-concentrica#1",
+   "text": "Similar dark, rounded fruiting bodies found primarily on oak rather than ash. Surface has a more distinctly bumpy or warty texture from prominent perithecia. Internal structure differs — less well-defined concentric rings. More common in North America than Europe.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "daldinia-concentrica#2",
+   "text": "Superficially similar dark, rounded growths on dead wood, but Bulgaria inquinans is soft and gelatinous — rubbery to the touch, not rock-hard like Daldinia. The top surface is smooth, shiny, and black; the underside is brown and rough. Found mainly on dead oak bark. Squeezing one produces black spore-laden juice — it was historically used as a fabric dye.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "entoloma-sinuatum#0",
+   "text": "Fruits in spring (April-May), not autumn. Has a white spore print and gills that remain white. Strong mealy smell. If you find something similar in autumn, it is not St. George's.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "entoloma-sinuatum#1",
+   "text": "Field Mushrooms have chocolate-brown to dark brown spore prints and gills that start pink and darken to brown-black. The Livid Pinkgill has salmon-pink spores and gills that start pale and turn pink. Field Mushrooms also grow in open grassland, not near trees.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "entoloma-sinuatum#2",
+   "text": "Similar size and grayish-white color, but the Clouded Funnel has decurrent gills (running down the stem), a white spore print, and a distinctly funnel-shaped mature cap. The Livid Pinkgill has sinuate gills and a salmon-pink spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fistulina-hepatica#0",
+   "text": "Some Ganoderma brackets can appear reddish-brown, but they are woody, hard, and perennial, not soft and fleshy. Ganoderma does not bleed red juice when cut. Surface is typically shiny or lacquered-looking.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fistulina-hepatica#1",
+   "text": "Also a bracket fungus on oaks, but bright orange-yellow rather than blood-red. Texture is more crumbly, not rubbery. Does not exude red juice. Much different color at every stage of growth.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "flammulina-velutipes#0",
+   "text": "A deadly look-alike that also grows on wood, often in clusters, with a similar tawny-brown cap. Galerina often has a ring on the stem, but the ring can be faint or disappear, so a missing ring cannot rule Galerina out. Galerina usually gives a rusty-brown spore print and Flammulina a white one, yet no stem feature or spore print can show a mushroom is safe to eat. Galerina contains amatoxins and can kill.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "flammulina-velutipes#1",
+   "text": "A small orange-brown mushroom that grows in dense clusters on conifer wood. Smaller than Flammulina (cap under 2 cm), with decurrent gills and a thin, wiry, dark stem. Grows on conifers rather than hardwoods.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomes-fomentarius#0",
+   "text": "Similar hoof shape, but with a red to orange band near the margin and a cream pore surface; mostly on conifers.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomes-fomentarius#1",
+   "text": "Flatter, with a white pore surface that turns brown instantly when scratched, and a brown spore dust often coating the top.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomes-fomentarius#2",
+   "text": "Also on birch, but annual, soft and kidney-shaped with a smooth white to tan cap and white pores.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomes-fomentarius#3",
+   "text": "Hoof-shaped and perennial, but the crust is dark grey to black and cracked, and the flesh is rusty brown and very hard.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomitopsis-betulina#0",
+   "text": "Has prominent dark brown scales on the upper surface in a concentric pattern — Birch Polypore is completely smooth. Grows on a wide variety of hardwoods (elm, maple, beech), not exclusively birch. Has a distinct watermelon rind smell when fresh. Much larger pores visible to the naked eye.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomitopsis-betulina#1",
+   "text": "Much harder and woodier, with a rough, concentrically zoned upper surface that is gray-brown to dark brown. The white pore surface bruises brown instantly when scratched (artists use this to draw — hence the name). Produces a brown spore deposit that often dusts the surrounding area. Grows on many hardwood species, not just birch.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomitopsis-betulina#2",
+   "text": "Not actually a different species — Piptoporus betulinus is the old name for Fomitopsis betulina. The species was reclassified based on molecular phylogenetics in 2016. If you see either name in a field guide, they refer to the same fungus. Older references will use Piptoporus.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomitopsis-mounceae#0",
+   "text": "The Eurasian sister species, almost identical in the field. Location is the easiest way to tell them apart: F. pinicola in Europe and Asia, F. mounceae in northern North America.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomitopsis-mounceae#1",
+   "text": "Similar hoof shape, but grey to brown all over with no red belt, mostly on birch and beech, and its crust does not melt when heated.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomitopsis-mounceae#2",
+   "text": "Flat brown bracket with no red band, a white pore surface that bruises brown when scratched, and a brown spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "fomitopsis-mounceae#3",
+   "text": "Red and shiny on conifers, but the whole cap is lacquered red-brown, it usually has a stem and it is annual and softer.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "galerina-marginata#0",
+   "text": "Grows in similar clusters on wood. Key differences: Kuehneromyces has a scaly stem below the ring (Galerina's stem is smooth or silky), and the cap dries from the center in a distinctive two-tone pattern. However, the two can grow side by side on the same log — expert-level identification only.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "galerina-marginata#1",
+   "text": "Also grows in clusters on wood, but Honey Mushrooms are significantly larger, have a thick persistent ring, white spore print (not rusty brown), and often have fine dark scales on the cap center. If the spore print is white, it's not Galerina.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "galerina-marginata#2",
+   "text": "Psychoactive, grows on wood chips. This confusion has caused fatalities. Psilocybe cyanescens has a wavy cap margin, bruises blue when handled, and produces a dark purple-brown to black spore print. Galerina never bruises blue and has a rusty brown spore print. Always check both features before consuming any wood-chip mushroom.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ganoderma-applanatum#0",
+   "text": "Very similar, but usually thicker at the margin, with a slightly darker pore surface and no insect galls; spores slightly larger.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ganoderma-applanatum#1",
+   "text": "A shiny, lacquered red-brown cap, usually with a stem, and annual rather than perennial.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ganoderma-applanatum#2",
+   "text": "Hoof-shaped rather than flat, with a brownish pore surface that does not turn dark brown so strikingly when scratched, and a white spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ganoderma-applanatum#3",
+   "text": "Hoof-shaped, with a red band near the margin, a cream pore surface and a white to pale yellow spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ganoderma-lucidum#0",
+   "text": "Flatter, harder, and lacks the glossy lacquered surface of Reishi. The top is dull brown and often bumpy with cocoa-like spore dust. The white underside can be scratched to draw on (hence 'Artist's Conk'). No medicinal hype around this one.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ganoderma-lucidum#1",
+   "text": "Extremely similar to Reishi — glossy, reddish, same shape. Grows specifically on conifers (especially hemlock), while true Reishi prefers hardwoods. Some mycologists consider it a subspecies. Often used interchangeably in supplements, though purists disagree.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ganoderma-lucidum#2",
+   "text": "The North American species most often confused with G. lucidum — and for good reason. Many 'Reishi' finds in eastern North America are actually G. sessile. Very similar glossy appearance but tends to be thinner and more shelf-like. Genetic studies split it from G. lucidum in 2017.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gliophorus-chromolimoneus#0",
+   "text": "The Scarlet Waxcap is bright red to scarlet rather than lemon-yellow, making color the most obvious difference. Both share the waxy gill texture and similar stature of the Hygrophoraceae family. Hygrocybe coccinea is also much less slimy than Gliophorus chromolimoneus. Found in similar grassland habitats but with a wider global distribution.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gliophorus-chromolimoneus#1",
+   "text": "Another slimy Gliophorus species, but the Parrot Waxcap starts green and transitions to yellow or orange as it ages. The green tones — unique among waxcaps — are the key difference from the purely lemon-yellow G. chromolimoneus. Gliophorus psittacinus is widespread in the Northern Hemisphere and also occurs in parts of Australasia.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gliophorus-chromolimoneus#2",
+   "text": "Hygrocybe chlorophana is a similar bright yellow but has a dry to slightly sticky cap — far less slimy than the profusely glutinous Gliophorus chromolimoneus. The Golden Waxcap also has a drier stem and grows mainly in Northern Hemisphere grasslands, not Australasian rainforests. Cap margin is not striate.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "grifola-frondosa#0",
+   "text": "Bright orange and yellow shelves — impossible to miss the color difference. Chicken of the Woods grows higher up on trunks and logs, not at the base. The flesh is thick and rubbery, not frilly. If it's neon orange, it's not maitake.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "grifola-frondosa#1",
+   "text": "Much larger individual caps (up to 25 cm each) with a pale cream to tan color. Thicker and tougher flesh. Grows at the base of oaks too, but the caps are fewer in number and much broader — maitake has many small, delicate overlapping fronds. Berkeley's is generally too tough to eat.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "grifola-frondosa#2",
+   "text": "The giveaway is in the name — the pore surface and flesh stain black when bruised or cut. Maitake doesn't do this. Also tends to have larger, rounder caps with concentric zones. Press on the pore surface: if it turns dark, it's Meripilus, not Grifola.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-junonius#0",
+   "text": "Also grows in clusters on wood. Honey Mushrooms have a white spore print (not rusty orange), lighter tan to honey-colored caps, and lack the intense bitterness of Gymnopilus. The white spore print is definitive.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-junonius#1",
+   "text": "Toxic. Also orange, also grows in clusters at the base of trees. Jack O'Lanterns have true decurrent gills that run down the stem, a cream to pale yellow spore print, and lack the ring. Gymnopilus has attached gills, a prominent ring, and a rusty orange spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-junonius#2",
+   "text": "A rare Pacific Northwest species that develops greenish stains on the cap and stem with handling or age. Smaller than G. junonius (caps 3–10 cm), grows on conifer wood rather than hardwood, and lacks the prominent membranous ring. Also contains psilocybin. The green staining reaction is the key distinguishing feature.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-junonius#3",
+   "text": "Also in the genus Gymnopilus and also found on wood. Smaller (2-8 cm cap), with purplish to wine-colored scales on the cap and a purplish spore deposit. Some collections contain psilocybin. Distinguished by the purple tones and smaller stature.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-luteofolius#0",
+   "text": "Larger (caps to 20+ cm), golden-orange without purplish tones, grows at base of living hardwoods, extremely bitter. Psilocybin content debated and variable by region.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-luteofolius#1",
+   "text": "Develops greenish-blue staining on cap and flesh when bruised. Smaller overall, more restricted to conifer wood in the Pacific Northwest.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-luteofolius#2",
+   "text": "DEADLY — contains amatoxins. Much smaller (cap 1-4 cm), grows singly or in small groups not dense clusters, brown smooth cap without purplish tones, thin fragile stem. Always rule this out when collecting any rusty-spored wood mushroom.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-luteofolius#3",
+   "text": "Prominently recurved dry scales on cap and stem. Pale yellowish-brown without purplish tones. Grows at base of living trees. Gills greenish-yellow. Garlic-like odor. No psilocybin.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-viridans#0",
+   "text": "Larger (caps up to 18 cm), grows primarily on hardwood rather than conifers, has a prominent membranous ring, and lacks the green staining reaction. Also contains psilocybin in some populations. The intense bitter taste is shared by both species.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-viridans#1",
+   "text": "Also develops blue-green coloring, but the blue-green tones in G. aeruginosus are present from youth (not just a staining reaction) and are typically more vivid and widespread across the cap. Both species are psychoactive and grow on conifer wood in the Pacific Northwest.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gymnopilus-viridans#2",
+   "text": "A critically dangerous look-alike that also grows in clusters on dead wood. Galerina marginata contains amatoxins and is potentially lethal. Key differences: Galerina is smaller, has a brown spore print (not rusty orange), thinner flesh, and a more fragile stem. Always check the spore print when identifying wood-inhabiting brown mushrooms.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gyromitra-esculenta#0",
+   "text": "This is THE critical confusion. True morels have a neat, honeycomb-like pattern of pits and ridges — not brain-like wrinkles. When sliced vertically, morels are completely hollow from cap to stem base. False morels have chambered, cottony interiors. If it looks like a sponge, it's a morel. If it looks like a brain, it's not.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gyromitra-esculenta#1",
+   "text": "Verpa bohemica has a cap that hangs freely from the stem like a thimble — attached only at the very top. The False Morel's cap is attached at multiple points. Verpa also has a more elongated, less brain-like cap with vertical wrinkles rather than random convolutions. The stem of Verpa is stuffed with cottony fibers but more uniform than Gyromitra.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "gyromitra-esculenta#2",
+   "text": "A close relative that's generally larger and lighter in color — tan to yellowish-brown rather than dark reddish-brown. The cap folds tend to be smoother and less tightly convoluted. Also contains gyromitrin but in lower concentrations. Fruits earlier in spring, often near melting snow at higher elevations.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hericium-coralloides#0",
+   "text": "Forms a single, unbranched, globose clump of long cascading spines (often 2–5 cm long) rather than a branching coral-like structure. The overall shape is more like a white pompom or waterfall than a coral. Both are excellent edibles, but their growth form is distinctly different once you've seen both side by side.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hericium-coralloides#1",
+   "text": "Intermediate between Coral Tooth and Lion's Mane — it branches, but less extensively than H. coralloides, and its spines are longer (1–3 cm). Found primarily in eastern North America. Some mycologists consider it a variety of H. coralloides rather than a separate species. Also edible and delicious.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hericium-coralloides#2",
+   "text": "Completely different in size and habit. Forms thin, crust-like patches (1–5 cm) on dead wood with tiny orange to ochre teeth on the underside. Much smaller, flatter, and distinctly colored compared to the large, white, branching Coral Tooth. Not edible due to small size and tough texture.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hericium-erinaceus#0",
+   "text": "Very similar but has branching structure — spines hang from multiple short branches rather than a single compact mass. Still edible and delicious. If it looks like a Lion's Mane but with distinct branches, it's probably this one.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hericium-erinaceus#1",
+   "text": "Much more branched and coral-like. Spines are shorter (under 1 cm) and hang from an elaborate branching framework. Looks more like an underwater coral than a beard. Also edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hericium-erinaceus#2",
+   "text": "Grows in shelf-like or tiered layers rather than a single globular mass. Spines are shorter and hang from the edges of overlapping caps. Found mainly in Europe. Edible but less common.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hydnellum-peckii#0",
+   "text": "Most similar species. Also exudes reddish droplets when young, but has a mild, floury taste (not intensely acrid). Darker flesh overall. Cap more consistently brown even when young. Distinguished microscopically by the absence of clamp connections on hyphae.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hydnellum-peckii#1",
+   "text": "Cap 2-6 cm, fibrillose to pitted-scaly, brown to reddish-brown with a distinctly zonate (ringed) margin. Mild or faintly farinaceous taste. Does not produce red guttation droplets. Purple-brown spines underneath.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hydnellum-peckii#2",
+   "text": "Much larger (cap up to 15 cm) with coarse, upturned brown scales on the cap surface. Flesh is fleshy and soft, not tough or leathery. Grey-brown teeth underneath. Edible, though sometimes bitter. Completely different texture and overall appearance.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hydnum-repandum#0",
+   "text": "Smaller and darker orange than H. repandum, with a distinctly depressed (belly-button) center to the cap. Also edible and delicious — so even if you mix them up, you're fine. Generally found under conifers.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hydnum-repandum#1",
+   "text": "Much larger and darker, with coarse brown scales on the cap arranged like roof shingles. Spines are also coarser and darker brown. Bitter taste, generally considered inedible. If it looks like it belongs on a medieval roof, it's the wrong one.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hydnum-repandum#2",
+   "text": "Similar color but has ridges (false gills) running down the stem — NOT spines. A quick flip will settle it instantly: spines vs. ridges. Both are excellent edibles, so this is a happy confusion either way.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hygrocybe-coccinea#0",
+   "text": "Larger (cap up to 12 cm), with a more conical cap shape and a fibrous, streaky stem. Color is similar deep red but often darker. Also found in waxcap grasslands. Edible. Distinguished by its larger size and stem texture.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hygrocybe-coccinea#1",
+   "text": "Smaller (cap usually under 3 cm), with a more finely scaly cap surface and a thinner stem. Similar bright red color. Found in similar grassland habitats. Edible but too small to be worthwhile.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hygrophoropsis-aurantiaca#0",
+   "text": "The prized original that the False Chanterelle imitates. Golden Chanterelle has thick, blunt, ridge-like FALSE gills (not thin blade gills), firmer and thicker flesh, a fruity apricot-like aroma, and grows from the ground via mycorrhizal roots — never on rotting wood. The false gills vs. true gills difference is the single most reliable field character.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hygrophoropsis-aurantiaca#1",
+   "text": "TOXIC — causes severe vomiting and diarrhea. Much larger than the False Chanterelle (caps 6–20 cm), grows in dense clusters on wood (often at the base of oak trees), and has a brighter uniform orange color. The gills glow faintly green in the dark (bioluminescence). Not fatal but will make you extremely ill.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hygrophoropsis-aurantiaca#2",
+   "text": "The Pacific Northwest's premier chanterelle. Like all true chanterelles, it has false gills (blunt ridges, not thin blades), firmer flesh, and grows from the ground as a mycorrhizal partner with Douglas fir. Tends to be paler yellow-orange than C. cibarius. A choice edible — worth distinguishing from the False Chanterelle with certainty.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hypholoma-fasciculare#0",
+   "text": "Also grows in clusters on dead wood. Sheathed Woodtuft has a distinctive ring on the stem, a two-toned cap (dark when wet, pale when dry), and brown (not purple-brown) spore print. Gills never have the greenish tinge. The ring is the key feature.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hypholoma-fasciculare#1",
+   "text": "A related species. Brick Cap has a brick-red to reddish-brown cap center (not orange-brown), lacks the greenish gill tinge, and has a milder (not intensely bitter) taste. Also grows in clusters on dead wood.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hypholoma-fasciculare#2",
+   "text": "Also grows in clusters on wood, but has a white spore print, a prominent ring on the stem, and honey-brown coloring. No greenish gill tinge. Honey Fungus is a parasite of living trees, while Sulphur Tuft prefers dead wood.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hypholoma-lateritium#0",
+   "text": "The most common confusion species. Cap is sulfur-yellow to greenish-yellow — NOT brick-red. Gills turn greenish-black with age (Brick Cap gills go purplish-brown). Taste is intensely, unmistakably bitter — if you nibble a tiny piece and spit it out, the bitterness is immediate and lingering. Toxic, causing severe gastrointestinal distress and potentially liver damage.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hypholoma-lateritium#1",
+   "text": "DEADLY — contains amatoxins that destroy the liver, the same toxins found in the Death Cap. Much smaller than Brick Cap (cap 1.5–4 cm), uniform brown color without the brick-red tones, and crucially has a distinct membranous ring on the stem. Grows on decaying wood, sometimes mixed in with Hypholoma clusters. Check every single mushroom individually.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hypholoma-lateritium#2",
+   "text": "Also grows in dense clusters on wood, but Honey Fungus has a prominent white ring on the stem, white spore print (not purplish-brown), and often has small dark scales on the cap center. Can grow on living trees as well as dead wood — it's a serious tree pathogen. Edible when thoroughly cooked but causes GI upset if undercooked.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hypomyces-lactifluorum#0",
+   "text": "Golden-yellow to apricot rather than orange-red, with softer flesh and forked, gill-like ridges that run down the stem; never covered in a pimply crust.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hypomyces-lactifluorum#1",
+   "text": "Red-orange but small (1-4 cm), thin-fleshed and with clear forked ridges; it is a normal mushroom, not a parasitised one.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "hypomyces-lactifluorum#2",
+   "text": "Also parasitises russulas, but turns the gills yellow to green rather than orange-red. Not eaten.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "hypomyces-lactifluorum#3",
+   "text": "A white to golden-yellow powdery mould on boletes. Infected boletes are not edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "imleria-badia#0",
+   "text": "The mushroom everyone hopes they've found. Porcini has a white reticulation (net pattern) on the upper stem that bay bolete completely lacks. Porcini pores do not bruise blue-green when pressed — bay bolete pores do, instantly. Porcini is also generally paler in cap color and has thicker, more bulbous flesh. Both are excellent edibles.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "imleria-badia#1",
+   "text": "The bolete that ruins dinners. Similar brown cap and general shape, but the pore surface turns pinkish with age (not olive-yellow), and the stem has a dark brownish net pattern. The definitive test: a tiny taste reveals intense, lingering bitterness. One piece can make an entire pot of soup inedible. Bay bolete has a mild, pleasant flavor.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "imleria-badia#2",
+   "text": "A common bolete whose cap cracks with age, revealing reddish flesh beneath the surface — bay bolete caps don't crack or show red. Xerocomellus chrysenteron is smaller, has a more olive-toned cap, and the flesh is softer and more spongy. Edible but mediocre compared to bay bolete.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "inocybe-aeruginascens#0",
+   "text": "DEADLY POISONOUS — contains high levels of muscarine. Stains reddish (not blue-green) when bruised. Larger and more robust. Has a distinctive red-flushed cap and stem. The muscarine in I. erubescens causes SLUDGE syndrome (salivation, lacrimation, urination, diarrhea, GI distress, emesis).",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "inocybe-aeruginascens#1",
+   "text": "Contains muscarine — poisonous. White to lilac-colored, smaller, and does not show blue-green bruising. Common in similar habitats across Europe.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "inocybe-aeruginascens#2",
+   "text": "Also psilocybin-containing but very different habitat (grasslands, not under trees). Has a pointed nipple-like cap, gelatinous pellicle, and purple-brown spore print (not cigar-brown).",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "inocybe-erubescens#0",
+   "text": "The most dangerous confusion. St. George's has a thick, mealy smell (like wet flour), pure white gills that never stain pink, and a chunkier build. Deadly Fibrecap has fibrillose cap texture, gills that stain red, and a faintly spermatic odor. Always check for red staining.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "inocybe-erubescens#1",
+   "text": "Much smaller (cap 1–4 cm), pure white to lilac, silky smooth cap, and does NOT stain red. Also contains muscarine but in lower concentrations. Found in similar habitats but typically in autumn rather than spring.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "inocybe-erubescens#2",
+   "text": "Cap is more distinctly radially cracked (rimose) and straw-yellow to ochre without reddish staining. Gills are clay-brown and don't flush pink. Stem lacks red discoloration. Also toxic (contains muscarine) but less dangerously so.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "inonotus-obliquus#0",
+   "text": "Also grows on birch but looks completely different: a smooth, whitish to grayish bracket with a distinct kidney-shaped form. Not black or charcoal-like. The two are not easily confused once you have seen both.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "inonotus-obliquus#1",
+   "text": "The most common 'false Chaga' is simply a tree burl (abnormal woody growth) or a patch of fire-damaged bark. Burls are covered in bark and are the same color as the rest of the tree. Chaga has a distinctly black, cracked exterior and a rusty-orange interior when broken open.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "kuehneromyces-mutabilis#0",
+   "text": "DEADLY. Smooth or fibrous stem below the ring (no scales). Cap dries from edge inward (opposite pattern). Spores warty and larger (8-12 µm vs smooth 5.5-7.5 µm). Cap turns red with KOH. Often on conifer wood. Contains lethal amatoxins — even a single cap can be fatal.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "kuehneromyces-mutabilis#1",
+   "text": "Bright sulfur-yellow to greenish-yellow cap and flesh (never brown/cinnamon). Gills greenish-yellow becoming dark purple-brown. Purple-brown spore print (not cinnamon-brown). Lacks a distinct ring. Extremely bitter taste. Causes gastrointestinal poisoning.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "kuehneromyces-mutabilis#2",
+   "text": "Grows almost exclusively on conifer stumps (not hardwood). Cap more uniformly ochre-yellow without the strong two-toned hygrophanous effect. Lacks a prominent ring. Purple-brown to violet-gray spore print. Edible, with mild taste (not bitter like Sulphur Tuft).",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "laccaria-amethystina#0",
+   "text": "The orange-brown cousin. Same genus, same widely-spaced gills, same deceiving color changes — but Laccaria laccata is orange-brown to pinkish-tan, never purple. When both species are faded and dried out, they can look confusingly similar in their washed-out states. Also edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "laccaria-amethystina#1",
+   "text": "Much larger mushroom (cap 6–15 cm) with lilac-blue colors that can overlap with the amethyst deceiver's palette. However, Wood Blewit has crowded gills (not widely spaced), a much thicker and more robust build, and a pinkish spore print. Also edible and more commonly collected for the table.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "laccaria-amethystina#2",
+   "text": "POISONOUS. This is the dangerous look-alike. Has a similar lilac-purple color but with a distinctly silky, fibrous cap texture (not scurfy like Laccaria). Gills are crowded (not widely spaced) and become brown with maturity. Spore print is brown. Contains muscarine. The widely spaced gills of the Amethyst Deceiver are the quickest way to tell them apart.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "laccaria-laccata#0",
+   "text": "The purple version of The Deceiver. Entirely violet to amethyst-purple when fresh, fading to buff with age. Same widely-spaced gills and tough fibrous stem. Also edible. Found in the same habitats, often growing alongside L. laccata.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "laccaria-laccata#1",
+   "text": "Some small brown Inocybe species can superficially resemble dried-out Deceivers. Critical differences: Inocybe species have a brown or dull brown spore print (not white), often have a radish-like or spermatic odor, and many are seriously poisonous. Always check the spore print and smell if in doubt.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "laccaria-laccata#2",
+   "text": "Small Mycena mushrooms share woodland habitats but are generally smaller, more fragile, with very thin stems that snap easily (unlike the tough, fibrous Laccaria stem). Mycena gills are closely spaced, not widely spaced. Most are saprotrophic, growing on dead wood or leaf litter rather than being mycorrhizal.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lactarius-deliciosus#0",
+   "text": "Very similar in appearance but associated with spruce (Picea) rather than pine. The latex is also orange but turns wine-red then brownish within 15-30 minutes of exposure. L. deliciosus latex stays orange or turns slightly greenish. Both are edible, but L. deterrimus is considered slightly inferior. Host tree is the most practical field distinction.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lactarius-deliciosus#1",
+   "text": "Has a pinkish-orange cap with a distinctly shaggy, woolly margin (hairy fringes on the cap edge). The latex is WHITE, not orange. This is the critical distinction: if the milk is white, it is not L. deliciosus. L. torminosus is associated with birch, not pine, and causes significant gastrointestinal upset if eaten raw (though it is consumed after extensive preparation in Finland and Russia).",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lactarius-deliciosus#2",
+   "text": "Associated with fir (Abies) rather than pine. Very similar orange coloring, but the latex turns yellow within minutes rather than staying orange. The cap lacks the well-defined concentric zones of L. deliciosus. Edible but less highly regarded. Check the host tree and watch the latex color change.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lactarius-indigo#0",
+   "text": "Paler blue-gray cap, often with olive or brownish tones — lacks the deep saturated indigo of L. indigo. The critical difference is the latex: L. chelidonium bleeds yellowish to brownish milk, not blue. Found in similar pine forest habitats in eastern North America.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lactarius-indigo#1",
+   "text": "Can have bluish-purple cap colors that superficially resemble L. indigo, but Russula cyanoxantha produces NO latex when broken — the flesh is dry and crumbly. Also has flexible, greasy-feeling gills unlike any Lactarius. A good edible mushroom in its own right.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lactarius-indigo#2",
+   "text": "Blue-silver cap similar to an aged L. indigo, but the latex is pinkish to reddish — not blue. Found in eastern North America under conifers. The pinkish milk is an immediate giveaway once you break the flesh.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lactarius-torminosus#0",
+   "text": "Orange rather than pink, and critically, exudes bright orange (not white) latex that stains green when exposed to air. The cap lacks the distinctive woolly/shaggy margin of L. torminosus. Mycorrhizal with pine, not birch. An excellent edible that needs no special preparation — unlike the toxic Woolly Milk Cap.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lactarius-torminosus#1",
+   "text": "Very similar to L. torminosus and also mycorrhizal with birch, but paler — cap is whitish to pale cream with minimal pink tones. The woolly margin is less pronounced and less shaggy. Also exudes white acrid latex. Some mycologists consider it a pale variety rather than a fully separate species. Equally toxic raw, same salt-brining treatment required.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lactarius-torminosus#2",
+   "text": "Much larger (cap up to 25 cm), with a whitish cap that develops pink-red blotches. Lacks the woolly/shaggy margin. Found under poplar and willow, not birch. White acrid latex. The size, host tree association, and lack of woolly hairs easily distinguish it from the Woolly Milk Cap.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "laetiporus-sulphureus#0",
+   "text": "Very closely related and also edible. The key difference: white to pale salmon pore surface instead of yellow. Tends to grow at the base of trees or from buried roots rather than high up on trunks. Some foragers consider it even tastier than the standard Chicken of the Woods.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "laetiporus-sulphureus#1",
+   "text": "Orange and grows on wood, so beginners sometimes confuse them — but Jack O'Lanterns have true gills, a central stem, and a classic mushroom shape. They grow in clusters from buried wood. Poisonous (severe GI distress). If it has gills and a stem, it's not Chicken of the Woods.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "laetiporus-sulphureus#2",
+   "text": "Another bracket fungus found on conifers. Dark brown to greenish-brown with a velvety surface — much darker than Chicken of the Woods. Grows at the base of trees. Not considered edible. The color difference is obvious once you've seen both side by side.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "leccinum-aurantiacum#0",
+   "text": "Very similar in structure and habitat but the cap is brown rather than orange. Flesh does not go through the dramatic pinkish-to-dark-gray color changes when cut. Both are edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "leccinum-aurantiacum#1",
+   "text": "Found under pine rather than birch or aspen. Cap color is darker, more reddish-brown to fox-red. Scabers on the stem tend to be more rusty-brown. Edible but less commonly collected.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "leccinum-aurantiacum#2",
+   "text": "Found in eastern North America. Has a pinkish cap and a distinctive bright yellow to chrome-yellow base of the stem. Pore surface bruises brownish. Smaller overall.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "leccinum-scabrum#0",
+   "text": "Very similar structure and habitat, but the cap is distinctly orange to reddish-orange rather than brown. The flesh also stains grayish to dark when cut. Both are edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "leccinum-scabrum#1",
+   "text": "Cap is mottled with patches of gray, brown, and whitish tones rather than uniform brown. Also found under birch. Edible but less common. Flesh may stain pinkish then gray when cut.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "leccinum-scabrum#2",
+   "text": "Can look similar at a glance, but grows near conifers rather than birch. The stem has a brownish net pattern instead of scabers, pores turn pinkish with age, and the taste is intensely bitter.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lentinula-edodes#0",
+   "text": "Grows on conifer wood (shiitake sticks to hardwoods). Has a pale cream to tan cap with brown scales, and tough, sawlike gill edges. The stem is usually more central. Edible when young but gets woody fast.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lentinula-edodes#1",
+   "text": "Grows in dense clusters at the base of living or dead trees. Has a prominent ring on the stem and honey-yellow to brown cap. Parasitic — it kills trees. Edible when cooked but causes stomach upset in some people. Lacks the white cracking pattern on the cap.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lentinula-edodes#2",
+   "text": "DEADLY — contains the same amatoxins as the Death Cap. Much smaller than shiitake (cap 1–5 cm), with a thin ring on the stem and rusty brown spore print. Grows on decaying conifer wood. If you're foraging for wild shiitake, learning to distinguish Galerina is non-negotiable.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lepiota-brunneoincarnata#0",
+   "text": "Much larger (cap 10-20 cm), with coarser shaggy scales and flesh that turns orange-red when cut. The size difference is the most obvious: Deadly Dapperlings are small mushrooms. Any parasol-type mushroom under 10 cm cap diameter should be approached with extreme caution.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lepiota-brunneoincarnata#1",
+   "text": "Much larger (cap 15-30 cm), with a tall stem marked by a snakeskin pattern and a movable double ring. The Parasol is one of the best edible mushrooms in Europe, but only large specimens should be collected. Small Lepiota species are where the danger lies.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lepiota-brunneoincarnata#2",
+   "text": "A small Lepiota with reddish-brown concentric scales and a strong, unpleasant rubber or chemical smell. Also toxic but not known to be lethal. Very difficult to distinguish from Lepiota brunneoincarnata without microscopy.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lepiota-cristata#0",
+   "text": "Also small with scaled cap, but scales are pinkish-brown to wine-brown rather than chestnut. Lacks the strong unpleasant odor of L. cristata. Deadly — contains high concentrations of amatoxins. Found in similar habitats.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lepiota-cristata#1",
+   "text": "Much larger (cap 10-30 cm) with a snakeskin-patterned stem and movable double ring. Young specimens could theoretically be confused, but the size difference at maturity and the movable ring are distinctive. Edible and highly regarded.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lepiota-cristata#2",
+   "text": "Similar size range (5-10 cm) but cap is smooth, white to off-white without concentric scales. Lacks the unpleasant odor. Grows in grass and lawns. Edibility uncertain — best avoided due to confusion risk with toxic species.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lepista-saeva#0",
+   "text": "The most common confusion. Wood Blewit has a violet-lilac cap, violet gills, and grows in woodland leaf litter. Field Blewit has a buff-tan cap, pale cream gills, and grows in grassland. The violet is confined to the stem in the Field Blewit but covers the entire mushroom in the Wood Blewit. Both are edible, so the confusion is not dangerous, but habitat alone usually separates them.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lepista-saeva#1",
+   "text": "A toxic grassland species with a similar buff to grayish cap. Key differences: Entoloma sinuatum has gills that turn distinctly pink as spores mature, a pink spore print, and lacks any violet coloration on the stem. It also fruits earlier (August-October) and is typically larger and more robust. Causes severe gastric poisoning. Always check for the lilac stem.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lepista-saeva#2",
+   "text": "A small, white to buff grassland mushroom that contains muscarine and is genuinely dangerous. Much smaller than the Field Blewit (cap under 5 cm), with decurrent gills (running down the stem) and no violet coloration anywhere. The size difference and absence of any lilac color should prevent confusion, but beginners should be aware of it since both grow in grassland.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "leucocoprinus-birnbaumii#0",
+   "text": "Very similar in size, shape, and habitat (also appears in potted plants), but entirely white rather than yellow. Same genus, same ecological role. Also considered mildly toxic.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "leucocoprinus-birnbaumii#1",
+   "text": "Much more dangerous (potentially deadly). Found outdoors in garden soils. Smaller, white to cream with reddish-brown scales on the cap center. Has a distinctive unpleasant chemical odor. Not yellow. Not found in houseplants.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "leucocoprinus-birnbaumii#2",
+   "text": "Also bright yellow, but found outdoors on grass, dung, or straw, not in houseplants. Has a slimy, viscid cap that dissolves quickly (deliquescent). Spore print is rusty brown, not white. Much more fragile.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lycoperdon-perlatum#0",
+   "text": "This is the dangerous one. Earthballs are rounder, have a thick rubbery skin (not thin and papery), and the interior is dark purple-black even when young — never pure white. Cut it open: if the inside is dark, drop it immediately. Earthballs cause nasty gastrointestinal poisoning.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lycoperdon-perlatum#1",
+   "text": "Grows exclusively on rotting wood (stumps, logs, buried wood) rather than soil. Smoother surface without the prominent gem-like warts. Slightly smaller on average. If it's growing on wood, it's the pear-shaped species.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lycoperdon-perlatum#2",
+   "text": "Hard to confuse once mature — Giant Puffballs can reach soccer-ball size or larger. But small young specimens could overlap in size. Giants are perfectly round (no stem-like base), have a smooth white surface without gem-like warts, and grow in open grasslands. Also edible when white inside.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lycoperdon-pyriforme#0",
+   "text": "Also edible, also small. Distinguished by growing on soil or leaf litter (not on wood) and having taller, more prominent spines or \"gems\" on the surface that leave a distinctive net-like pattern when they fall off. Both are edible when white inside.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "lycoperdon-pyriforme#1",
+   "text": "DEADLY. The egg stage of Amanita species can resemble small puffballs from the outside. Always slice every puffball in half from top to bottom. A true puffball will show uniform white flesh throughout. An Amanita egg will show the outline of a developing mushroom (cap, gills, stem) inside. This check is mandatory.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "lycoperdon-pyriforme#2",
+   "text": "Toxic. Superficially similar in shape and size. Distinguished by the thick, tough, yellowish rind, dark purple-black interior (even when young), and growth on soil rather than wood. Earthballs never have the white interior of an edible puffball.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "macrolepiota-dolichaula#0",
+   "text": "Toxic and very common in warm-climate lawns. Gills turn greyish-green with age and the spore print is green. Causes severe gastrointestinal poisoning. Always take a spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "macrolepiota-dolichaula#1",
+   "text": "The temperate parasol of Europe and North America. Larger brown cap scales and a stem banded with brown snakeskin-like patterning. White spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "macrolepiota-dolichaula#2",
+   "text": "Shorter, stockier stem without snakeskin pattern; coarse, shaggy cap scales; flesh turns orange-red to brown when cut. Upsets some people.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "macrolepiota-dolichaula#3",
+   "text": "Much smaller (cap under 5 cm) with a strong unpleasant smell. Small Lepiota species can be deadly, which is why small parasol-like mushrooms should never be eaten.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "macrolepiota-procera#0",
+   "text": "Smaller overall and the flesh stains reddish-orange when cut or bruised — the true Parasol does not change color. The stem lacks the distinctive snakeskin pattern and is smoother. Edible for most people but causes GI upset in some. Always do the cut test: if the flesh turns red, it's a Shaggy, not a Parasol.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "macrolepiota-procera#1",
+   "text": "The most commonly eaten poisonous mushroom in North America. Looks very similar when young but the spore print is distinctly green (not white). Mature gills develop a greenish tinge. Causes severe vomiting and diarrhea. If you're in North America, ALWAYS take a spore print before eating any parasol-type mushroom.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "macrolepiota-procera#2",
+   "text": "Much smaller (cap under 7 cm) — this is a critical difference. Contains deadly amatoxins, the same poisons found in Death Caps. The cap has pinkish-brown scales on a paler background. No movable ring on the stem. Rule of thumb: never eat a small parasol-shaped mushroom. If the cap is under 10 cm, leave it alone.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "marasmius-oreades#0",
+   "text": "TOXIC. The most dangerous look-alike. Also grows in grass, sometimes in the same areas. Key differences: Fool's Funnel has crowded, decurrent (running down the stem) gills rather than widely spaced free gills. Cap is whitish with a slightly frosted appearance. Stem is not wiry or tough. No almond-like smell.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "marasmius-oreades#1",
+   "text": "Also common in lawns but has a dark brown spore print (not white), darker cap, and closely spaced gills that turn dark with spore maturity. Not dangerously toxic but not edible. Grows scattered rather than in distinct rings.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "marasmius-oreades#2",
+   "text": "Much smaller with a deeply grooved, parasol-like white cap. Grows on woody debris rather than in grass. Has a distinctive collar connecting the gills to the stem. Not a grass-dweller.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "morchella-elata#0",
+   "text": "Brain-like, wrinkled surface rather than a honeycomb pattern of pits and ridges. The cap looks crumpled and irregular, not neatly pitted. Interior is chambered and cotton-like rather than cleanly hollow. Contains gyromitrin, a potentially deadly toxin. The distinction is clear once you know what to look for.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "morchella-elata#1",
+   "text": "Cap hangs from the top of the stem like a thimble, attached only at the apex. True morels have the cap fused to the stem along its full length. Verpa stems are stuffed with cottony fibers rather than cleanly hollow. Edible with caution but can cause GI issues in some people.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "morchella-elata#2",
+   "text": "Lighter colored, with yellowish to tan pits and paler ridges. Tends to be rounder and less conical. Both species are excellent edibles. Black morels generally fruit earlier in the season and are more associated with conifers and fire.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "morchella-esculenta#0",
+   "text": "The cap hangs free from the stem like a thimble sitting on a finger — attached only at the very top. True morels have the cap fused to the stem along its full length. Cut one in half: Verpa has a cottony, stuffed stem, while morels are completely hollow. Can cause GI upset in some people.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "morchella-esculenta#1",
+   "text": "Potentially deadly. The cap is brain-like and lobed — wrinkled and folded rather than pitted with a honeycomb pattern. Reddish-brown to dark brown. The interior is chambered, not cleanly hollow. Contains gyromitrin, which metabolizes into monomethylhydrazine (rocket fuel). Despite the species name 'esculenta' (edible), this mushroom kills people.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "morchella-esculenta#2",
+   "text": "Actually a true morel and perfectly edible — just a different species. Darker ridges (brown to nearly black) with more vertically oriented pits. Tends to fruit slightly earlier and in more coniferous habitats. Some foragers prefer the flavor. The main reason to distinguish them is for your own records.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "mutinus-caninus#0",
+   "text": "Very similar but slightly larger and more vividly colored, with a brighter reddish-orange stalk. More common in eastern North America. The two species are often confused and both are equally inedible. Mutinus elegans tends to have a more tapered, pointed tip.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "mutinus-caninus#1",
+   "text": "Much larger, with a distinct white, skirted, netted cap (indusium) below the gleba-covered head. Stem is thicker and white. Smell is much stronger. The overall form is similar but the size difference and white netted veil make Phallus impudicus easy to distinguish.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "mycena-galericulata#0",
+   "text": "Similar size and habitat on decaying wood. Distinguished immediately by the dark reddish-purple latex that oozes from the stem when broken. M. galericulata produces no latex at all. M. haematopus also tends to have darker, more reddish-brown caps with a scalloped or toothed margin edge.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "mycena-galericulata#1",
+   "text": "Also grows in dense clusters on wood, especially oak. Distinguished by its strongly toothed and scalloped cap margin (M. galericulata has a smooth margin), a distinctly rancid or sour-oily odor (compared to the faintly mealy smell of M. galericulata), and a stem base that often develops a yellowish or orange tinge. Lacks the prominent gill cross-veins.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "mycena-galericulata#2",
+   "text": "Can look very similar from above, but the stem is the giveaway: M. polygramma has a distinctly grooved or longitudinally striate stem that is rigid and silvery-gray, almost metallic-looking. M. galericulata has a smooth stem. M. polygramma also tends to grow singly or in small groups rather than in dense clusters, and prefers buried roots rather than exposed stumps.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "mycena-haematopus#0",
+   "text": "Very similar bleeding reaction, but much smaller (cap under 1 cm) and grows on leaf litter and soil rather than on wood. The latex is similar in color but less copious. Requires careful observation of substrate and size.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "mycena-haematopus#1",
+   "text": "Similar size and habitat on wood. Pinkish-brown cap, but does NOT exude latex when the stem is broken. The tougher, more elastic stem and lack of bleeding reaction distinguish it. Very common and easily confused visually until you break the stem.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "mycena-haematopus#2",
+   "text": "Also grows in clusters on wood, similar size. Distinguished by a distinctly rancid or sour odor, a pale toothed margin, and the complete absence of red latex. The stem base often has a yellowish tinge.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "omphalotus-olearius#0",
+   "text": "This is the mix-up that sends people to the ER every year. Chanterelles have false gills — blunt, forked ridges that look like they're melted into the cap, not thin blade-like gills you can separate with a knife. Chanterelles grow individually from soil (never in dense clusters on wood), smell like apricots, and have solid, pale flesh inside. If it's growing in a big cluster from a stump, it's not a chanterelle.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "omphalotus-olearius#1",
+   "text": "Also grows in clusters on wood, but Honey Mushrooms have a prominent white ring on the stem, lighter tan-to-brown caps (not bright orange), and white spore prints. They also have tiny dark scales on the cap center. Edible when well-cooked, but easily confused with Jack O'Lanterns by beginners.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "omphalotus-olearius#2",
+   "text": "Smaller and thinner than the Jack O'Lantern, with a more brownish-orange cap that often has a suede-like texture. Has true forked gills (not ridges like real chanterelles). Grows on soil or decaying conifer wood, not hardwood stumps. Do not eat: sources disagree on its safety and it causes GI upset in some people, though milder than Jack O'Lanterns.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "ophiocordyceps-sinensis#0",
+   "text": "Much more common and widespread, found at low elevations across the Northern Hemisphere. Bright orange rather than dark brown. Smaller overall. Grows on moth pupae rather than large caterpillars. Can be commercially cultivated.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ophiocordyceps-sinensis#1",
+   "text": "Found in the same high-altitude habitat and can infect similar host larvae. Distinguished by its more slender stroma and slightly different coloring. Much less commercially valuable. Requires microscopic examination for definitive separation.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "panaeolus-cyanescens#0",
+   "text": "Also psychoactive, same habitat on dung. P. cubensis is much larger and sturdier, with a golden-brown cap, a persistent ring on the stem, and a purple-brown spore print (not jet black). P. cyanescens is smaller, paler, more fragile, and ringless.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "panaeolus-cyanescens#1",
+   "text": "Non-psychoactive. Very similar habitat and shape, but P. antillarum is larger, with a smooth white cap that does not bruise blue, and a black spore print. The absence of blue bruising is the key difference.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "panaeolus-cyanescens#2",
+   "text": "Non-psychoactive. Similar size and habitat. Has distinctive tooth-like veil remnants hanging from the cap margin (the \"petticoat\"). Does not bruise blue. Spore print is black. The veil remnants and lack of bruising separate it.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "paxillus-involutus#0",
+   "text": "Grows on dead conifer wood (not from soil), has a dark brown to black velvety stem base, and is significantly larger and more robust. Also inedible but causes different issues.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "paxillus-involutus#1",
+   "text": "Similar dark brown funnel shape, but exudes white milk when gills are cut or broken. Cap surface is distinctly slimy and olive-green to dark brown. Also associated with birch trees.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "paxillus-involutus#2",
+   "text": "Much thinner-fleshed and smaller, with a pale tan to buff cap and white gills. Does not bruise brown. Cap margin is not inrolled in the same way. Generally considered edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "phallus-hadriani#0",
+   "text": "Very similar in shape and ecology, but has a white volva (not pinkish-purple). More commonly found in deciduous woodlands rather than sandy or open habitats. Both species are technically edible in the egg stage and repulsive in the mature stage.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "phallus-hadriani#1",
+   "text": "Found in eastern North America. Similar shape, but the head has a smoother, more granular surface and the volva is white to pale. Often found in garden mulch and disturbed areas. The head texture and volva color distinguish it.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phallus-hadriani#2",
+   "text": "Also a stinkhorn with foul-smelling gleba, but forms a distinctive red lattice or cage structure rather than a phallic stalk. Impossible to confuse visually once seen, though the smell is similar.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phallus-impudicus#0",
+   "text": "Smaller (5-12 cm tall), more slender, with a tapered orange-red tip rather than a distinct honeycomb head. Same putrid smell but less intense. Also grows from an egg. Edible at the egg stage but rarely collected.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "phallus-impudicus#1",
+   "text": "Found primarily in eastern North America. Similar to Dog Stinkhorn but with a brighter pinkish-red stem. Smaller than Phallus impudicus and lacks the distinct honeycomb cap structure.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phallus-impudicus#2",
+   "text": "Young stinkhorn eggs can superficially resemble the egg stage of deadly Amanita species. Key difference: cutting a stinkhorn egg in half reveals the compressed mushroom in gelatinous jelly. An Amanita egg shows the immature cap and gills of a typical mushroom. Always slice eggs open before consuming.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phlebia-tremellosa#0",
+   "text": "Also orange-pink and wrinkled, but grows flat against the wood as a crust with radiating ridges and no white, woolly shelves.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phlebia-tremellosa#1",
+   "text": "Hairy shelves on dead wood with an orange underside, but the underside is smooth, not wrinkled or gelatinous.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phlebia-tremellosa#2",
+   "text": "Wrinkled, orange-brown surface, but grows on timber inside buildings, not in forests, and produces a rusty-brown spore dust.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phyllotopsis-nidulans#0",
+   "text": "Olive-green to brownish cap that is slimy rather than hairy, a short stem, orange-yellow gills and a mild smell.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phyllotopsis-nidulans#1",
+   "text": "Grey to brown smooth caps, white gills and a mild smell; no bright orange colour.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phyllotopsis-nidulans#2",
+   "text": "Also orange, but has a central stem, grows in large clusters at the base of trees or on buried roots and is toxic.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "phyllotopsis-nidulans#3",
+   "text": "Brown, fan-shaped caps on conifer wood with crimped, wavy orange-brown gills; no strong smell.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "pisolithus-arhizus#0",
+   "text": "Similar round shape and tough exterior, but Earthball has a smooth to warty yellowish surface and a solid, dark purple-black interior marbled with white veins. When cut open it looks completely different from Dyeball's mosaic of individual spore compartments. Earthball is toxic and should never be eaten.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "pisolithus-arhizus#1",
+   "text": "Much larger (up to 50 cm or more), smooth white exterior when young, and a uniform white interior that resembles marshmallow. Giant Puffball grows in grasslands and meadows, not roadsides or disturbed ground. Edible when young and fully white inside.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "pisolithus-arhizus#2",
+   "text": "Pisolithus tinctorius was the old name for the same species. Most modern taxonomy treats P. tinctorius and P. arhizus as synonyms, though some authors split them by host tree and geography. If you see either name, you are looking at the same mushroom.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "pleurotus-ostreatus#0",
+   "text": "Thinner, more delicate, pure white, and grows exclusively on conifer wood (not hardwood). Lacks a real stem. Once considered edible, but linked to fatal poisonings in Japan in 2004 among people with kidney problems. If it's on a conifer and paper-thin, leave it alone.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "pleurotus-ostreatus#1",
+   "text": "Grows on living or dead elm and box elder trees. Cap is more centrally stemmed and rounded (less fan-shaped). Gills are not as strongly decurrent. Actually edible, but less flavorful. If the stem is centered and the cap is more circular, you might have an Elm Oyster.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "pleurotus-ostreatus#2",
+   "text": "Found in Australia and parts of Asia. Bioluminescent — the gills glow green in the dark. Causes severe vomiting and cramps if eaten. The gills are more orange-tinted, and the overall color is creamier to yellowish. If you're in Australia, check the gills in a dark room before eating any oyster-like mushroom.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "pleurotus-pulmonarius#0",
+   "text": "The most common confusion. P. ostreatus is darker (gray to gray-brown caps), thicker-fleshed, and fruits in cooler seasons (autumn through spring). If you find a pale, thin oyster mushroom on hardwood in July, it's almost certainly P. pulmonarius. Both are excellent edibles.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "pleurotus-pulmonarius#1",
+   "text": "Thinner and more delicate than any Pleurotus, pure white, with a translucent quality. Grows exclusively on dead conifer wood (not hardwood). Once considered edible but linked to fatal poisonings in Japan in 2004 among people with kidney problems. Avoid. The conifer substrate is the easiest way to distinguish it.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "pleurotus-pulmonarius#2",
+   "text": "Small, fan-shaped, stemless mushrooms that grow on dead wood and can superficially resemble young oyster mushrooms. Key difference: Crepidotus species have a brown spore print (not white or lilac), and the caps are much smaller — typically under 4 cm. Not considered edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "pluteus-salicinus#0",
+   "text": "The most common Pluteus species. Larger, with a brown (not blue-gray) cap. Also grows on decaying wood with free pink gills. Does NOT contain psilocybin. The brown coloring and larger size distinguish it from P. salicinus.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "pluteus-salicinus#1",
+   "text": "Another rare psilocybin-containing Pluteus species with stronger blue-green tones at the stem base. Very similar to P. salicinus and may be difficult to distinguish without microscopy. Also contains psilocybin.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "pluteus-salicinus#2",
+   "text": "Some Entoloma species have similar blue-gray caps and pink spore prints. However, Entoloma gills are attached to the stem (not free like Pluteus), and many Entoloma species are poisonous. The free gills of Pluteus are the key distinguishing feature.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "podostroma-cornu-damae#0",
+   "text": "Various coral fungi can be yellow, orange, or pinkish. They tend to be more delicate, more branched, and less intensely red than Poison Fire Coral. However, color overlap exists, and in East Asian forests, any red coral-like fungus should be treated with extreme caution.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "podostroma-cornu-damae#1",
+   "text": "A large, much-branched coral fungus with white to pinkish branches and purple-pink tips. Much larger and more extensively branched than Podostroma. Grows on the ground in broadleaf forests. Considered edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "podostroma-cornu-damae#2",
+   "text": "The anamorph (asexual stage) of the same organism. Can appear as a reddish stromatic growth on wood. Equally toxic. Taxonomy is complex and some authorities consider them the same species in different reproductive states.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psathyrella-candolleana#0",
+   "text": "Grows in similar tufts on buried wood, but has a tawny, finely grooved cap dusted with glistening granules, and its gills turn black and liquefy. Spore print black.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psathyrella-candolleana#1",
+   "text": "Toxic. Dense clusters on wood with sulphur-yellow caps and greenish-yellow gills. Tastes very bitter. Much more strongly coloured than the pale brittlestem.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psathyrella-candolleana#2",
+   "text": "Cream to buff cap with a membranous ring and a firmer, non-brittle stem. Spore print brown rather than purplish-brown.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psathyrella-candolleana#3",
+   "text": "Grows in dense tufts on stumps with a darker, date-brown cap that dries tan. Often needs microscopy or careful comparison to separate.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-allenii#0",
+   "text": "The most similar species. P. cyanescens has a distinctly wavy, undulating cap margin at maturity, while P. allenii has a more evenly convex cap. Both bruise blue and share identical habitat in wood chips. Molecular analysis is the most reliable way to distinguish them.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-allenii#1",
+   "text": "DEADLY. Small brown wood-chip mushroom containing amatoxins. Has a brown spore print (not purple-brown), a membranous ring, rusty-brown gills, and does NOT bruise blue. Can fruit alongside Psilocybe species — the most dangerous misidentification risk in this habitat.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-allenii#2",
+   "text": "Another Pacific Northwest wood-chip Psilocybe. Generally smaller, with a more persistent annulus and slightly darker olive-brown cap. Bruises blue but is considered less potent. Shares the same urban wood-chip habitat.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-allenii#3",
+   "text": "Bright orange-red to red-brown cap, common in wood chips alongside Psilocybe species. Distinguished by its vivid color, lack of blue bruising, and lighter spore print. Not psychoactive.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-azurescens#0",
+   "text": "Also psychoactive, also on wood in the PNW. P. cyanescens has a more distinctly wavy cap margin and is typically smaller. P. azurescens has a broader, flatter cap with a more pronounced umbo and tends to be found in sandier, more coastal habitats. Both bruise blue and have dark purple-brown spore prints.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-azurescens#1",
+   "text": "DEADLY. Can grow in similar wood-rich habitats. Galerina has a rusty brown spore print (not purple-brown), does NOT bruise blue, and has a more persistent membranous ring. The absence of blue bruising and the wrong spore print color are the critical distinguishing features.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-azurescens#2",
+   "text": "Non-psychoactive. A larger, pale yellowish mushroom found in similar coastal PNW habitats on wood debris. Has white remnants of a universal veil on the cap, a more prominent ring, and does not bruise blue. Spore print is dark purple-brown.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-caerulescens#0",
+   "text": "Smaller (cap 1-3 cm vs 2-6 cm), grows in grassy meadows rather than bare disturbed earth. More conical cap shape. Both contain psilocybin and are used in Mazatec ceremonies.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-caerulescens#1",
+   "text": "Larger, golden-brown mushroom that grows on dung in lowland tropical pastures, not on bare montane soil. Lacks the silvery-blue metallic sheen of P. caerulescens.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-caerulescens#2",
+   "text": "DEADLY POISONOUS. Grows on decaying wood, not bare soil. Has a prominent ring and rusty-brown spore print (not purple-brown). Does not bruise blue.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-cubensis#0",
+   "text": "Also psychoactive, but much smaller and grows in temperate grasslands, not on dung. Has a distinctive pointed, nipple-like cap. Found in cool European and North American pastures rather than tropical climates. Does not have the same golden-brown coloring.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-cubensis#1",
+   "text": "Also psychoactive and also grows on dung. Lighter colored — pale buff to whitish cap that cracks in dry weather. Thinner and more fragile than P. cubensis. Gills are mottled black and gray. Spore print is jet black (not purple-brown).",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-cubensis#2",
+   "text": "DEADLY. Contains amatoxins — the same liver-destroying compounds found in Death Caps. Similar brown cap and ring on the stem, but grows on decaying wood (not dung), has a rusty-brown spore print (not purple-brown), and does NOT bruise blue. Confusing these two is a potentially fatal mistake. Always check the spore print and substrate.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-cyanescens#0",
+   "text": "DEADLY. This is the most dangerous possible confusion. Galerina grows on the same wood chips, at the same time, and can be the same size and color. Critical differences: Galerina has a rusty brown spore print (not purple-brown), does NOT bruise blue, and has a more persistent ring. Always check both spore print and bruising on every individual mushroom.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-cyanescens#1",
+   "text": "Also psychoactive, also on wood chips in the Pacific Northwest. Very similar but P. allenii has a less wavy cap margin and slightly different microscopic features (different pleurocystidia). Practically, both species contain psilocybin and grow in the same habitats. Spore print is also dark purple-brown.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-cyanescens#2",
+   "text": "Bitter and mildly toxic. Grows in clusters on wood. Has a sulfur-yellow to greenish-yellow cap (not brown), greenish gills, and a bitter taste. Does not bruise blue. Spore print is purple-brown. The yellow coloring is distinctive.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-mexicana#0",
+   "text": "Much larger (cap 2-8 cm), grows on dung in tropical lowlands, not high-altitude grasslands. Golden-brown cap with more robust stature. Both contain psilocybin.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-mexicana#1",
+   "text": "Similar small size and conical cap, but grows in cool temperate grasslands of Europe and North America, not tropical highlands. Has a more pronounced nipple-like umbo and gelatinous pellicle.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-mexicana#2",
+   "text": "DEADLY POISONOUS. Similar small brown mushroom with brown spore print (not purple-brown). Grows on decaying wood, not grassy slopes. Has a ring on the stem. Always take a spore print — Galerina has rusty-brown spores, Psilocybe has purple-brown.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-semilanceata#0",
+   "text": "Grows directly on dung, not in grass. Rounded cap without a nipple. Has a slimy, sticky cap surface. Most importantly: has a distinct ring on the stem, which Liberty Caps never have. Spore print is dark brown.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-semilanceata#1",
+   "text": "Also found in pastures but much larger and grows on dung. White to cream cap that's smooth and rounded — no nipple. Has a ring on the stem. Spore print is black with a mottled pattern on the gills.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-semilanceata#2",
+   "text": "Some Conocybe species are dangerously toxic and grow in similar grassland habitats. Key differences: Conocybe caps are more rounded/conical without the distinctive nipple, stems are fragile and snap easily (Liberty Cap stems bend), and spore prints are rusty brown, not purple-brown. This is the dangerous confusion — always check spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-semilanceata#3",
+   "text": "Small conical mushrooms that superficially resemble Liberty Caps. Usually found on wood or leaf litter, not in grass. Caps are more fragile and translucent. Stems snap easily. White spore print — completely different from Liberty Cap's purple-brown.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-stuntzii#0",
+   "text": "DEADLY POISONOUS — contains amatoxins. Grows in the same wood chip habitats and can fruit directly alongside P. stuntzii. Has a rusty-brown spore print (not purple-brown), a more prominent and persistent ring, and does NOT bruise blue. A spore print is essential to distinguish them safely.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-stuntzii#1",
+   "text": "Also grows on wood chips in the Pacific Northwest. Larger (cap 2-5 cm) with a distinctive wavy, undulating cap margin when mature. More potent. Also bruises blue and has purple-brown spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-stuntzii#2",
+   "text": "Larger and more potent, with a caramel-colored cap and broadly convex shape. Primarily coastal, growing in dune grasses and sandy soils rather than wood chips. The most potent known Psilocybe species.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-tampanensis#0",
+   "text": "Similar small size and also produces sclerotia, but grows at high elevations in Mexican cloud forests. Has a more conical cap shape. Both contain psilocybin.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-tampanensis#1",
+   "text": "Similar size range but has a distinctly pointed, nipple-like cap with a gelatinous pellicle. Grows in temperate grasslands. Does not produce sclerotia.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "psilocybe-tampanensis#2",
+   "text": "DEADLY POISONOUS. Similar small brown appearance but grows on decaying wood, has a ring on the stem, and produces rusty-brown spores (not purple-brown). Always verify with a spore print.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ramaria-botrytis#0",
+   "text": "CAUTION: causes gastrointestinal upset. Similar branching coral form but the branches are salmon-pink to orange throughout (not just at the tips), and the base is often pinkish rather than white. The flesh stains brown when bruised. Branch tips are yellowish, not pink-purple.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ramaria-botrytis#1",
+   "text": "Smaller, with more upright, parallel branches. Yellowish to tan throughout, without pink tips. Grows on dead wood rather than from soil. Bitter taste. Not recommended for eating.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "ramaria-botrytis#2",
+   "text": "Superficially similar in overall shape (large, pale, cauliflower-like), but Sparassis has flat, wavy, ribbon-like lobes rather than branching fingers. Grows at the base of pine trees, not in beech or oak woodland. Excellent edible.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "rubroboletus-satanas#0",
+   "text": "The prize catch that Satan's Bolete gets confused for. Porcini has a brown cap (not pale gray), a white-to-brown stem with fine white reticulation (not red mesh), and white pores that stay white or turn yellowish-green — never red. Flesh doesn't bruise blue.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "rubroboletus-satanas#1",
+   "text": "A close relative that's also toxic. Very similar red-stemmed appearance, but the cap tends more pinkish-buff rather than grayish-white. Flesh smells distinctly of curry or fenugreek when cut — Satan's Bolete smells rotten instead. Found in similar habitats.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "rubroboletus-satanas#2",
+   "text": "Another blue-bruising bolete with reddish pores — but the cap is dark brown to olive-brown (not pale), and the stem reticulation is darker and coarser. Actually edible when thoroughly cooked, though many foragers avoid it. Grows in similar habitats.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "russula-brevipes#0",
+   "text": "Very similar in size, shape, and white coloration, and also has an acrid/peppery taste. The critical difference: break a gill or cut the flesh of Lactarius piperatus and it will exude copious white latex (milk). Russula brevipes produces no milk whatsoever. This is the single most reliable way to tell them apart in the field.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "russula-brevipes#1",
+   "text": "Extremely similar white Russula, essentially the European counterpart to R. brevipes. Distinguished primarily by geographic range (R. delica is European, R. brevipes is North American) and subtle microscopic spore differences. If you're in Europe finding a large white funnel-shaped Russula, it's more likely R. delica.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "russula-brevipes#2",
+   "text": "Both are large whitish mushrooms, but the similarities end there. Chlorophyllum molybdites has a scaly cap, a prominent ring on the stem, free gills that turn green with age, a green spore print, and grows in lawns and grassy areas — never in forests. It's also one of the most common causes of mushroom poisoning in North America.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "russula-cyanoxantha#0",
+   "text": "Green cap that cracks into a distinctive mosaic pattern of patches. Gills are BRITTLE (the standard Russula texture), not flexible. Also an excellent edible. The cracked cap surface and brittle gills separate it from the charcoal burner.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "russula-cyanoxantha#1",
+   "text": "Bright red cap (not the variable purple-green-gray of charcoal burner). Gills are brittle, not flexible. Taste is extremely peppery and hot (charcoal burner is mild). Causes vomiting if eaten. The taste test alone separates them instantly.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "russula-cyanoxantha#2",
+   "text": "Similar violet-green coloring but smaller overall. Gills are brittle, not flexible. Less variable in cap color. The flexible-gill test is the definitive separator.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "russula-emetica#0",
+   "text": "Very similar red cap and white gills, but grows exclusively with beech trees rather than conifers. Equally emetic. Some mycologists previously classified it as a variety of Russula emetica.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "russula-emetica#1",
+   "text": "Another red-capped emetic Russula found in mixed and coniferous forests. Extremely difficult to distinguish from R. emetica without microscopy. Also causes vomiting.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "russula-emetica#2",
+   "text": "A brown-red to dark red Russula. Cream to ochre spore print, and typically grows with spruce.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "russula-virescens#0",
+   "text": "Also has a cracking cap surface, but the color tends toward yellowish-green, olive, or brownish rather than the clear blue-green of R. virescens. The cracking pattern is often less defined. Edible but considered inferior in flavor. Found in similar habitats in eastern North America. A spore print and careful color assessment in natural light are the best ways to separate them.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "russula-virescens#1",
+   "text": "A smaller species with similar green cracking pattern, recently separated from R. virescens by DNA analysis. Cap typically under 8 cm, with smaller, more delicate cracking patches. Found in similar habitats in eastern North America. Also edible. The practical distinction matters little for foragers since both are safe to eat, but it matters for accurate species recording.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "russula-virescens#2",
+   "text": "Some Amanita species can have greenish caps, including A. phalloides (Death Cap) in its green form. Critical differences: Amanitas have a ring on the stem and a volva (cup) at the base. Russula virescens has neither. Amanita gills are white and the flesh is not brittle. R. virescens flesh snaps like chalk. Always check for the absence of ring and volva, and test the brittleness of the flesh.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "sarcomyxa-serotina#0",
+   "text": "Bright orange and densely hairy with no olive tones, no stem and a strong rotten-cabbage smell; spore print pinkish.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "sarcomyxa-serotina#1",
+   "text": "Grey to brown caps with white gills running down a short white stem; no olive-green colour, no orange-yellow gills.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "sarcomyxa-serotina#2",
+   "text": "Much smaller (1-3 cm), tan to buff, very bitter and astringent, and glows faintly in the dark in some regions.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "sarcomyxa-serotina#3",
+   "text": "Bright orange, clustered, with a central stem and gills running down it; toxic. Grows at the base of trees or on buried roots, usually earlier in the year.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "schizophyllum-commune#0",
+   "text": "Also forms hairy fans on dead wood, but has strongly coloured bands and a pore surface underneath instead of split gills.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "schizophyllum-commune#1",
+   "text": "Small fans on dead wood with crimped, vein-like gills that are forked but not split; cap orange-brown with a pale margin.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "schizophyllum-commune#2",
+   "text": "Small fan-shaped caps on wood, but tan to brown, not hairy-white, with crowded true gills and a short stub of a stem.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "schizophyllum-commune#3",
+   "text": "Hairy grey-white caps on dead wood, but larger, thicker and with a white pore surface underneath.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "scleroderma-citrinum#0",
+   "text": "The key confusion species. Common Puffballs have thin, papery skin, a white interior that stays white until it turns to olive-brown spore dust, and a distinct pore at the top for spore release. Earthballs have thick, tough skin and a dark purple-black interior from the start. Always cut open before eating.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "scleroderma-citrinum#1",
+   "text": "Much larger (often football-sized or bigger), with smooth white skin and pure white interior. No scales or warts on the surface. Young specimens are unmistakable, but very small Giant Puffballs could theoretically be confused with large Earthballs. The interior color is always the definitive test.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "scleroderma-citrinum#2",
+   "text": "Similar round shape and tough exterior, but Dyeball is typically larger and more irregular, with an interior composed of small pea-sized compartments (peridioles) at different stages of maturity rather than the solid dark purple-black flesh of Earthball. Dyeball also has bright yellow rhizomorphs at the base and a strong chemical odor. Inedible but not toxic.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "scleroderma-citrinum#3",
+   "text": "Smaller with a thinner skin and finer, more leopard-spot-like scales. Also toxic, so the distinction is mainly of academic interest. Similar dark interior.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "sparassis-crispa#0",
+   "text": "Very similar in overall form but grows at the base of hardwoods (oaks, especially) rather than conifers. The lobes tend to be slightly broader and more leaf-like (spatulate) rather than ribbon-like. Also edible and of similar quality. Some mycologists consider it a variety rather than a separate species. The host tree (hardwood vs. conifer) is the practical field distinction.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "sparassis-crispa#1",
+   "text": "Also a large, clustered fungus growing at the base of trees, but Hen of the Woods has distinct, fan-shaped, overlapping caps (each with pores underneath) rather than the wavy, ribbon-like lobes of Sparassis. Hen of the Woods is grayish-brown; Sparassis is cream to pale yellow. Hen of the Woods grows on hardwoods (especially oaks); S. crispa grows on conifers. Both are excellent edibles.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "stereum-hirsutum#0",
+   "text": "Very commonly confused. Turkey Tail has a pored underside (visible with a hand lens as tiny holes), while Stereum hirsutum has a smooth underside. Turkey Tail also tends to have more varied cap colors (blues, greens, browns) and a thinner, more flexible texture. The smooth vs. pored undersurface is the definitive distinction.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "stereum-hirsutum#1",
+   "text": "Very similar in appearance, but the underside of S. gausapatum bleeds red when scratched or damaged. S. hirsutum does not change color when scratched. Found almost exclusively on oak. Test by scratching the fresh underside with a fingernail.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "stereum-hirsutum#2",
+   "text": "Similar growth habit on dead wood, but forms smaller, more crowded, and more tightly overlapping shelves. Often more uniformly tan or buff without the bright golden zoning. Common in eastern North America on hardwood branches.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "stropharia-rugosoannulata#0",
+   "text": "Some Agaricus species have similar cap shapes and dark spore prints. Distinguished by the chocolate-brown (not purple-black) spore print, pink to brown gills (not lilac-gray), and lack of the distinctive cogwheel ring. Agaricus species also tend to have a more distinctly mushroomy or anise-like odor.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "stropharia-rugosoannulata#1",
+   "text": "Also reddish-capped and found on wood. Smaller (3-8 cm cap), grows in dense clusters on hardwood stumps. Has a mild to slightly bitter taste and lacks the thick cogwheel ring. Spore print is purple-brown. Generally considered edible but inferior.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "stropharia-rugosoannulata#2",
+   "text": "Same genus, similar shape and ring structure. Distinguished by its blue-green to verdigris-colored cap with slimy white scales. Not considered edible. The color is unmistakable.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "suillus-granulatus#0",
+   "text": "Very similar slimy cap but has a prominent ring (annulus) on the stem and a purplish to chocolate-brown cap. S. granulatus lacks a ring entirely. Both are edible and both benefit from peeling the slimy cap skin.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "suillus-granulatus#1",
+   "text": "Duller, more pinkish-brown cap. Pores are larger and more angular, often compound (divided by thin walls). Stem lacks the granular dots. Also edible but with softer texture. Found under pines like S. granulatus.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "suillus-granulatus#2",
+   "text": "Much more robust with a non-slimy cap, prominent white reticulation on the stem, and white pores when young. Not exclusively associated with pines. Superior in flavor and texture. The slimy cap of Suillus is an immediate visual separator.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "suillus-luteus#0",
+   "text": "Very similar in size, color, and habitat. The key difference: S. granulatus lacks a ring on the stem. It also exudes milky droplets from the pore surface when young and fresh, which S. luteus does not. Both are edible, so confusion is harmless, but the ring is the quickest way to tell them apart.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "suillus-luteus#1",
+   "text": "Has a similar slimy brown cap but is associated with Mediterranean pines (P. pinaster, P. halepensis). The cap tends to have pinkish-brown tones, and the stem base often shows pinkish mycelium. Also edible. Mainly a concern in southern Europe.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "suillus-luteus#2",
+   "text": "Smaller, with a paler, more olive-toned cap that is less slimy. Lacks a ring. The pore surface has larger, more angular, almost compound pores that look distinctly different from the fine pores of S. luteus. Also edible but considered inferior. Often grows alongside S. luteus in pine forests.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "trametes-gibbosa#0",
+   "text": "Much thinner, with vivid multicoloured bands and tiny round pores rather than slots.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trametes-gibbosa#1",
+   "text": "Similar shape and slot-like pores, but the pore surface turns pink to red when bruised and the cap is brownish.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trametes-gibbosa#2",
+   "text": "Hairier, greyer cap and thinner; pores small and round, not slot-like.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trametes-gibbosa#3",
+   "text": "Zoned, hairy caps, but with true gill-like plates underneath instead of pores.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trametes-versicolor#0",
+   "text": "The most common mix-up. Looks very similar from the top — fan-shaped with concentric color zones. The giveaway is the underside: False Turkey Tail has a smooth underside with NO pores, while true Turkey Tail has tiny visible pores. If the bottom is smooth, it's not Turkey Tail.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trametes-versicolor#1",
+   "text": "A close relative that does have pores underneath, making it harder to distinguish. Tends to have less dramatic color variation — mostly ochre, brown, and tan without the vivid blues and greens that Turkey Tail can show. Zones are less sharply defined. Some mycologists consider it a variant of Turkey Tail rather than a separate species.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trametes-versicolor#2",
+   "text": "Another close relative with pores underneath. Distinguished by its notably hairy/fuzzy upper surface (more so than Turkey Tail), grayish-white coloring with less distinct color zones, and thicker flesh. Generally paler and less colorful than Turkey Tail, without the vivid concentric banding.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tremella-fuciformis#0",
+   "text": "Much larger (often 20–40 cm across), opaque cream to pale tan, and found at the base of living or dead conifer trees — never on small branches. The lobes are flat and wavy like egg noodles rather than translucent and frilly. Sparassis is a choice edible with a nutty flavor, completely different in texture from the gelatinous snow fungus.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "tremella-fuciformis#1",
+   "text": "A rare white jelly fungus that can superficially resemble Tremella fuciformis. Typically smaller, less frilly, and with a smoother, more blob-like appearance rather than the elaborate coral-like branching of snow fungus. Grows on dead hardwood. Very uncommon — most white jelly fungi you encounter will be Tremella, not Ductifera.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tremella-fuciformis#2",
+   "text": "White and gelatinous like T. fuciformis, but forms a more open, net-like or latticed structure rather than dense, frilly lobes. Less common and less commercially important. Found on dead wood in temperate forests. The latticed structure is distinctive once you know what to look for.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tremella-mesenterica#0",
+   "text": "Very similar in color and gelatinous texture, but Dacrymyces chrysospermus grows exclusively on dead conifer wood (pine, spruce, fir) — never hardwood. It's also a true wood decomposer, not a mycoparasite. The lobes tend to be more tightly bunched and the color is often more orange than yellow.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tremella-mesenterica#1",
+   "text": "Similar bright yellow color but completely different structure — Calocera viscosa forms firm, upright, antler-shaped or forked branches rather than a blobby, gelatinous mass. The texture is rubbery and tough, not wobbly. Grows on dead conifer stumps and roots, not hardwood branches.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tremella-mesenterica#2",
+   "text": "Formerly classified as Tremella aurantia, this species is extremely similar to T. mesenterica but grows on dead conifer wood and parasitizes Stereum fungi rather than Peniophora. Distinguishing the two in the field is difficult — substrate (conifer vs hardwood) is the most reliable clue without microscopy.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trichaptum-biforme#0",
+   "text": "Similar zoned, hairy caps, but the pore surface is white to cream with tiny round pores that never turn purple or break into teeth.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trichaptum-biforme#1",
+   "text": "Nearly identical but grows on dead conifers (pine, spruce, fir) and forms smaller, crowded brackets. Host wood is the easiest way to tell them apart.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trichaptum-biforme#2",
+   "text": "Zoned, colourful caps, but the underside is completely smooth with no pores or teeth.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "trichaptum-biforme#3",
+   "text": "Orange to yellow-brown with a smooth, pore-less underside. Brighter yellow-orange colours than the violet-toothed polypore.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tricholoma-equestre#0",
+   "text": "Superficially similar yellow coloring but has a strong, unpleasant sulfurous or gaslight smell that is impossible to miss. The bad odor is a reliable separator. Sulphur Knight is also toxic.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tricholoma-equestre#1",
+   "text": "Very closely related and possibly conspecific (the same species). Similar yellow coloring and habitat preferences. Some mycologists treat them as the same species; the toxicity concerns apply equally.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tricholoma-equestre#2",
+   "text": "Has a green-cracked cap surface (like dried mud) and brittle white gills. Completely different texture: Russula gills snap cleanly when pressed. A prized edible with no known toxicity.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "tricholoma-matsutake#0",
+   "text": "The North American counterpart — often sold as 'matsutake' and nearly identical in appearance and aroma. Slightly lighter cap color and tends to grow with different conifers (Douglas fir, hemlock). Edible and also prized, but generally less expensive than true Japanese matsutake.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "tricholoma-matsutake#1",
+   "text": "Mediterranean species found under pine and oak in Southern Europe and North Africa. Very similar brown-scaled cap and thick ring, but lacks the signature matsutake aroma — smells more like flour or cucumber. Not considered choice eating. If it doesn't hit you with that spicy cinnamon blast, it's probably this one.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "tricholoma-matsutake#2",
+   "text": "This is the dangerous one. White, sturdy mushroom found in the same Pacific Northwest conifer forests. Similar size and stature, but has a bulbous base with a volva (cup) and white universal veil remnants on the cap. TOXIC — causes kidney failure. Matsutake pickers in BC and Washington have been hospitalized after confusing the two. Always check for the matsutake's distinctive brown scales and spicy aroma.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-aestivum#0",
+   "text": "More valuable and aromatic. Exterior warts are smaller and finer. Interior is much darker (dark brown to black with white veining). Aroma is significantly stronger and more complex. Prefers warmer Mediterranean climates. Fruits in winter (November-March).",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-aestivum#1",
+   "text": "Not a true truffle. Grows at or just below the soil surface, often partially exposed. Exterior is thick, yellowish, and warty. Interior is dark purple-black with white veining when young. Unpleasant rubbery odor. Mildly toxic. Much more common than true truffles.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-aestivum#2",
+   "text": "Exterior is smoother with flatter warts. Interior has broader, more widely spaced veining. Aroma is more garlicky. Less common than T. aestivum. Requires microscopic spore examination for definitive distinction.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-borchii#0",
+   "text": "Much larger (up to 12 cm), smoother peridium, gleba more ochre-yellow with finer veins. Intensely complex honey-garlic-cheese aroma that is never unpleasant. Harvested in autumn (October-December), not spring. Far more expensive ($3,000-9,000/kg).",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-borchii#1",
+   "text": "Larger, with prominent black pyramidal warts on the peridium (smooth on T. borchii). Gleba pale brown with white veins. Milder, hazelnut-like aroma. Harvested May through September.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-borchii#2",
+   "text": "Black exterior with fine polygonal warts, dark purple-black interior with white veins. Intensely aromatic with chocolate and earthy notes. Harvested November through March. Easily distinguished by its dark coloration.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-magnatum#0",
+   "text": "Much smaller (1-4 cm), with a stronger, almost chemical garlic odor that some find unpleasant. Interior marbling is less defined. Significantly less valuable. Often sold fraudulently as young T. magnatum. The smell test is the best distinction: T. borchii smells harsh and almost like natural gas, while T. magnatum is complex and pleasant.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-magnatum#1",
+   "text": "Found in the Pacific Northwest of North America, associated with Douglas fir rather than broadleaf trees. Smaller, paler interior, and the aroma is much milder, more herbal and less garlicky. Not in the same league culinarily or financially. Sometimes marketed misleadingly as 'white truffle' in US restaurants.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-melanosporum#0",
+   "text": "Very similar exterior with pyramidal warts, but the interior gleba is much paler, ranging from cream to light brown with white veins, never achieving the dark purplish-black of T. melanosporum. The aroma is much weaker, more nutty than earthy. Fruits in summer (May-August) rather than winter. Worth a fraction of the price. Often sold fraudulently as Perigord truffle in restaurants.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-melanosporum#1",
+   "text": "Nearly identical in external appearance to T. melanosporum, making it a favorite for fraud. The interior is similar but the aroma is vastly weaker, almost nonexistent. Chemical analysis shows it lacks most of the volatile sulfur compounds that define the Perigord truffle's flavor. Sold at a fraction of the price and frequently mixed into batches of genuine T. melanosporum to increase volume. DNA testing is the only reliable way to distinguish them.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tuber-melanosporum#2",
+   "text": "Smaller than T. melanosporum with less pronounced warts on the surface. Interior veins are wider and less numerous. Aroma is more musky and less chocolatey. Fruits in the same season and habitats, making it a common contaminant in black truffle harvests. Experienced hunters can distinguish them by scent alone, but beginners often cannot.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tylopilus-felleus#0",
+   "text": "The mushroom everyone wants. White to yellow-green pores (never pink), white net pattern on the stem (not dark brown), and no bitterness — flesh tastes mild and nutty. The tongue test instantly separates the two.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tylopilus-felleus#1",
+   "text": "Darker, reddish-brown cap compared to the Bitter Bolete's paler tan. Pores are white then yellow-green (not pink). White reticulation on the stem. Flesh is not bitter — mild and slightly sweet.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "tylopilus-felleus#2",
+   "text": "Very pale, often cracked cap surface (looks 'crazed' like old pottery). White pores aging to yellow-green. White stem reticulation. No bitterness. Fruits earlier in summer than the Bitter Bolete.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "verpa-bohemica#0",
+   "text": "True morels have a honeycomb pattern of distinct pits and ridges, not wrinkled brain-like folds. The cap is fused to the stem along its entire length, not hanging free. Stem is cleanly hollow inside, not stuffed with cottony fibers. Cut one in half lengthwise and the difference is immediately obvious.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "verpa-bohemica#1",
+   "text": "Same key differences as yellow morels: cap attached along full length, clean honeycomb pitting, hollow stem. Black morels are darker and more conical but share the fused-cap and hollow-stem features that distinguish all true morels from Verpa.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "verpa-bohemica#2",
+   "text": "Much more irregular and brain-like cap, often reddish brown to dark brown. Cap lobes are larger and more folded. Interior is chambered with multiple cavities, not a single hollow or cottony-stuffed column. Contains potentially deadly gyromitrin toxin. Much more dangerous than Verpa.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "volvariella-volvacea#0",
+   "text": "The most dangerous confusion. Both species have a volva at the stem base, and in the egg stage they can look nearly identical. Critical differences: A. phalloides has WHITE gills that stay white and a WHITE spore print. V. volvacea gills turn PINK and the spore print is salmon-pink. A. phalloides grows in temperate forests near oaks; V. volvacea grows in tropical conditions on composted plant material. This confusion has killed multiple people, primarily Asian immigrants foraging in temperate countries.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "volvariella-volvacea#1",
+   "text": "Another deadly Amanita with a prominent volva. Pure white throughout, with white gills and white spore print. V. volvacea has a dark gray-brown cap and gills that mature to pink. A. virosa grows in temperate woodlands, not on compost in tropical settings. The habitat difference should prevent confusion, but immigrants unfamiliar with local species have made this mistake.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "volvariella-volvacea#2",
+   "text": "A larger species found in agricultural fields and compost in temperate regions. Similar volva and free gills, but the cap is paler (whitish-gray to pale brown) and the mushroom is generally larger (cap 8-20 cm). Also has pink spore print. Edible but much less commonly eaten. The main practical issue is that V. gloiocephala shares habitat with Amanita species in temperate regions, making it riskier to collect.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "xerocomellus-chrysenteron#0",
+   "text": "Very similar in appearance but has a darker, more uniformly brown cap that cracks less dramatically. The pores are wider and more angular, and the spores are truncated (cut off at the ends) under microscopy. In practice, the two species are nearly impossible to separate in the field without a microscope. Both are edible but mediocre.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "xerocomellus-chrysenteron#1",
+   "text": "Has a similar olive-brown cap but the surface is velvety (suede-like) rather than cracking to reveal red flesh. The cap does not show red in the cracks, and the stem lacks the red flush of X. chrysenteron. The flesh is yellowish throughout without red tones. Also edible and of similar mediocre quality.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "xerocomellus-chrysenteron#2",
+   "text": "Beginners sometimes confuse the two, but Boletus edulis is much larger and more robust, with a smooth (not cracking) brown cap, a thick stem with fine white reticulation (net pattern), and a white pore surface that does not bruise blue. B. edulis is a far superior edible. The size, reticulation, and lack of cap cracking distinguish it immediately.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "xeromphalina-campanella#0",
+   "text": "Similar tiny golden mushrooms on conifer wood, but typically more yellow than orange, with gills that lack the distinctive cross-veins of Xeromphalina. Less densely clustered. Also inedible due to small size.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "xeromphalina-campanella#1",
+   "text": "A critical distinction. Galerina marginata also grows on rotting wood in clusters and has a brownish cap, but it has a ring on the stem, brown spores (not white), and a more brown rather than golden-orange color. Contains deadly amatoxins. If in doubt, check for a ring and take a spore print. This is why golden trumpets should never be eaten even if you think you have identified them correctly.",
+   "reviewed": false,
+   "eatingWordsFlag": true
+  },
+  {
+   "ref": "xylaria-polymorpha#0",
+   "text": "Very similar but noticeably thinner and more elongated, with a longer stalk-like base. Almost exclusively found on dead sycamore (Acer pseudoplatanus) wood. The two species overlap in range and habitat but X. longipes has a more slender, elegant profile compared to the swollen clubs of X. polymorpha.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "xylaria-polymorpha#1",
+   "text": "Some Cordyceps and Ophiocordyceps species produce dark, club-shaped fruiting bodies that superficially resemble Xylaria. The critical difference: Cordyceps species parasitize insects and grow from insect remains, not wood. If the base is attached to a dead caterpillar, beetle, or ant rather than a stump, it's not Dead Man's Fingers.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  },
+  {
+   "ref": "xylaria-polymorpha#2",
+   "text": "Bright yellow to deep orange, with a rubbery jelly-like texture — nothing like the hard, black, carbonaceous surface of Xylaria. Grows on dead conifer wood (not hardwood). Branched antler-shaped rather than finger-shaped. Confusion is unlikely once you note the color and texture differences — the two share only a vaguely similar shape.",
+   "reviewed": false,
+   "eatingWordsFlag": false
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "_note": "Hazards for taxa NOT in the guide, each with a public source. status 'proposed' until Doof review; independent qualified corroboration still required before user-facing use.",
+ "ext:amanita-ocreata": { "scientificName": "Amanita ocreata", "hazard": "deadly", "toxins": "amatoxins", "source": "https://en.wikipedia.org/wiki/Amanita_ocreata", "status": "proposed" },
+ "ext:amanita-bisporigera": { "scientificName": "Amanita bisporigera", "hazard": "deadly", "toxins": "amatoxins", "source": "https://en.wikipedia.org/wiki/Amanita_bisporigera", "status": "proposed" },
+ "ext:amanita-smithiana": { "scientificName": "Amanita smithiana", "hazard": "toxic", "toxins": "nephrotoxic (allenic norleucine)", "source": "https://en.wikipedia.org/wiki/Amanita_smithiana", "status": "proposed" },
+ "ext:clitocybe-rivulosa": { "scientificName": "Clitocybe rivulosa", "hazard": "toxic", "toxins": "muscarine", "source": "https://en.wikipedia.org/wiki/Clitocybe_rivulosa", "status": "proposed" },
+ "ext:inocybe-geophylla": { "scientificName": "Inocybe geophylla", "hazard": "toxic", "toxins": "muscarine", "source": "https://en.wikipedia.org/wiki/Inocybe_geophylla", "status": "proposed" },
+ "ext:inocybe-rimosa": { "scientificName": "Inocybe rimosa", "hazard": "toxic", "toxins": "muscarine", "source": "https://en.wikipedia.org/wiki/Inocybe_rimosa", "status": "proposed" },
+ "ext:omphalotus-nidiformis": { "scientificName": "Omphalotus nidiformis", "hazard": "toxic", "toxins": "illudins", "source": "https://en.wikipedia.org/wiki/Omphalotus_nidiformis", "status": "proposed" }
+}
