@@ -51,7 +51,7 @@ const photos = allSpecies.flatMap((s) => (s.images || []).map((im) => ({
   published: 'guide',
   author: im.author || null, sourceUrl: im.sourceUrl || null,
   license: { name: im.license || null, url: im.licenseUrl || null, version: (String(im.license || '').match(/\d+(\.\d+)?/) || [null])[0] },
-  rights: { display: 'unverified', evaluation: 'unverified', training: 'not_granted', evidence: null },
+  rights: { display: 'unverified', evaluation: 'unverified', training: 'not_granted', evidence: { display: null, evaluation: null, training: null } },
   identity: { status: 'unverified', evidence: null },
   view: { tag: im.view || null, status: im.view ? 'tagged_not_independently_verified' : 'none' },
 }))).sort(sortBy('id'));
@@ -60,7 +60,11 @@ const pairs = []; const prose = [];
 for (const s of allSpecies) for (const [j, la] of (s.lookAlikes || []).entries()) {
   const id = s.slug + '#' + j;
   let target;
-  if (la.slug && bySlug.has(la.slug)) target = { status: 'resolved', taxon: la.slug, via: 'guide_slug', name: la.name };
+  // A guide slug resolves only when the look-alike name contains the taxon's full scientific or common name; otherwise it stays a candidate.
+  const corroborates = (slug) => { const x = bySlug.get(slug), n = String(la.name).toLowerCase();
+    return n.includes(String(x.scientificName).toLowerCase()) || n.includes(String(x.commonName).toLowerCase()); };
+  if (la.slug && bySlug.has(la.slug) && corroborates(la.slug)) target = { status: 'resolved', taxon: la.slug, via: 'guide_slug', name: la.name };
+  else if (la.slug && bySlug.has(la.slug)) target = { status: 'candidate', taxon: la.slug, via: 'guide_slug_uncorroborated', review: 'proposed', name: la.name };
   // Alias matches are CANDIDATES (proposed, unreviewed), never 'resolved'.
   else if (aliases[la.name] && bySlug.has(aliases[la.name])) target = { status: 'candidate', taxon: aliases[la.name], via: 'proposed_alias', review: 'proposed', name: la.name };
   else if (aliases[la.name] && external[aliases[la.name]]) target = { status: 'candidate_external', external: aliases[la.name], via: 'proposed_alias', review: 'proposed', name: la.name };
@@ -80,7 +84,7 @@ for (const s of allSpecies) for (const [j, la] of (s.lookAlikes || []).entries()
 pairs.sort(sortBy('id')); prose.sort(sortBy('ref'));
 
 const source = { repo: 'orangutany-seo', sha: SHA, files: ['data/species', 'lib/types.ts'] };
-const doc = { schema: 'orangutany.knowledge', version: '0.3.0', source, consumers: [], taxa, photos, pairs };
+const doc = { schema: 'orangutany.knowledge', version: '0.4.0', source, consumers: [], taxa, photos, pairs };
 mkdirSync(join(ROOT, 'knowledge/quarantine'), { recursive: true });
 writeFileSync(join(ROOT, 'knowledge/v0.json'), JSON.stringify(doc, null, 1) + '\n');
 writeFileSync(join(ROOT, 'knowledge/quarantine/prose-v0.json'),

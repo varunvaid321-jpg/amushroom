@@ -59,6 +59,12 @@ const cases = [
   // photo rights, license, identity
   ['photo missing rights', () => D((d) => delete d.photos[0].rights), 1],
   ['evaluation cleared without evidence', () => D((d) => (d.photos[0].rights.evaluation = 'cleared')), 1],
+  ['evaluation cleared using display evidence only', () => D((d) => { const p = d.photos.find((x) => x.license.version); p.rights.display = 'cleared'; p.rights.evaluation = 'cleared'; p.rights.evidence.display = { ...ev, termsReviewed: 'display' }; }), 1],
+  ['evaluation evidence missing termsReviewed', () => D((d) => { const p = d.photos.find((x) => x.license.version); p.rights.evaluation = 'cleared'; p.rights.evidence.evaluation = { ...ev, termsReviewed: '' }; }), 1],
+  ['rights evidence record without a claim', () => D((d) => (d.photos[0].rights.evidence.training = { ...ev, termsReviewed: 'x' })), 1],
+  ['identity verified without authority', () => D((d) => { d.photos[0].identity.status = 'verified'; d.photos[0].identity.evidence = { ...ev, method: 'voucher', authority: '' }; }), 1],
+  ['taxon hazard reviewed without primary source', () => D((d) => { d.taxa[0].hazardReview = { status: 'reviewed', evidence: { ...ev, sources: [{ type: 'tertiary', url: 'https://x.test' }] } }; }), 1],
+  ['resolved by epithet substring only', () => D((d) => { const q = d.pairs.find((x) => x.target.status === 'resolved'); const tx = d.taxa.find((x) => x.id === q.target.taxon); q.target.name = 'Other ' + tx.scientificName.split(' ').pop(); }), 1],
   ['display cleared with evidence but license version null', () => D((d) => { const p = d.photos.find((x) => !x.license.version); p.rights.display = 'cleared'; p.rights.evidence = { ...ev, termsReviewed: 'display' }; }), 1],
   ['training granted without evidence', () => D((d) => (d.photos[0].rights.training = 'granted')), 1],
   ['training value invented', () => D((d) => (d.photos[0].rights.training = 'yes')), 1],

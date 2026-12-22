@@ -25,7 +25,9 @@ const evidenceOk = (e, where, extra = []) => {
   if (!isObj(e)) return err(where + ': evidence required');
   strict(e, ['ref', 'reviewer', 'date', ...extra], where + '.evidence');
   if (!e.ref || !e.reviewer || !date(e.date)) err(where + ': evidence needs ref, reviewer and YYYY-MM-DD date');
+  for (const x of extra) if (!e[x] || (Array.isArray(e[x]) && !e[x].length)) err(where + ': evidence.' + x + ' must be non-empty');
 };
+const primaryOk = (sources, where) => { if (!Array.isArray(sources) || !sources.some((s) => isObj(s) && String(s.type).startsWith('primary') && /^https:\/\/\S+$/.test(s.url || ''))) err(where + ': needs a primary https source'); };
 
 strict(k, ['schema', 'version', 'source', 'consumers', 'taxa', 'photos', 'pairs'], 'root');
 if (k.schema !== 'orangutany.knowledge') err('schema name');
@@ -46,7 +48,7 @@ for (const [i, t] of (k.taxa || []).entries()) {
   oneOf(t.guideFlag, ['deadly', 'toxic', 'not_flagged'], w + '.guideFlag');
   if (t.guideFlag !== 'not_flagged' && t.hazard !== t.guideFlag) err(w + ': hazard below guide flag');
   if (isObj(t.hazardReview)) { oneOf(t.hazardReview.status, ['unreviewed', 'reviewed'], w + '.hazardReview.status');
-    if (t.hazardReview.status === 'reviewed') evidenceOk(t.hazardReview.evidence, w + '.hazardReview', ['sources']);
+    if (t.hazardReview.status === 'reviewed') { strict(t.hazardReview, ['status', 'evidence'], w + '.hazardReview'); evidenceOk(t.hazardReview.evidence, w + '.hazardReview', ['sources']); primaryOk(t.hazardReview.evidence?.sources, w + '.hazardReview'); }
     else strict(t.hazardReview, ['status'], w + '.hazardReview'); } else err(w + ': hazardReview missing');
   // A not-flagged taxon stays 'unknown' until a reviewed hazard says otherwise.
   if (t.guideFlag === 'not_flagged' && t.hazard !== 'unknown' && t.hazardReview?.status !== 'reviewed') err(w + ': unreviewed not-flagged taxon must be unknown');
@@ -66,16 +68,21 @@ for (const [i, p] of (k.photos || []).entries()) {
     oneOf(p.rights.display, ['unverified', 'cleared'], w + '.rights.display');
     oneOf(p.rights.evaluation, ['unverified', 'cleared', 'excluded'], w + '.rights.evaluation');
     oneOf(p.rights.training, ['not_granted', 'granted'], w + '.rights.training');
-    const claims = p.rights.display === 'cleared' || p.rights.evaluation === 'cleared' || p.rights.training === 'granted';
-    if (claims) {
-      evidenceOk(p.rights.evidence, w + '.rights', ['termsReviewed']);
-      // Clearance needs an exact license version, or an explicit public-domain basis.
-      if (!p.license?.version && p.license?.basis !== 'public_domain') err(w + ': clearance needs license version or public_domain basis');
-    } else if (p.rights.evidence !== null) err(w + ': evidence present without a claim');
+    // Separate evidence per right: each claim needs its own record; no record may exist without its claim.
+    strict(p.rights.evidence, ['display', 'evaluation', 'training'], w + '.rights.evidence');
+    const claim = { display: p.rights.display === 'cleared', evaluation: p.rights.evaluation === 'cleared', training: p.rights.training === 'granted' };
+    for (const r of ['display', 'evaluation', 'training']) {
+      const e = p.rights.evidence?.[r];
+      if (claim[r]) evidenceOk(e, w + '.rights.' + r, ['termsReviewed']);
+      else if (e !== null && e !== undefined) err(w + ': ' + r + ' evidence present without a claim');
+    }
+    // Clearance needs an exact license version, or an explicit public-domain basis.
+    if (Object.values(claim).some(Boolean) && !p.license?.version && p.license?.basis !== 'public_domain') err(w + ': clearance needs license version or public_domain basis');
   } else err(w + ': rights missing');
   if (isObj(p.identity)) { oneOf(p.identity.status, ['unverified', 'verified'], w + '.identity.status');
     strict(p.identity, ['status', 'evidence'], w + '.identity');
-    if (p.identity.status === 'verified') evidenceOk(p.identity.evidence, w + '.identity', ['method']); } else err(w + ': identity missing');
+    if (p.identity.status === 'verified') evidenceOk(p.identity.evidence, w + '.identity', ['method', 'authority']);
+    else if (p.identity.evidence !== null) err(w + ': identity evidence present while unverified'); } else err(w + ': identity missing');
   if (isObj(p.view)) { strict(p.view, ['tag', 'status'], w + '.view'); oneOf(p.view.status, ['none', 'tagged_not_independently_verified'], w + '.view.status');
     if (p.view.tag && p.view.status !== 'tagged_not_independently_verified') err(w + ': a view tag is not verification'); } else err(w + ': view missing');
 }
@@ -88,8 +95,7 @@ for (const [key, e] of Object.entries(ext)) { const w = 'external ' + key; stric
   if (!Array.isArray(e.sources) || !e.sources.length) err(w + ': sources missing');
   for (const s of e.sources || []) { strict(s, ['type', 'url'], w + '.source'); oneOf(s.type, ['tertiary', 'primary_clinical', 'primary_mycological', 'authority'], w + '.source.type');
     if (!/^https:\/\/\S+$/.test(s.url || '')) err(w + ': source url must be https'); }
-  if (e.status === 'verified') { evidenceOk(e.evidence, w, ['sources']);
-    if (!(e.sources || []).some((s) => s.type.startsWith('primary'))) err(w + ': verified needs a primary source'); }
+  if (e.status === 'verified') { evidenceOk(e.evidence, w, ['sources']); primaryOk(e.sources, w); }
   else if (e.evidence !== null) err(w + ': evidence present while candidate'); }
 
 const pairIds = new Set();
@@ -104,6 +110,8 @@ for (const [i, q] of (k.pairs || []).entries()) {
   const t = q.target || {}; let hb;
   if (t.status === 'resolved') { strict(t, ['status', 'taxon', 'via', 'name'], w + '.target');
     // A name that only matches through a proposed alias can never be 'resolved'.
+    { const tx0 = tax.get(t.taxon), n0 = String(t.name || '').toLowerCase();
+      if (tx0 && !n0.includes(String(tx0.scientificName).toLowerCase()) && !n0.includes(String(tx0.commonName).toLowerCase())) err(w + ': resolved needs the full scientific or common name'); }
     if (aliases[t.name] && aliases[t.name].review !== 'reviewed') err(w + ': proposed alias presented as resolved'); oneOf(t.via, ['guide_slug'], w + '.target.via');
     if (!ids.has(t.taxon)) err(w + ': resolved target unknown'); hb = tax.get(t.taxon)?.hazard;
     // The guide's own look-alike name must name the resolved taxon (scientific, common, or species epithet).
@@ -111,9 +119,9 @@ for (const [i, q] of (k.pairs || []).entries()) {
     if (tx && ![tx.scientificName, tx.commonName, String(tx.scientificName).split(' ').pop()].some((s) => s && nm.includes(String(s).toLowerCase()))) err(w + ': resolved name does not match taxon'); }
   else if (t.status === 'candidate' || t.status === 'candidate_external') {
     strict(t, ['status', t.status === 'candidate' ? 'taxon' : 'external', 'via', 'review', 'name'], w + '.target');
-    oneOf(t.via, ['proposed_alias'], w + '.target.via'); oneOf(t.review, ['proposed'], w + '.target.review');
-    const al = aliases[t.name];
-    if (!al || al.target !== (t.taxon || t.external)) err(w + ': candidate without a matching alias entry'); else if (al.review !== 'proposed') err(w + ': alias review status mismatch');
+    oneOf(t.via, t.status === 'candidate' ? ['proposed_alias', 'guide_slug_uncorroborated'] : ['proposed_alias'], w + '.target.via'); oneOf(t.review, ['proposed'], w + '.target.review');
+    if (t.via === 'proposed_alias') { const al = aliases[t.name];
+      if (!al || al.target !== (t.taxon || t.external)) err(w + ': candidate without a matching alias entry'); else if (al.review !== 'proposed') err(w + ': alias review status mismatch'); }
     if (t.status === 'candidate') { if (!ids.has(t.taxon)) err(w + ': candidate taxon unknown'); hb = Math.max(rank[tax.get(t.taxon)?.hazard] ?? 1, 1); }
     else { if (!ext[t.external]) err(w + ': external key missing'); hb = Math.max(rank[ext[t.external]?.hazard] ?? 1, 1); }
     hb = Object.keys(rank).find((x) => rank[x] === hb);
