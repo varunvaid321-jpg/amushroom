@@ -60,5 +60,24 @@ is("never more than 30 days", trafficSeries(Array.from({ length: 90 }, (_, i) =>
 is("empty data", trafficSeries([], 30, "2026-12-22").series.length, 0);
 is("today at 9 PM Toronto", reportToday(new Date("2026-12-23T02:00:00Z")), "2026-12-22");
 is("day step across the clock change", [addDays("2026-03-07", 1), addDays("2026-03-08", 1), addDays("2026-10-31", 1), addDays("2026-11-01", 1)], ["2026-03-08", "2026-03-09", "2026-11-01", "2026-11-02"]);
+// Bot or human label on Recent Activity.
+await c.execute("DELETE FROM analytics_events");
+const CH = "Mozilla/5.0 (Macintosh) Chrome/145.0.0.0 Safari/537.36", ago = (m) => new Date(Date.now() - m * 6e4).toISOString();
+for (let i = 0; i < 6; i++) await add(ago(30 + i), CH, `192.0.2.${i}`, "guide_view");
+await add(ago(1), CH, "192.0.2.77", "guide_view");
+for (let i = 0; i < 4; i++) await add(ago(40 + i), CH, `198.18.0.${i}`, "guide_view");
+for (let i = 0; i < 6; i++) await add(ago(60 + i * 11), CH, `198.19.0.${i}`, "guide_view");
+for (let i = 0; i < 9; i++) await add(ago(45), CH, "203.0.113.50", "guide_view");
+await add(ago(2), CH, "192.0.2.3", "scan"); await add(ago(2), "Googlebot/2.1", "192.0.2.90", "guide_view"); await add(ago(2), "", "192.0.2.91", "guide_view"); await add(ago(2), "Mozilla/5.0 (iPhone) Safari/604.1", "192.0.2.92", "guide_view");
+await c.execute({ sql: "INSERT INTO analytics_events (event, user_id, metadata, ip, user_agent, created_at) VALUES ('guide_view', 77, '{}', '192.0.2.4', ?, ?)", args: [CH, ago(3)] });
+const shown = await db.getRecentEvents(200);
+const kinds = (f) => [...new Set(shown.filter(f).map((e) => e.visitor))];
+is("crowd of one browser on one network, and a later straggler", kinds((e) => e.ip.startsWith("192.0.2.") && e.user_agent === CH && e.event === "guide_view" && e.user_id === null), ["likely_bot"]);
+is("fewer than 5 addresses is not a crowd", kinds((e) => e.ip.startsWith("198.18.")), ["likely_human"]);
+is("spread over an hour is not a crowd", kinds((e) => e.ip.startsWith("198.19.")), ["likely_human"]);
+is("one reader opening many pages is not a crowd", kinds((e) => e.ip === "203.0.113.50"), ["likely_human"]);
+is("a scan is not marked as a bot", kinds((e) => e.event === "scan"), ["likely_human"]);
+is("says it is a bot / no browser name / another browser on that network / signed in", [kinds((e) => e.ip === "192.0.2.90"), kinds((e) => e.ip === "192.0.2.91"), kinds((e) => e.ip === "192.0.2.92"), kinds((e) => e.user_id === 77)].flat(), ["bot", "unknown", "likely_human", "signed_in"]);
+is("last 10 only: the straggler is still recognised", (await db.getRecentEvents(1))[0].visitor, "likely_bot");
 c.close(); rmSync(dir, { recursive: true, force: true });
 console.log(`${ok}/${ok + bad} pass`); process.exit(bad ? 1 : 0);

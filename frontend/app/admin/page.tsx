@@ -20,12 +20,22 @@ interface UserScanStat {
   country: string | null;
 }
 
+// Best guess per visit, decided on the server.
+const VISITOR_LABELS = {
+  signed_in: { label: "Signed in", style: "bg-blue-500/15 text-blue-300" },
+  likely_human: { label: "Likely human", style: "bg-green-500/15 text-green-300" },
+  likely_bot: { label: "Likely bot", style: "bg-red-500/15 text-red-300" },
+  bot: { label: "Bot", style: "bg-red-500/15 text-red-300" },
+  unknown: { label: "Unknown", style: "bg-zinc-500/15 text-zinc-300" },
+} as const;
+
 interface EventRow {
   id: number; event: string; user_id: number | null;
   user_name: string | null; user_email: string | null;
   metadata: string | null; ip: string | null;
   country: string | null; city: string | null;
   user_agent: string | null; created_at: string;
+  visitor?: keyof typeof VISITOR_LABELS;
 }
 
 interface VisitorRow {
@@ -456,13 +466,13 @@ function DonutChart({ items, centerLabel }: { items: { label: string; value: num
   }
 
   return (
-    <div className="flex items-center gap-4">
-      <svg width="140" height="140" viewBox="0 0 140 140">
+    <div className="flex items-center gap-3 sm:gap-4">
+      <svg viewBox="0 0 140 140" className="h-auto w-[112px] shrink-0 sm:w-[140px]">
         {slices.length > 0 ? slices : <circle cx={cx} cy={cy} r={R} fill="none" stroke="currentColor" className="text-border/30" strokeWidth="2" />}
         <text x={cx} y={cy - 2} textAnchor="middle" className="fill-foreground text-[13px] font-bold">{total.toLocaleString()}</text>
         <text x={cx} y={cy + 11} textAnchor="middle" className="fill-muted-foreground text-[8px]">{centerLabel}</text>
       </svg>
-      <div className="space-y-1">
+      <div className="min-w-0 space-y-1">
         {items.map((item) => {
           const pct = Math.round((item.value / total) * 100);
           return (
@@ -978,24 +988,26 @@ export default function AdminPage() {
         )}
 
         {/* Recent activity */}
-        <Section title="Recent Activity" subtitle="Last 10 events">
+        <Section title="Recent Activity" subtitle="Last 10 events. Bot or human is a best guess: some bots pose as a normal browser.">
           <div className="space-y-1.5">
-            {recentEvents.map((e) => (
-              <div key={e.id} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-muted/10">
+            {recentEvents.map((e) => {
+              const v = VISITOR_LABELS[e.visitor ?? "unknown"];
+              return (
+              <div key={e.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-1 py-2 hover:bg-muted/10 sm:flex-nowrap sm:gap-x-3 sm:px-3">
+                <span data-visitor={e.visitor} className={`w-[5.5rem] shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold ${v.style}`}>{v.label}</span>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${EVENT_BADGE_STYLES[e.event] ?? "bg-zinc-500/15 text-zinc-300"}`}>
                   {e.event}
                 </span>
-                <span className="min-w-0 truncate text-sm text-foreground/70">
-                  {e.user_name || e.user_email || "anon"}
-                </span>
-                <span className="hidden sm:block shrink-0 text-xs text-foreground/50">
-                  {countryLabel(e.country, e.city)}
+                <span className="order-last flex w-full min-w-0 items-baseline gap-2 pl-2 sm:order-none sm:w-auto sm:gap-3 sm:pl-0">
+                  <span data-who className="min-w-0 truncate text-sm text-foreground/70">{e.user_name || e.user_email || "anon"}</span>
+                  <span className="shrink-0 text-xs text-foreground/60">{countryLabel(e.country, e.city)}</span>
                 </span>
                 <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
                   {timeAgo(e.created_at)}
                 </span>
               </div>
-            ))}
+              );
+            })}
           </div>
         </Section>
 
