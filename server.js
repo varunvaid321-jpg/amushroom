@@ -31,6 +31,7 @@ const {
   exchangeCodeForTokens,
   fetchGoogleProfile
 } = require('./src/google-oauth');
+const { decideGoogleLink } = require('./src/google-link');
 const {
   dbReady,
   createUser,
@@ -1435,7 +1436,12 @@ async function handleGoogleCallback(req, res, url) {
   let user = await findUserAuthByGoogleSub(profile.sub);
   if (!user) {
     const existingByEmail = await findUserAuthByEmail(normalizeEmail(profile.email));
-    if (existingByEmail) {
+    const decision = decideGoogleLink(existingByEmail, profile);
+    if (decision === 'refuse') {
+      redirect(req, res, '/?error=google_link_password');
+      return;
+    }
+    if (decision === 'link') {
       await attachGoogleIdentity({
         userId: existingByEmail.id,
         googleSub: profile.sub,

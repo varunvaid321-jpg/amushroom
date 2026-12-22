@@ -76,7 +76,8 @@ async function fetchGoogleProfile(accessToken) {
     sub: String(payload.sub || ''),
     email: String(payload.email || '').toLowerCase(),
     name: String(payload.name || ''),
-    emailVerified: Boolean(payload.email_verified)
+    emailVerified: payload.email_verified === true || payload.email_verified === 'true',
+    hostedDomain: String(payload.hd || '')
   };
 }
 

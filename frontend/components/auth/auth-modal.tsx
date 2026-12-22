@@ -14,9 +14,10 @@ interface AuthModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultTab?: "login" | "register";
+  notice?: string;
 }
 
-export function AuthModal({ open, onOpenChange, defaultTab = "login" }: AuthModalProps) {
+export function AuthModal({ open, onOpenChange, defaultTab = "login", notice }: AuthModalProps) {
   const [tab, setTab] = useState<"login" | "register">(defaultTab);
 
   useEffect(() => {
@@ -40,6 +41,7 @@ export function AuthModal({ open, onOpenChange, defaultTab = "login" }: AuthModa
           </DialogTitle>
         </DialogHeader>
         <div className="mt-2">
+          {notice && <p role="alert" className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">{notice}</p>}
           {tab === "login" ? (
             <>
               <LoginForm onSuccess={() => onOpenChange(false)} />
