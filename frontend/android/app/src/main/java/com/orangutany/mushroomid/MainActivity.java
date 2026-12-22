@@ -1,4 +1,4 @@
-package com.orangutany.app;
+package com.orangutany.mushroomid;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(GoogleSignInPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

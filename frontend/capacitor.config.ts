@@ -7,7 +7,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * See docs/adr/001-mobile-app-capacitor.md.
  */
 const config: CapacitorConfig = {
-  appId: "com.orangutany.app",
+  appId: "com.orangutany.mushroomid",
   appName: "Orangutany",
   webDir: "native-shell",
   appendUserAgent: "OrangutanyApp/1",

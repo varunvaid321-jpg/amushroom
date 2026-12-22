@@ -170,6 +170,19 @@ export async function register(
   return data.user;
 }
 
+/** Native app Google sign-in: a one-time nonce, then the verified ID token becomes a normal session. */
+export async function nativeGoogleStart(): Promise<{ clientId: string; nonce: string }> {
+  return apiFetch<{ clientId: string; nonce: string }>("/api/auth/google/native/start", { method: "POST" });
+}
+
+export async function nativeGoogleFinish(idToken: string, nonce: string): Promise<User> {
+  const data = await apiFetch<{ user: User }>("/api/auth/google/native", {
+    method: "POST",
+    body: JSON.stringify({ idToken, nonce }),
+  });
+  return data.user;
+}
+
 export async function logout(): Promise<void> {
   await apiFetch("/api/auth/logout", { method: "POST" });
 }

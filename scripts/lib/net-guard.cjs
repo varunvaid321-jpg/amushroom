@@ -18,7 +18,9 @@ const refuse = (via, host) => {
 
 const STUBS = {
   'api.gbif.org': () => Response.json({}),
-  'ip-api.com': () => Response.json({ status: 'fail' })
+  'ip-api.com': () => Response.json({ status: 'fail' }),
+  // Google's public signing keys: the test's own key pair stands in for them.
+  'www.googleapis.com': () => new Response(fs.readFileSync(process.env.TEST_GOOGLE_CERTS_FILE, 'utf8'), { headers: { 'cache-control': 'public, max-age=3600' } })
 };
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {

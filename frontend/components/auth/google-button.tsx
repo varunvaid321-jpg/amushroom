@@ -1,16 +1,52 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { isNativeApp } from "@/lib/platform";
+import { nativeGoogleAvailable, signInWithGoogleNative } from "@/lib/native-google";
 
-export function GoogleButton() {
+/** Website: always. App: only where the phone's own Google account picker is available. */
+export function canUseGoogleButton(): boolean {
+  return !isNativeApp() || nativeGoogleAvailable();
+}
+
+export function GoogleButton({ onSuccess }: { onSuccess?: () => void } = {}) {
+  const { refresh } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleClick = async () => {
+    if (!isNativeApp()) {
+      window.location.href = "/api/auth/google";
+      return;
+    }
+    setError("");
+    setBusy(true);
+    try {
+      const user = await signInWithGoogleNative();
+      if (!user) return;
+      await refresh();
+      if (onSuccess) onSuccess();
+      else window.location.href = "/";
+    } catch (err) {
+      const noAccount = (err as { code?: string })?.code === "NO_ACCOUNT";
+      setError(noAccount
+        ? "No Google account was found on this phone. Add one in Settings, or use your email below."
+        : "Google sign-in did not work. Please try again, or use your email below.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
+    <>
     <Button
       type="button"
       variant="outline"
       className="w-full"
-      onClick={() => {
-        window.location.href = "/api/auth/google";
-      }}
+      disabled={busy}
+      onClick={handleClick}
     >
       <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
         <path
@@ -32,5 +68,7 @@ export function GoogleButton() {
       </svg>
       Continue with Google
     </Button>
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    </>
   );
 }
