@@ -28,12 +28,11 @@ function share(part: number, whole: number): string {
   return pct >= 100 ? "<100%" : pct < 1 ? "<1%" : `${pct}%`;
 }
 
-// Best guess per visit, decided on the server.
+// What each visit tells us about itself, decided on the server.
 const VISITOR_LABELS = {
   signed_in: { label: "Signed in", style: "bg-blue-500/15 text-blue-300" },
-  likely_human: { label: "Likely human", style: "bg-green-500/15 text-green-300" },
-  likely_bot: { label: "Likely bot", style: "bg-red-500/15 text-red-300" },
-  bot: { label: "Bot", style: "bg-red-500/15 text-red-300" },
+  browser: { label: "Browser (unverified)", style: "bg-green-500/15 text-green-300" },
+  bot: { label: "Known bot", style: "bg-red-500/15 text-red-300" },
   unknown: { label: "Unknown", style: "bg-zinc-500/15 text-zinc-300" },
 } as const;
 
@@ -44,6 +43,7 @@ interface EventRow {
   country: string | null; city: string | null;
   user_agent: string | null; created_at: string;
   visitor?: keyof typeof VISITOR_LABELS;
+  burst?: boolean;
 }
 
 interface VisitorRow {
@@ -996,21 +996,23 @@ export default function AdminPage() {
         )}
 
         {/* Recent activity */}
-        <Section title="Recent Activity" subtitle="Last 10 events. Bot or human is a best guess. Likely bot: the same browser from 5 or more addresses on one network within 10 minutes.">
+        <Section title="Recent Activity" subtitle="Last 10 events. Burst: the same browser from 5 or more addresses on one network within 10 minutes, often a bot.">
           <div className="space-y-1.5">
             {recentEvents.map((e) => {
               const v = VISITOR_LABELS[e.visitor ?? "unknown"];
               return (
               <div key={e.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-1 py-2 hover:bg-muted/10 sm:flex-nowrap sm:gap-x-3 sm:px-3">
-                <span data-visitor={e.visitor} className={`w-[5.5rem] shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold ${v.style}`}>{v.label}</span>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${EVENT_BADGE_STYLES[e.event] ?? "bg-zinc-500/15 text-zinc-300"}`}>
+                <span data-visitor={e.visitor} className={`w-[8.25rem] shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold ${v.style}`}>{v.label}</span>
+                <span aria-hidden className="order-2 h-0 w-full sm:hidden" />
+                <span className={`order-3 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium sm:order-none ${EVENT_BADGE_STYLES[e.event] ?? "bg-zinc-500/15 text-zinc-300"}`}>
                   {e.event}
                 </span>
-                <span className="order-last flex w-full min-w-0 items-baseline gap-2 pl-2 sm:order-none sm:w-auto sm:gap-3 sm:pl-0">
+                <span className="order-4 flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1 sm:order-none sm:flex-initial sm:flex-nowrap sm:gap-3">
                   <span data-who title={e.user_name || e.user_email || undefined} className="min-w-0 break-words sm:truncate text-sm text-foreground/70">{e.user_name || e.user_email || "anon"}</span>
                   <span className="shrink-0 text-xs text-foreground/60">{countryLabel(e.country, e.city)}</span>
+                  {e.burst && <span data-burst className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">Burst</span>}
                 </span>
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+                <span className="order-1 ml-auto shrink-0 text-xs text-muted-foreground tabular-nums sm:order-none">
                   {timeAgo(e.created_at)}
                 </span>
               </div>

@@ -673,7 +673,7 @@ async function getRecentEvents(limit = 50) {
     args: [new Date(eventTime(events[events.length - 1].created_at) - 864e5).toISOString().slice(0, 10)]
   });
   const bursts = findBursts(views.rows);
-  return events.map(e => ({ ...e, visitor: visitorKind(e, bursts) }));
+  return events.map(e => ({ ...e, visitor: visitorKind(e), burst: bursts.has(e.id) }));
 }
 
 // Stored times are UTC, with or without the "T...Z".
@@ -700,8 +700,9 @@ function burstKey(e) {
 }
 
 // Some bots pose as a normal browser but arrive as a burst: one identical browser from 5 or more
-// addresses on one network within 10 minutes. `ids` holds only the visits inside such a burst; `keys`
-// holds that browser and network, whose other visits are left undecided.
+// addresses on one network within 10 minutes. Returns the ids of the visits inside such a burst only.
+// People on one phone or office network can look the same, so this is a mark on the admin page and
+// not a verdict: it changes no count and blocks nobody.
 function findBursts(views) {
   const groups = new Map();
   for (const v of views) {
@@ -710,8 +711,8 @@ function findBursts(views) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push({ id: Number(v.id), who: ipParts(v.ip).who, t: eventTime(v.created_at) });
   }
-  const ids = new Set(); const keys = new Set();
-  for (const [key, list] of groups) {
+  const ids = new Set();
+  for (const list of groups.values()) {
     if (list.length < 5) continue;
     list.sort((a, b) => a.t - b.t);
     const inWindow = new Map(); let marked = 0;
@@ -723,24 +724,16 @@ function findBursts(views) {
         from++;
       }
       if (inWindow.size < 5) continue;
-      keys.add(key);
       for (marked = Math.max(marked, from); marked <= to; marked++) ids.add(list[marked].id);
     }
   }
-  return { ids, keys };
+  return ids;
 }
 
-// A best guess, never proof: signed_in, bot (says so itself), likely_bot, likely_human or unknown.
-// People on one phone or office network can share a browser and look like a burst, so this is only
-// ever a label on the admin page: it changes no count and blocks nobody.
-function visitorKind(e, bursts) {
+// What the visit itself tells us. A browser name can be faked, so "browser" is never proof of a person.
+function visitorKind(e) {
   if (e.user_id !== null && e.user_id !== undefined) return 'signed_in';
-  const type = classifyUA(e.user_agent);
-  if (type === 'bot') return 'bot';
-  if (type !== 'browser') return 'unknown';
-  if (bursts.ids.has(Number(e.id))) return 'likely_bot';
-  if ((e.event === 'page_view' || e.event === 'guide_view') && bursts.keys.has(burstKey(e))) return 'unknown';
-  return 'likely_human';
+  return classifyUA(e.user_agent) === 'bot' ? 'bot' : classifyUA(e.user_agent) === 'browser' ? 'browser' : 'unknown';
 }
 
 async function getScansByDay(days = 30) {
