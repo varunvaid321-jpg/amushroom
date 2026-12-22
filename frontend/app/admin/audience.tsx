@@ -8,10 +8,10 @@ interface Place { country: string | null; city: string | null; lat: number | nul
 interface Count { name: string; people: number; uses: number }
 interface Slot { day: string; people: number; scanners: number; bots: number }
 interface Step { kind: string; title: string }
-interface ScanRow { at: string; who: string | null; country: string | null; city: string | null; species: string | null; confidence: number | null; uploadId: string | null }
+interface ScanRow { at: string; who: string | null; country: string | null; city: string | null; species: string | null; confidence: number | null }
 interface Visit { at: string; minutes: number; country: string | null; city: string | null; device: string; who: string | null; source: string | null; scans: number; steps: Step[]; more: number }
 interface Audience {
-  span: number; today: string; step: "day" | "month"; firstRecorded: string | null; comparable: boolean;
+  span: number; today: string; step: "day" | "month"; firstRecorded: string | null; comparable: boolean; complete: boolean; readFrom: string | null; unknown: number;
   days: Slot[]; people: { now: number; before: number; today: number; returning: number; pageViews: number; signedIn: number };
   scan: { scans: number; people: number; signedIn: number; anonymous: number; list: ScanRow[] };
   places: Place[]; kinds: Count[]; pages: { kind: string; title: string; people: number; uses: number }[]; actions: Count[];
@@ -231,11 +231,13 @@ export function AudiencePanel({ children }: { children: React.ReactNode }) {
       <section aria-label="Real people" className="space-y-6">
         <div className="space-y-4">
           <div>
-            <h2 className="text-2xl font-semibold leading-tight text-foreground" data-headline>{plural(people.now, "real person", "real people")} visited {period.words}</h2>
+            <h2 className="text-2xl font-semibold leading-tight text-foreground" data-headline>{plural(people.now, "person", "people")} visited {period.words}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               {scan.people ? `${plural(scan.people, "person", "people")} scanned a mushroom: ${num(scan.anonymous)} not signed up, ${num(scan.signedIn)} signed up.` : "Nobody scanned a mushroom."}
               {change !== null && ` That is ${change === 0 ? "the same number of people as" : `${Math.abs(change)}% ${change > 0 ? "more" : "fewer"} people than`} ${before}.`} Bots and your own visits are left out.
             </p>
+            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground">Signed-in members are certain. Everyone else is a normal browser that did nothing automated, which cannot be proven to be a person. Someone who signs in during a visit can count twice.</p>
+            {!data.complete && data.readFrom && <p role="status" className="mt-3 max-w-2xl rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-foreground" data-incomplete>These numbers are not complete: there was too much to read, so everything before {slotLabel(data.readFrom, "day")} is missing and that day is only partly counted. Pick a shorter period.</p>}
           </div>
           {picker}
         </div>
@@ -261,7 +263,7 @@ export function AudiencePanel({ children }: { children: React.ReactNode }) {
           {countryTotals.length ? <RowsOverTime slots={trend.days} step={trend.step} rows={group(trend.countryDays, countryTotals, countryName)} /> : <Empty>No visitors in this period.</Empty>}
         </Panel>
 
-        <Panel id="sources" title="How they found you" note="The site that sent them. Google does not tell websites what people searched for; those words are in your /d report.">
+        <Panel id="sources" title="How they found you" note="The kind of site that sent them. Google does not tell websites what people searched for; those words are in your /d report.">
           {trend.sources.length ? <RowsOverTime slots={trend.days} step={trend.step} rows={group(trend.sourceDays, trend.sources.map((s) => ({ name: s.name, total: s.people })), (n) => n)} /> : <Empty>Nothing recorded yet. This starts filling in with new visits after this update goes live.</Empty>}
         </Panel>
 
@@ -284,10 +286,6 @@ export function AudiencePanel({ children }: { children: React.ReactNode }) {
             <ul className="divide-y divide-border/20">
               {scan.list.slice(0, 10).map((s, i) => (
                 <li key={s.at + i} className="flex items-center gap-3 py-3">
-                  <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted/30">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {s.uploadId && <img src={`/api/uploads/${s.uploadId}/cover-image`} alt="" loading="lazy" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
-                  </span>
                   <span className="min-w-0 flex-1"><span className="block break-words text-sm text-foreground">{s.species ? <i>{s.species}</i> : "No match found"}{s.confidence !== null && <span className="text-muted-foreground"> · {s.confidence}%</span>}</span><span className="block break-words text-xs text-muted-foreground">{s.who ?? "Someone not signed up"} · {placeName(s)} · {when(s.at)}</span></span>
                 </li>
               ))}
@@ -314,7 +312,7 @@ export function AudiencePanel({ children }: { children: React.ReactNode }) {
       {children}
 
       <section aria-label="Bots">
-        <Panel id="bots" title={`Bots: ${plural(bots.events, "visit", "visits")} ${period.words}`} note={`From ${plural(bots.addresses, "address", "addresses")}. None of these are counted above. Some give their name; disguised bots pretend to be normal browsers and are spotted by how they behave, so a few may be missed or wrongly marked.`}>
+        <Panel id="bots" title={`Bots: ${plural(bots.events, "visit", "visits")} ${period.words}`} note={`From ${plural(bots.addresses, "address", "addresses")}. None of these are counted above. Most give their name. Possible bots look like normal browsers but arrived in a burst or opened pages too fast; only those visits are marked, and a few may be wrong.${data.unknown ? ` Another ${plural(data.unknown, "visit", "visits")} gave no browser name and ${data.unknown === 1 ? "is" : "are"} counted nowhere.` : ""}`}>
           {bots.events ? (
             <div className="space-y-8">
               <Columns slots={trend.days} field="bots" step={trend.step} today={trend.today} words={["bot visit", "bot visits"]} bot />

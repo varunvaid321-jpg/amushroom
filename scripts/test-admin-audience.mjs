@@ -13,7 +13,7 @@ async function run(name, eng) {
     await ctx.route(/googletagmanager|google-analytics|googlesyndication|doubleclick/, (r) => r.abort());
     await ctx.route("**/api/**", (r) => { const u = new URL(r.request().url());
       if (u.pathname.endsWith("/auth/me")) return r.fulfill({ json: { user: { id: 3, email: "admin@example.com", name: "Admin", tier: "pro_lifetime" }, isAdmin: true } });
-      if (u.pathname.endsWith("/admin/audience")) return mode === "fail" ? r.fulfill({ status: 500, json: {} }) : r.fulfill({ json: mode === "empty" ? FX.empty : FX[u.searchParams.get("days")] });
+      if (u.pathname.endsWith("/admin/audience")) return mode === "fail" ? r.fulfill({ status: 500, json: {} }) : r.fulfill({ json: mode === "empty" ? FX.empty : mode === "partial" ? FX.partial : FX[u.searchParams.get("days")] });
       if (u.pathname.endsWith("/user-scan-stats")) return r.fulfill({ json: { users: [{ id: 1, email: "sam@example.com", name: "Sam", tier: "free", totalScans: 2, lastScanAt: null, signedUpAt: "2026-08-12T00:00:00Z", country: "US" }] } });
       if (u.pathname.endsWith("/scan-credits")) return r.fulfill({ json: { anonDailyCap: 50, tiers: [{ tier: "anonymous", callsToday: 1, scansToday: 1, callsMonth: 1, scansMonth: 1 }] } });
       return r.fulfill({ json: { feedback: [], subscribers: [], activeSubscribers: 0, flags: [], unresolvedCount: 0, ok: true, dbReady: true, uptime: 99999 } }); });
@@ -28,7 +28,7 @@ async function run(name, eng) {
     for (const [label, d] of [["Week", 7], ["Today", 1], ["Month", 30], ["Year", 365]]) {
       await p.getByRole("group", { name: "Period" }).getByRole("button", { name: label }).click(); await p.waitForTimeout(400);
       const r = await look(), f = FX[d];
-      ok(`${label} headline ${r.head}`, r.head?.startsWith(`${f.people.now} real `)); ok(`${label} sideways ${r.over}`, r.over <= 0); ok(`${label} chart text ${r.svgBad}`, !r.svgBad.length);
+      ok(`${label} headline ${r.head}`, r.head?.startsWith(`${f.people.now} pe`)); ok(`${label} sideways ${r.over}`, r.over <= 0); ok(`${label} chart text ${r.svgBad}`, !r.svgBad.length);
       ok(`${label} order ${r.order}`, r.order === "trend,map,countries,sources,touched,scans,visits,bots");
       ok(`${label} spots ${r.spots}`, r.spots === f.places.filter((x) => x.lat !== null).length); ok(`${label} small buttons ${r.small}`, !r.small);
       ok(`${label} bots only at the end`, !/Gallatin|Meta/.test(r.text.split("Bots:")[0])); ok(`${label} visits`, r.visits === Math.min(8, f.visits.length));
@@ -38,8 +38,11 @@ async function run(name, eng) {
     if (out && name === "webkit" && w === 390) await p.locator("[data-panel=map]").screenshot({ path: `${out}/adm-europe.png` });
     await p.getByRole("button", { name: "World", exact: true }).click(); await p.locator("[data-map]").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await p.waitForTimeout(250); await p.locator("[data-spot]").first()[w < 768 ? "tap" : "click"]({ force: true }); await p.waitForTimeout(150); { const said = await p.locator("[data-panel=map] p[aria-live]").textContent(); ok("touching a spot names it: " + said, /\d+ (person|people)/.test(said)); }
     await p.getByRole("button", { name: "Look-alike page" }).click(); ok("page filter", (await p.locator("[data-pages] li").count()) === 2);
-    mode = "empty"; await p.getByRole("button", { name: "Week" }).click(); await p.waitForTimeout(300); const e = await look(); ok("empty week " + e.head, e.head === "0 real people visited in the last 7 days" && e.over <= 0);
-    mode = "fail"; await p.getByRole("button", { name: "Month" }).click(); await p.waitForTimeout(300); ok("failure message, users still shown", /did not load/.test(await p.innerText("body")) && /sam@example.com/.test(await p.innerText("body")));
+    mode = "empty"; await p.getByRole("button", { name: "Week" }).click(); await p.waitForTimeout(300); const e = await look(); ok("empty week " + e.head, e.head === "0 people visited in the last 7 days" && e.over <= 0);
+    ok("no warning when complete", !(await p.locator("[data-incomplete]").count()));
+    mode = "partial"; await p.getByRole("button", { name: "Month" }).click(); await p.waitForTimeout(300); ok("says when incomplete", /not complete/.test(await p.locator("[data-incomplete]").innerText()) && (await look()).over <= 0);
+    if (out && name === "webkit" && w !== 768) await p.screenshot({ path: `${out}/adm-${w}-incomplete.png` });
+    mode = "fail"; await p.getByRole("button", { name: "Week" }).click(); await p.waitForTimeout(100); await p.getByRole("button", { name: "Month" }).click(); await p.waitForTimeout(300); ok("failure message, users still shown", /did not load/.test(await p.innerText("body")) && /sam@example.com/.test(await p.innerText("body")));
     mode = "ok"; await p.getByRole("button", { name: "Try again" }).click(); await p.waitForTimeout(300); ok("try again works", await p.locator("[data-headline]").count() === 1);
     for (const x of bad) fails.push(`${name} ${w}: ${x}`); await b.close();
   }));

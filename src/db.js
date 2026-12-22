@@ -1711,29 +1711,33 @@ async function getBotBreakdown(days = 30) {
 }
 
 // Everything the top of the admin page shows, for the last 1 to 366 Toronto days (today included).
-async function getAudience(days = 30, now = new Date()) {
+async function getAudience(days = 30, now = new Date(), maxRows = 50000) {
   await refreshInternal();
   const span = Math.min(Math.max(Math.round(Number(days)) || 30, 1), 366);
   const today = torontoDay(now.toISOString());
   const first = addCalendarDays(today, -(span - 1));
   const from = addCalendarDays(first, -span);
-  const [rows, users, oldest] = await Promise.all([
-    client.execute({
+  // Newest first in small pages, up to a fixed limit. If the limit is reached the report says so.
+  const rows = []; let last = null, more = true;
+  while (more && rows.length < maxRows) {
+    const size = Math.min(5000, maxRows - rows.length);
+    const page = (await client.execute({
       sql: `SELECT id, event, user_id, metadata, ip, country, city, lat, lon, user_agent, created_at FROM analytics_events
-            WHERE ${REAL_EVENT()} AND created_at >= ? ORDER BY created_at DESC LIMIT 200000`,
-      args: [from]
-    }),
-    client.execute('SELECT id, name, email FROM users WHERE is_internal = 0'),
-    client.execute("SELECT MIN(created_at) AS t FROM analytics_events")
-  ]);
+            WHERE ${REAL_EVENT()} AND created_at >= ? ${last ? 'AND (created_at < ? OR (created_at = ? AND id < ?))' : ''} ORDER BY created_at DESC, id DESC LIMIT ${size}`,
+      args: last ? [from, last.created_at, last.created_at, last.id] : [from]
+    })).rows;
+    rows.push(...page); last = page.at(-1); more = page.length === size;
+  }
+  const oldest = await client.execute('SELECT MIN(created_at) AS t FROM analytics_events');
+  const readFrom = more && last ? torontoDay(last.created_at) : null; // the day where reading stopped, if it stopped early
   const list = [];
   for (let d = first; d <= today; d = addCalendarDays(d, 1)) list.push(d);
-  const result = buildAudience(rows.rows.filter(r => torontoDay(r.created_at) >= from), {
-    days: list, today, byMonth: span > 92, names: Object.fromEntries(users.rows.map(u => [Number(u.id), u.name || u.email])),
-    tools: { botKind, isBrowser: ua => classifyUA(ua) === 'browser', who: ip => ipParts(ip)?.who, dayOf: ms => torontoDay(new Date(ms).toISOString()) }
+  const result = buildAudience(rows.filter(r => torontoDay(r.created_at) >= from), {
+    days: list, today, byMonth: span > 92,
+    tools: { botKind, isBrowser: ua => classifyUA(ua) === 'browser', findBursts, who: ip => ipParts(ip)?.who, dayOf: ms => torontoDay(new Date(ms).toISOString()) }
   });
   const firstRecorded = oldest.rows[0]?.t ? torontoDay(oldest.rows[0].t) : null;
-  return { span, firstRecorded, comparable: firstRecorded !== null && firstRecorded < from, ...result };
+  return { span, firstRecorded, comparable: !readFrom && firstRecorded !== null && firstRecorded < from, complete: !readFrom || readFrom < first, readFrom, ...result };
 }
 
 module.exports = {

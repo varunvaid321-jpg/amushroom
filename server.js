@@ -117,6 +117,7 @@ const {
   deleteUserAccount
 } = require('./src/db');
 const { sendWelcomeEmail, sendPasswordResetEmail, sendTestEmail, sendFeedbackNotification, sendUpgradeEmail, sendLifetimeUpgradeEmail, sendCancellationEmail, sendPaymentFailedEmail, sendAbuseAlertEmail, sendNewsletterWelcomeEmail } = require('./src/email');
+const { cleanSource } = require('./src/audience');
 const { runOnePost, listPosted } = require('./src/instagram');
 
 // Guide species lookup for enriching scan results with look-alike images & guide links
@@ -2455,6 +2456,7 @@ const server = http.createServer(async (req, res) => {
     const event = String(body.event || '').slice(0, 50);
     let metadata = body.metadata && typeof body.metadata === 'object' && !Array.isArray(body.metadata) ? body.metadata : null;
     if (metadata && JSON.stringify(metadata).length > 600) metadata = null;
+    if (metadata && 'ref' in metadata) metadata.ref = cleanSource(metadata.ref); // a fixed list of site names, never what was sent
     if (TRACK_EVENTS.has(event)) {
       trackAndGeo(event, auth?.user?.id || null, metadata, getClientIp(req), req.headers['user-agent'] || null);
     }

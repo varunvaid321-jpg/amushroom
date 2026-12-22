@@ -1,5 +1,6 @@
 // Turns raw visits into what the admin page shows: real people first, every bot in one place.
-// A browser name can be faked, so "person" means "nothing about the visit looks automated".
+// A browser name can be faked, so a "person" here is a signed-in account, or a browser that did nothing automated.
+// Signed-in visits are counted per account. Visits before signing in are never joined to an account afterwards.
 const VIEWS = new Set(['page_view', 'guide_view']);
 const CLICKS = new Set(['button_click', 'guide_click', 'share_card']);
 const PROOF = new Set(['scan', 'signup', 'login', 'scan_quota_exceeded', 'share_card']); // things the page-reading bots seen so far never do
@@ -36,7 +37,7 @@ function describePage(event, meta) {
 }
 function scanResult(meta) {
   const score = Number(meta.confidence);
-  return { species: meta.species ? String(meta.species).slice(0, 80) : null, confidence: meta.confidence == null || !Number.isFinite(score) ? null : Math.round(score <= 1 ? score * 100 : score), uploadId: /^[\w-]{8,64}$/.test(meta.uploadId || '') ? meta.uploadId : null };
+  return { species: meta.species ? String(meta.species).slice(0, 80) : null, confidence: meta.confidence == null || !Number.isFinite(score) ? null : Math.round(score <= 1 ? score * 100 : score) };
 }
 function describeAction(event, meta) {
   if (event === 'scan') return 'Scanned a mushroom';
@@ -56,54 +57,32 @@ function describeAction(event, meta) {
   return null;
 }
 
-// Where a visit came from. The trackers send only the other site's name, never the full address.
-const SOURCES = [
-  ['Google search', /(^|\.)google\.[a-z.]+$|^com\.google\.android\.googlequicksearchbox$/], ['Bing', /(^|\.)bing\.com$/], ['DuckDuckGo', /(^|\.)duckduckgo\.com$/],
-  ['Yahoo', /(^|\.)yahoo\.[a-z.]+$/], ['Other search', /(^|\.)(ecosia\.org|baidu\.com|yandex\.[a-z.]+|search\.brave\.com|startpage\.com)$/],
-  ['AI assistants', /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/],
-  ['Facebook or Instagram', /(^|\.)(facebook\.com|instagram\.com|fb\.com|threads\.net)$/], ['Reddit', /(^|\.)(reddit\.com|com\.reddit\.frontpage)$/],
-  ['Pinterest', /(^|\.)pinterest\.[a-z.]+$/], ['Quora', /(^|\.)quora\.com$/], ['YouTube', /(^|\.)youtube\.com$/], ['X (Twitter)', /^(t\.co|x\.com|twitter\.com)$/],
-];
-function sourceName(ref) {
-  const host = String(ref || '').toLowerCase().replace(/^www\./, '').slice(0, 80);
-  if (!host) return null;
-  if (host === 'direct') return 'Typed the address or a private link';
-  const ai = SOURCES.find(([n]) => n === 'AI assistants');
-  if (ai[1].test(host)) return ai[0];
-  const hit = SOURCES.find(([, re]) => re.test(host));
-  return hit ? hit[0] : /^[a-z0-9.-]+$/.test(host) ? host : 'Another site';
-}
+// Where a visit came from: one of these fixed names. The trackers send only the short code, never an address.
+const SOURCES = { google: 'Google search', bing: 'Bing', duckduckgo: 'DuckDuckGo', yahoo: 'Yahoo', search: 'Other search', ai: 'AI assistants', facebook: 'Facebook or Instagram', reddit: 'Reddit',
+  pinterest: 'Pinterest', quora: 'Quora', youtube: 'YouTube', x: 'X (Twitter)', direct: 'Typed the address or a private link', other: 'Another site' };
+const cleanSource = (ref) => (typeof ref === 'string' && Object.hasOwn(SOURCES, ref) ? ref : 'other');
+const sourceName = (ref) => (ref ? SOURCES[cleanSource(ref)] : null);
 
 function deviceOf(ua) {
   const s = String(ua || '');
   return /iPhone/.test(s) ? 'iPhone' : /iPad/.test(s) ? 'iPad' : /Android/.test(s) ? 'Android' : /Windows/.test(s) ? 'Windows' : /Macintosh/.test(s) ? 'Mac' : /Linux|X11/.test(s) ? 'Linux' : 'Other device';
 }
 
-// A disguised bot looks like a normal browser. Two patterns give it away, and a scan, sign-up, login or
-// share always clears it:
-//  crowd:  the same exact browser from 5+ addresses in one city, almost no pages each
+// Some bots look like a normal browser. Only the visits inside a suspicious window are marked, never the same
+// browser's other visits, and never a day on which that browser scanned or shared something:
+//  burst:  one identical browser from 5+ addresses on one network within 10 minutes (findBursts in db.js)
 //  speed:  15 or more pages opened within 2 minutes
-function findDisguised(visitors) {
-  const crowds = new Map();
+function findPossibleBots(visitors, findBursts) {
+  const out = new Map(), open = [];
   for (const v of visitors) {
-    if (v.proof) continue;
-    const k = JSON.stringify([v.ua, v.country, v.city]);
-    if (!crowds.has(k)) crowds.set(k, []);
-    crowds.get(k).push(v);
+    if (v.userId) continue;
+    const real = new Set(v.events.filter(e => PROOF.has(e.event)).map(e => e.day));
+    const views = v.events.filter(e => VIEWS.has(e.event) && !real.has(e.day)).sort((a, b) => a.t - b.t);
+    open.push(...views);
+    for (let i = 14; i < views.length; i++) if (views[i].t - views[i - 14].t <= 120000) for (let j = i - 14; j <= i; j++) out.set(views[j].id, 'Opened pages faster than a person can');
   }
-  const out = new Map();
-  for (const list of crowds.values()) {
-    const addresses = new Set(list.map(v => v.address)).size;
-    const views = list.reduce((s, v) => s + v.events.length, 0);
-    // One popular phone in one city is not a crowd: phones hide their model, so many people share a name.
-    const mobile = /iPhone|iPad|Android 10; K\)/.test(list[0].ua || '');
-    if (list[0].city && addresses >= (mobile ? 25 : 5) && views / addresses <= 3) for (const v of list) out.set(v, 'Same browser from many addresses');
-  }
-  for (const v of visitors) {
-    if (v.proof || out.has(v)) continue;
-    const t = v.events.filter(e => VIEWS.has(e.event)).map(e => e.t).sort((a, b) => a - b);
-    if (t.some((x, i) => i >= 14 && x - t[i - 14] <= 120000)) out.set(v, 'Opened pages faster than a person can');
-  }
+  const bursts = findBursts(open.map(e => e.raw));
+  for (const e of open) if (bursts.has(e.id)) out.set(e.id, 'Same browser from many addresses at once');
   return out;
 }
 
@@ -112,46 +91,44 @@ const bump = (map, k, n = 1) => map.set(k, (map.get(k) || 0) + n);
 
 /**
  * rows: analytics_events, oldest or newest first, internal visits already left out, from the start of the period before this one.
- * tools: { botKind(ua) -> [kind, name] | null, isBrowser(ua), who(ip) -> address key, dayOf(ms) -> 'YYYY-MM-DD' }
+ * tools: { botKind(ua) -> [kind, name] | null, isBrowser(ua), findBursts(rows) -> Set of ids, who(ip) -> address key, dayOf(ms) -> 'YYYY-MM-DD' }
  * days: list of calendar days in this period, oldest first. byMonth: count the trend per month.
  */
-function buildAudience(rows, { tools, days, today, names = {}, byMonth = false }) {
+function buildAudience(rows, { tools, days, today, byMonth = false }) {
   const inDays = new Set(days);
   const slot = (day) => (byMonth ? day.slice(0, 7) + '-01' : day); // the trend's step: a day, or a month for long periods
   const visitors = new Map(), bots = [];
+  let unknown = 0; // no browser name, or software that gives no known name: neither a person nor a named bot
   for (const r of rows) {
     const t = eventTime(r.created_at);
     if (!Number.isFinite(t)) continue;
-    const e = { id: Number(r.id), event: r.event, t, day: tools.dayOf(t), meta: parseMeta(r.metadata) };
+    const e = { id: Number(r.id), event: r.event, t, day: tools.dayOf(t), meta: parseMeta(r.metadata), raw: r };
     const signedIn = r.user_id !== null && r.user_id !== undefined;
-    const kind = signedIn ? null : tools.botKind(r.user_agent || '') || (tools.isBrowser(r.user_agent || '') ? null : ['Other bots', r.user_agent ? 'Unnamed software' : 'No name given']);
+    const kind = signedIn ? null : tools.botKind(r.user_agent || '');
     if (kind) { bots.push({ ...e, kind: kind[0], name: kind[1], address: r.ip, country: r.country, city: r.city }); continue; }
+    if (!signedIn && !tools.isBrowser(r.user_agent || '')) { if (inDays.has(e.day)) unknown++; continue; }
     const address = tools.who(r.ip) || 'unknown';
-    const key = address + '|' + deviceOf(r.user_agent) + '|' + String(r.user_agent || '').replace(/[\d._]+/g, '');
-    if (!visitors.has(key)) visitors.set(key, { key, address, ua: r.user_agent, events: [], proof: false, userId: null, country: null, city: null, lat: null, lon: null });
-    const v = visitors.get(key);
+    const id = signedIn ? 'u' + Number(r.user_id) : address + '|' + String(r.user_agent || '').replace(/[\d._]+/g, '');
+    if (!visitors.has(id)) visitors.set(id, { id, address, ua: r.user_agent, events: [], userId: signedIn ? Number(r.user_id) : null, country: null, city: null, lat: null, lon: null });
+    const v = visitors.get(id);
     v.events.push(e);
-    if (signedIn) v.userId = Number(r.user_id);
-    if (signedIn || PROOF.has(r.event)) v.proof = true;
     if (r.country && !v.country) Object.assign(v, { country: r.country, city: r.city, lat: r.lat == null ? null : Number(r.lat), lon: r.lon == null ? null : Number(r.lon) });
   }
-  const disguised = findDisguised([...visitors.values()]);
-  for (const [v, why] of disguised) {
-    visitors.delete(v.key);
-    for (const e of v.events) bots.push({ ...e, kind: 'Disguised bots', name: why, address: v.address, country: v.country, city: v.city });
-  }
-  // One account on two devices is one person.
+  const possible = findPossibleBots([...visitors.values()], tools.findBursts);
   const people = new Map();
   for (const v of visitors.values()) {
-    const id = v.userId ? 'u' + v.userId : v.key;
-    if (!people.has(id)) people.set(id, { ...v, id, events: [...v.events] });
-    else { const p = people.get(id); p.events.push(...v.events); if (!p.country) Object.assign(p, { country: v.country, city: v.city, lat: v.lat, lon: v.lon }); }
+    const keep = [];
+    for (const e of v.events) {
+      const why = possible.get(e.id);
+      if (why) bots.push({ ...e, kind: 'Possible bots', name: why, address: v.address, country: v.country, city: v.city }); else keep.push(e);
+    }
+    if (keep.length) people.set(v.id, { ...v, events: keep });
   }
 
   const perDay = new Map(days.map(d => [slot(d), { day: slot(d), people: 0, scanners: 0, bots: 0 }]));
   const places = new Map(), kinds = new Map(), pages = new Map(), actions = new Map(), sources = new Map(), sourceDays = new Map(), countryDays = new Map(), devices = new Map();
   const scan = { scans: 0, people: 0, signedIn: 0, anonymous: 0, list: [] };
-  const nameOf = (p) => (p.userId ? names[p.userId] || 'Signed-in member' : null);
+  const nameOf = (p) => (p.userId ? 'Signed-in member' : null);
   let now = 0, before = 0, todayCount = 0, returning = 0, pageViews = 0;
   const visits = [];
   const touch = (map, k, who, extra) => { if (!map.has(k)) map.set(k, { who: new Set(), uses: 0, ...extra }); const m = map.get(k); m.who.add(who); m.uses++; };
@@ -215,6 +192,7 @@ function buildAudience(rows, { tools, days, today, names = {}, byMonth = false }
     visits: visits.sort((a, b) => b.v.end - a.v.end).slice(0, 40).map(({ p, v }) => ({
       at: new Date(v.end).toISOString(), minutes: Math.round((v.end - v.start) / 60000), country: p.country, city: p.city, device: deviceOf(p.ua),
       who: nameOf(p), source: v.source, scans: v.scans, steps: v.steps.slice(0, 12), more: Math.max(0, v.steps.length - 12) })),
+    unknown,
     bots: {
       events: bot.events, addresses: bot.addresses.size,
       kinds: [...bot.kinds.entries()].map(([kind, k]) => ({ kind, events: k.events, addresses: k.who.size, top: top(k.names, 5).map(([name, n]) => ({ name, n })) })).sort((a, b) => b.events - a.events),
@@ -224,4 +202,4 @@ function buildAudience(rows, { tools, days, today, names = {}, byMonth = false }
   };
 }
 
-module.exports = { buildAudience, describePage, describeAction, sourceName, deviceOf };
+module.exports = { buildAudience, describePage, describeAction, sourceName, cleanSource, SOURCES, deviceOf };
