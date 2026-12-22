@@ -996,7 +996,7 @@ export default function AdminPage() {
         )}
 
         {/* Recent activity */}
-        <Section title="Recent Activity" subtitle="Last 10 events. Burst: the same browser from 5 or more addresses on one network within 10 minutes, often a bot.">
+        <Section title="Recent Activity" subtitle="Last 10 events. Burst: same reported browser and network, 5 or more addresses within 10 minutes. It can also be real visitors.">
           <div className="space-y-1.5">
             {recentEvents.map((e) => {
               const v = VISITOR_LABELS[e.visitor ?? "unknown"];

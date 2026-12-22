@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const { isIP } = require('net');
 const { createClient } = require('@libsql/client');
 
 const TURSO_URL = process.env.TURSO_DATABASE_URL || 'file:data/amushroom.db';
@@ -686,12 +687,13 @@ function eventTime(t) {
 // the full address. IPv6: first two groups, and the first four, because one phone or home changes the
 // rest of its IPv6 address by itself.
 function ipParts(ip) {
-  const s = String(ip || '').trim().toLowerCase().replace(/^::ffff:(?=\d+\.)/, '');
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(s)) return { net: s.split('.').slice(0, 2).join('.'), who: s };
-  if (!/^[0-9a-f:]+$/.test(s) || !s.includes(':')) return null;
+  const s = String(ip || '').trim().toLowerCase().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/, '');
+  const kind = isIP(s);
+  if (kind === 4) return { net: s.split('.').slice(0, 2).join('.'), who: s };
+  if (kind !== 6 || s.includes('%') || s.includes('.')) return null;
   const [head, tail] = s.split('::').map(p => (p ? p.split(':') : []));
-  const g = (tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head).map(x => parseInt(x, 16).toString(16));
-  return g.length === 8 ? { net: g.slice(0, 2).join(':'), who: g.slice(0, 4).join(':') } : null;
+  const g = (tail ? [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail] : head).map(x => parseInt(x, 16).toString(16));
+  return { net: g.slice(0, 2).join(':'), who: g.slice(0, 4).join(':') };
 }
 
 function burstKey(e) {
@@ -707,7 +709,7 @@ function findBursts(views) {
   const groups = new Map();
   for (const v of views) {
     const key = burstKey(v);
-    if (!key) continue;
+    if (!key || !Number.isFinite(eventTime(v.created_at))) continue;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push({ id: Number(v.id), who: ipParts(v.ip).who, t: eventTime(v.created_at) });
   }
