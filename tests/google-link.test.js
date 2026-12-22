@@ -5,6 +5,7 @@ const p = (email, o = {}) => ({ sub: 'new', email, emailVerified: true, hostedDo
 test('who a Google sign-in may use', () => {
   const plain = { id: 1, google_sub: null };
   assert.equal(decideGoogleLink(null, p('a@gmail.com')), 'create');
+  assert.equal(decideGoogleLink(null, p('a@gmail.com', { emailVerified: false })), 'refuse');
   assert.equal(decideGoogleLink(plain, p('a@gmail.com')), 'link');
   assert.equal(decideGoogleLink(plain, p('a@GoogleMail.com')), 'link');
   assert.equal(decideGoogleLink(plain, p('a@work.example', { hostedDomain: 'work.example' })), 'link');

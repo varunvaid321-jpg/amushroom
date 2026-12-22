@@ -1447,10 +1447,12 @@ async function handleGoogleCallback(req, res, url) {
         googleSub: profile.sub,
         emailVerified: profile.emailVerified
       });
-      if (profile.name && !existingByEmail.name) {
-        await updateUserName({ userId: existingByEmail.id, name: profile.name });
-      }
+      // Read back first: if another sign-in linked the account, change nothing and start no session.
       user = await findUserAuthByGoogleSub(profile.sub);
+      if (user && profile.name && !existingByEmail.name) {
+        await updateUserName({ userId: existingByEmail.id, name: profile.name });
+        user = await findUserAuthByGoogleSub(profile.sub);
+      }
     } else {
       await createUser({
         email: normalizeEmail(profile.email),

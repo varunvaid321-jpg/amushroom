@@ -12,7 +12,8 @@ function googleOwnsAddress(profile) {
 // For a sign-in whose sub matches nobody, given the account with the same email (or none).
 // Returns 'create', 'link' or 'refuse'. A linked identity is never replaced.
 function decideGoogleLink(existing, profile) {
-  if (!existing) return 'create';
+  // A new account needs an address Google has verified.
+  if (!existing) return profile.emailVerified === true ? 'create' : 'refuse';
   if (existing.google_sub) return 'refuse';
   return googleOwnsAddress(profile) ? 'link' : 'refuse';
 }
