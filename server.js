@@ -31,6 +31,7 @@ const {
   exchangeCodeForTokens,
   fetchGoogleProfile
 } = require('./src/google-oauth');
+const { verifyGoogleIdToken } = require('./src/google-id-token');
 const {
   dbReady,
   createUser,
@@ -1462,7 +1463,7 @@ async function handleGoogleCallback(req, res, url) {
     return;
   }
 
-  if (!state || !code) {
+  if (!state || !code || state.startsWith('native:')) {
     redirect(req, res, '/?error=google_auth_invalid');
     return;
   }
@@ -1497,6 +1498,19 @@ async function handleGoogleCallback(req, res, url) {
     return;
   }
 
+  const user = await signInGoogleProfile(req, res, profile, 'google');
+  if (!user) {
+    redirect(req, res, '/?error=google_auth_failed');
+    return;
+  }
+  redirect(req, res, sanitizeReturnPath(stateValue.returnTo || '/', '/'));
+}
+
+/**
+ * Find, link or create the account for a Google profile and start a session. Shared by the website
+ * and the app, so one Google account is always one Orangutany account. Returns the user or null.
+ */
+async function signInGoogleProfile(req, res, profile, method) {
   let user = await findUserAuthByGoogleSub(profile.sub);
   if (!user) {
     const existingByEmail = await findUserAuthByEmail(normalizeEmail(profile.email));
@@ -1523,10 +1537,7 @@ async function handleGoogleCallback(req, res, url) {
     }
   }
 
-  if (!user) {
-    redirect(req, res, '/?error=google_auth_failed');
-    return;
-  }
+  if (!user) return null;
 
   const sessionId = createId();
   await createSession({
@@ -1537,8 +1548,49 @@ async function handleGoogleCallback(req, res, url) {
     userAgent: String(req.headers['user-agent'] || '')
   });
   setSession(res, req, sessionId);
-  writeAuditLog({ eventType: 'login', userId: user.id, userEmail: user.email, details: { method: 'google' }, ip: getClientIp(req) }).catch(() => {});
-  redirect(req, res, sanitizeReturnPath(stateValue.returnTo || '/', '/'));
+  writeAuditLog({ eventType: 'login', userId: user.id, userEmail: user.email, details: { method }, ip: getClientIp(req) }).catch(() => {});
+  return user;
+}
+
+// Native app sign-in, step 1: a one-time nonce that Google signs into the ID token.
+function handleNativeGoogleStart(req, res) {
+  if (!isGoogleAuthConfigured()) {
+    jsonError(req, res, 503, 'Google sign-in is not available right now.');
+    return;
+  }
+  const nonce = createId();
+  createOAuthState(`native:${nonce}`, '/');
+  sendJson(req, res, 200, { clientId: GOOGLE_CLIENT_ID, nonce });
+}
+
+// Step 2: verify the token (signature, audience, issuer, expiry, nonce, verified email), then sign in.
+async function handleNativeGoogleFinish(req, res) {
+  if (!isGoogleAuthConfigured()) {
+    jsonError(req, res, 503, 'Google sign-in is not available right now.');
+    return;
+  }
+  let body;
+  try { body = await parseBody(req, 16 * 1024); } catch { jsonError(req, res, 400, 'Bad request.'); return; }
+  const nonce = typeof body?.nonce === 'string' ? body.nonce : '';
+  const fail = (reason) => {
+    // Reason code only: never the token or anything from it.
+    console.error(`[auth] native google sign-in refused reason=${reason}`);
+    jsonError(req, res, 401, 'Google sign-in did not work. Please try again.');
+  };
+  // Single use: the nonce is spent whether or not the token turns out to be valid.
+  if (!nonce || !consumeOAuthState(`native:${nonce}`)) { fail('unknown_nonce'); return; }
+
+  let profile;
+  try {
+    profile = await verifyGoogleIdToken(body.idToken, { clientId: GOOGLE_CLIENT_ID, nonce });
+  } catch (error) {
+    const reason = String(error?.message || '');
+    fail(/^[a-z_]+$/.test(reason) ? reason : 'keys_unavailable');
+    return;
+  }
+  const user = await signInGoogleProfile(req, res, profile, 'google_native');
+  if (!user) { fail('no_account'); return; }
+  sendJson(req, res, 200, { user: await getPublicUser(user.id) });
 }
 
 async function handleUserUploads(req, res, url) {
@@ -2332,6 +2384,26 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     handleGoogleStart(req, res, url);
+    return;
+  }
+
+  if (req.method === 'POST' && (url.pathname === '/api/auth/google/native/start' || url.pathname === '/api/auth/google/native')) {
+    if (!requireSameOrigin(req, res)) return;
+    if (
+      AUTH_RATE_LIMIT_ENABLED &&
+      !enforceRouteRateLimit(
+        req,
+        res,
+        authRateLimitStore,
+        AUTH_RATE_LIMIT_WINDOW_MS,
+        AUTH_RATE_LIMIT_MAX,
+        'Too many authentication attempts. Please try again later.'
+      )
+    ) {
+      return;
+    }
+    if (url.pathname.endsWith('/start')) handleNativeGoogleStart(req, res);
+    else await handleNativeGoogleFinish(req, res);
     return;
   }
 

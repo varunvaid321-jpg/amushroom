@@ -7,8 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/api";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { GoogleButton } from "./google-button";
-import { isNativeApp } from "@/lib/platform";
+import { GoogleButton, canUseGoogleButton } from "./google-button";
 
 export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
   const { login, googleAuthEnabled } = useAuth();
@@ -35,9 +34,9 @@ export function LoginForm({ onSuccess }: { onSuccess?: () => void } = {}) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
-      {googleAuthEnabled && !isNativeApp() && (
+      {googleAuthEnabled && canUseGoogleButton() && (
         <>
-          <GoogleButton />
+          <GoogleButton onSuccess={onSuccess} />
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-border" />

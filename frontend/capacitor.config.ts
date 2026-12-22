@@ -7,7 +7,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * See docs/adr/001-mobile-app-capacitor.md.
  */
 const config: CapacitorConfig = {
-  appId: "com.orangutany.app",
+  appId: "com.orangutany.mushroomid",
   appName: "Orangutany",
   webDir: "native-shell",
   appendUserAgent: "OrangutanyApp/1",
@@ -26,6 +26,8 @@ const config: CapacitorConfig = {
       showSpinner: false,
     },
     StatusBar: { style: "DARK", backgroundColor: "#0e1a0e" },
+    // Capacitor's own bar handling follows the phone's theme unless told the app is dark.
+    SystemBars: { style: "DARK" },
     Keyboard: { resize: "body", resizeOnFullScreen: true },
   },
   ios: {
