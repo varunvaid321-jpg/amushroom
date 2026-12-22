@@ -87,7 +87,7 @@ is("IPv4 written as IPv6 is the same address", marked(["192.0.2.1", "::ffff:192.
 is("a repeated address does not count twice; overlapping windows all count", [marked([1, 1, 1, 2, 3, 4].map((n, i) => at(i, `192.0.2.${n}`, i))), marked([1, 2, 3, 4, 5, 6, 7].map((n, i) => at(i, `192.0.2.${n}`, i * 2)))], [[], [0, 1, 2, 3, 4, 5, 6]]);
 is("only the visits inside the window are marked", marked([...[1, 2, 3, 4, 5].map((n) => at(n, `192.0.2.${n}`, 100 + n)), at(8, "192.0.2.8", 80), at(9, "192.0.2.9", 200)]), [1, 2, 3, 4, 5]);
 is("unreadable address is ignored", marked([null, "", "unknown", "1.2.3", "::", "zz::1"].map((ip, i) => at(i, ip, i))), []);
-is("impossible addresses are ignored", marked(["999.999.999.999", "1:2:3:4:5:6:7:8:9", "1::2::3", "12345::1", "300.1.1.1"].flatMap((ip) => [ip, ip + "1", ip + "2", ip + "3", ip + "4"]).map((ip, i) => at(i, ip, 1))).filter((i) => i < 0), []);
+is("impossible addresses are never grouped into a burst", ["999.999.999.", "192.0.2.1.", "1:2:3:4:5:6:7:8:", "2001:db8::1::", "2001:db8:12345::"].map((p) => marked([1, 2, 3, 4, 5].map((n) => at(n, p + n, n)))), [[], [], [], [], []]);
 is("five different impossible addresses are not a burst", marked([1, 2, 3, 4, 5].map((n) => at(n, `999.999.999.${990 + n}`, n))), []);
 is("a visit with an unreadable time is skipped, the rest still marked", marked([{ ...at(9, "192.0.2.9", 0), created_at: "not a time" }, ...[1, 2, 3, 4, 5].map((n) => at(n, `192.0.2.${n}`, n))]), [1, 2, 3, 4, 5]);
 const t0 = Date.now(); db.findBursts(Array.from({ length: 5000 }, (_, i) => at(i, `192.0.${i % 200}.${i % 250}`, i / 600))); is("5,000 visits in one burst stay quick (under half a second)", Date.now() - t0 < 500, true);
