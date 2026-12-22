@@ -235,7 +235,7 @@ const BOT_NAMES: Record<string, string> = {
   baiduspider: "Baidu", applebot: "Apple", petalbot: "Huawei Petal", slurp: "Yahoo", gptbot: "OpenAI (training)",
   "oai-searchbot": "OpenAI search", "chatgpt-user": "ChatGPT user request", claudebot: "Anthropic Claude", "claude-web": "Anthropic Claude",
   "anthropic-ai": "Anthropic", perplexity: "Perplexity", ccbot: "Common Crawl", bytespider: "TikTok / ByteDance", amazonbot: "Amazon",
-  "meta-externalagent": "Meta AI", ahrefsbot: "Ahrefs", semrushbot: "Semrush", dotbot: "Moz", mj12bot: "Majestic",
+  "meta-externalagent": "Meta AI", "meta-webindexer": "Meta search index", ahrefsbot: "Ahrefs", semrushbot: "Semrush", dotbot: "Moz", mj12bot: "Majestic",
   facebookexternalhit: "Facebook / Instagram", twitterbot: "X (Twitter)", linkedinbot: "LinkedIn", whatsapp: "WhatsApp",
   slackbot: "Slack", discordbot: "Discord", telegrambot: "Telegram", headlesschrome: "Headless Chrome", "python-requests": "Python script",
   "go-http-client": "Go script", "curl/": "curl",

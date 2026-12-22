@@ -900,12 +900,20 @@ async function getFeatureUsage(days = 30) {
 async function getGeoBreakdown(days = 30) {
   await refreshInternal();
   const result = await client.execute({
-    sql: `SELECT country, city, COUNT(*) AS count FROM analytics_events
+    sql: `SELECT country, city, user_agent, COUNT(*) AS count FROM analytics_events
           WHERE country IS NOT NULL AND ${REAL_EVENT()} AND created_at >= date('now', ? || ' days')
-          GROUP BY country, city ORDER BY count DESC LIMIT 50`,
+          GROUP BY country, city, user_agent`,
     args: [String(-Math.abs(days))]
   });
-  return result.rows.map(r => ({ country: r.country, city: r.city, count: Number(r.count) }));
+  // Known bots are left out: most "US" activity was Meta's crawler in its data-centre towns.
+  const places = new Map();
+  for (const r of result.rows) {
+    if (classifyUA(r.user_agent) === 'bot') continue;
+    const key = JSON.stringify([r.country, r.city]);
+    if (!places.has(key)) places.set(key, { country: r.country, city: r.city, count: 0 });
+    places.get(key).count += Number(r.count);
+  }
+  return [...places.values()].sort((a, b) => b.count - a.count).slice(0, 50);
 }
 
 const BOT_PATTERNS = [
@@ -1661,7 +1669,7 @@ const BOT_KINDS = [
   { kind: 'Search engines', why: 'Read your pages so they can appear in Google, Bing and other search results. Good for you: this is how people find the site.',
     pats: [/googlebot/i, /google-inspectiontool/i, /bingbot/i, /yandex/i, /duckduck/i, /baiduspider/i, /applebot/i, /petalbot/i, /slurp/i] },
   { kind: 'AI crawlers', why: 'AI companies (ChatGPT, Claude, Perplexity, TikTok and others) reading pages to train models or answer questions that quote your site.',
-    pats: [/gptbot/i, /oai-searchbot/i, /chatgpt-user/i, /claudebot/i, /claude-web/i, /anthropic-ai/i, /perplexity/i, /ccbot/i, /bytespider/i, /amazonbot/i, /meta-externalagent/i] },
+    pats: [/gptbot/i, /oai-searchbot/i, /chatgpt-user/i, /claudebot/i, /claude-web/i, /anthropic-ai/i, /perplexity/i, /ccbot/i, /bytespider/i, /amazonbot/i, /meta-externalagent/i, /meta-webindexer/i] },
   { kind: 'SEO tools', why: 'Marketing tools (Ahrefs, Semrush and similar) building link and ranking databases that site owners pay to search.',
     pats: [/ahrefsbot/i, /semrushbot/i, /dotbot/i, /mj12bot/i, /dataprovider/i, /serpstat/i, /seznam/i, /blexbot/i] },
   { kind: 'Link previews', why: 'A chat or social app fetching the page to draw a preview when someone shares an Orangutany link. Usually means a real person shared it.',
