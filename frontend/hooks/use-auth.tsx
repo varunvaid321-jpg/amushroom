@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authNotice, setAuthNotice] = useState("");
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("error") !== "google_link_password") return;
-    setAuthNotice("We couldn't use Google for this email. Sign in with your password instead.");
+    setAuthNotice("We couldn't use Google for this email. Sign in with your password instead, or choose Forgot password to set a new one.");
     setAuthModalTab("login");
     setAuthModalOpen(true);
     window.history.replaceState(null, "", window.location.pathname);
