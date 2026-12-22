@@ -666,14 +666,14 @@ async function getRecentEvents(limit = 50) {
   });
   const events = result.rows.map(r => ({ ...r, id: Number(r.id), user_id: r.user_id !== null ? Number(r.user_id) : null }));
   if (!events.length) return events;
-  // Look a day further back, so a lone visit from a crowd seen earlier is still recognised.
+  // Newest first, so the cap can only cut the oldest part of the look-back, never the visits listed.
   const views = await client.execute({
-    sql: `SELECT ip, user_agent, created_at FROM analytics_events
+    sql: `SELECT id, ip, user_agent, created_at FROM analytics_events
           WHERE event IN ('page_view','guide_view') AND user_id IS NULL AND created_at >= ? ORDER BY created_at DESC LIMIT 5000`,
     args: [new Date(eventTime(events[events.length - 1].created_at) - 864e5).toISOString().slice(0, 10)]
   });
-  const crowds = findCrowds(views.rows);
-  return events.map(e => ({ ...e, visitor: visitorKind(e, crowds) }));
+  const bursts = findBursts(views.rows);
+  return events.map(e => ({ ...e, visitor: visitorKind(e, bursts) }));
 }
 
 // Stored times are UTC, with or without the "T...Z".
@@ -682,39 +682,64 @@ function eventTime(t) {
   return Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(s) ? s : s + 'Z');
 }
 
-// Same exact browser on the same network (first two parts of the IP).
-function crowdKey(e) {
-  return e.ip && e.user_agent ? String(e.ip).split(/[.:]/).slice(0, 2).join('.') + '|' + e.user_agent : null;
+// The network an address belongs to, and who counts as one visitor there. IPv4: first two parts, and
+// the full address. IPv6: first two groups, and the first four, because one phone or home changes the
+// rest of its IPv6 address by itself.
+function ipParts(ip) {
+  const s = String(ip || '').trim().toLowerCase().replace(/^::ffff:(?=\d+\.)/, '');
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(s)) return { net: s.split('.').slice(0, 2).join('.'), who: s };
+  if (!/^[0-9a-f:]+$/.test(s) || !s.includes(':')) return null;
+  const [head, tail] = s.split('::').map(p => (p ? p.split(':') : []));
+  const g = (tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head).map(x => parseInt(x, 16).toString(16));
+  return g.length === 8 ? { net: g.slice(0, 2).join(':'), who: g.slice(0, 4).join(':') } : null;
 }
 
-// Some bots pose as a normal browser but give themselves away: one identical browser arriving
-// from 5 or more addresses on one network within 10 minutes.
-function findCrowds(views) {
+function burstKey(e) {
+  const ip = ipParts(e.ip);
+  return ip && e.user_agent ? ip.net + '|' + e.user_agent : null;
+}
+
+// Some bots pose as a normal browser but arrive as a burst: one identical browser from 5 or more
+// addresses on one network within 10 minutes. `ids` holds only the visits inside such a burst; `keys`
+// holds that browser and network, whose other visits are left undecided.
+function findBursts(views) {
   const groups = new Map();
   for (const v of views) {
-    const key = crowdKey(v);
+    const key = burstKey(v);
     if (!key) continue;
     if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push({ ip: v.ip, t: eventTime(v.created_at) });
+    groups.get(key).push({ id: Number(v.id), who: ipParts(v.ip).who, t: eventTime(v.created_at) });
   }
-  const crowds = new Set();
+  const ids = new Set(); const keys = new Set();
   for (const [key, list] of groups) {
+    if (list.length < 5) continue;
     list.sort((a, b) => a.t - b.t);
+    const inWindow = new Map(); let marked = 0;
     for (let from = 0, to = 0; to < list.length; to++) {
-      while (list[to].t - list[from].t > 6e5) from++;
-      if (to - from >= 4 && new Set(list.slice(from, to + 1).map(x => x.ip)).size >= 5) { crowds.add(key); break; }
+      inWindow.set(list[to].who, (inWindow.get(list[to].who) || 0) + 1);
+      while (list[to].t - list[from].t > 6e5) {
+        const n = inWindow.get(list[from].who) - 1;
+        if (n) inWindow.set(list[from].who, n); else inWindow.delete(list[from].who);
+        from++;
+      }
+      if (inWindow.size < 5) continue;
+      keys.add(key);
+      for (marked = Math.max(marked, from); marked <= to; marked++) ids.add(list[marked].id);
     }
   }
-  return crowds;
+  return { ids, keys };
 }
 
 // A best guess, never proof: signed_in, bot (says so itself), likely_bot, likely_human or unknown.
-function visitorKind(e, crowds) {
+// People on one phone or office network can share a browser and look like a burst, so this is only
+// ever a label on the admin page: it changes no count and blocks nobody.
+function visitorKind(e, bursts) {
   if (e.user_id !== null && e.user_id !== undefined) return 'signed_in';
   const type = classifyUA(e.user_agent);
   if (type === 'bot') return 'bot';
   if (type !== 'browser') return 'unknown';
-  if ((e.event === 'page_view' || e.event === 'guide_view') && crowds.has(crowdKey(e))) return 'likely_bot';
+  if (bursts.ids.has(Number(e.id))) return 'likely_bot';
+  if ((e.event === 'page_view' || e.event === 'guide_view') && bursts.keys.has(burstKey(e))) return 'unknown';
   return 'likely_human';
 }
 
@@ -1710,7 +1735,7 @@ module.exports = {
   getVisitorBreakdown,
   getPageViewsByDay,
   torontoDay,
-  findCrowds,
+  findBursts,
   visitorKind,
   getEventFunnel,
   getFeatureUsage,

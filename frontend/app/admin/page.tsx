@@ -20,6 +20,14 @@ interface UserScanStat {
   country: string | null;
 }
 
+// A share that never rounds a small remainder away: "<100%" instead of 100%, "<1%" instead of 0%.
+function share(part: number, whole: number): string {
+  if (!whole || !part) return "0%";
+  if (part === whole) return "100%";
+  const pct = Math.round((part / whole) * 100);
+  return pct >= 100 ? "<100%" : pct < 1 ? "<1%" : `${pct}%`;
+}
+
 // Best guess per visit, decided on the server.
 const VISITOR_LABELS = {
   signed_in: { label: "Signed in", style: "bg-blue-500/15 text-blue-300" },
@@ -853,7 +861,7 @@ export default function AdminPage() {
         </Section>
 
         {/* Traffic trend */}
-        <Section title="Traffic Trend" subtitle="Page views from browsers per day, last 30 days. Known bots, unknown visitors and your own visits left out.">
+        <Section title="Traffic Trend" subtitle="Page views from browsers per day, last 30 days. Guide views are not counted here. Known bots, unknown visitors and your own visits left out.">
           <TrafficChart data={dailyViews} />
         </Section>
 
@@ -912,7 +920,7 @@ export default function AdminPage() {
             {allViews === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">No traffic data yet</p> : <>
               <div className="mb-4 flex items-center gap-6">
                 <div>
-                  <p className="text-2xl font-bold tabular-nums text-foreground">{Math.floor((traffic.total / allViews) * 100)}%</p>
+                  <p className="text-2xl font-bold tabular-nums text-foreground">{share(traffic.total, allViews)}</p>
                   <p className="text-[11px] text-muted-foreground">from browsers</p>
                 </div>
                 <div className="flex h-4 flex-1 overflow-hidden rounded-full bg-muted/50">
@@ -988,7 +996,7 @@ export default function AdminPage() {
         )}
 
         {/* Recent activity */}
-        <Section title="Recent Activity" subtitle="Last 10 events. Bot or human is a best guess: some bots pose as a normal browser.">
+        <Section title="Recent Activity" subtitle="Last 10 events. Bot or human is a best guess. Likely bot: the same browser from 5 or more addresses on one network within 10 minutes.">
           <div className="space-y-1.5">
             {recentEvents.map((e) => {
               const v = VISITOR_LABELS[e.visitor ?? "unknown"];
@@ -999,7 +1007,7 @@ export default function AdminPage() {
                   {e.event}
                 </span>
                 <span className="order-last flex w-full min-w-0 items-baseline gap-2 pl-2 sm:order-none sm:w-auto sm:gap-3 sm:pl-0">
-                  <span data-who className="min-w-0 truncate text-sm text-foreground/70">{e.user_name || e.user_email || "anon"}</span>
+                  <span data-who title={e.user_name || e.user_email || undefined} className="min-w-0 break-words sm:truncate text-sm text-foreground/70">{e.user_name || e.user_email || "anon"}</span>
                   <span className="shrink-0 text-xs text-foreground/60">{countryLabel(e.country, e.city)}</span>
                 </span>
                 <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
