@@ -831,12 +831,38 @@ async function resolveAcceptedGbifIds(matches) {
   return matches;
 }
 
+// The provider's suggestion list, from whichever place the reply puts it. Returns the value found
+// there (which callers must check is an array), or undefined if the reply has none of the places.
+function extractSuggestions(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return undefined;
+  const result = payload.result && typeof payload.result === 'object' ? payload.result : null;
+  if (result?.classification && typeof result.classification === 'object' && 'suggestions' in result.classification) {
+    return result.classification.suggestions;
+  }
+  if (result && 'suggestions' in result) return result.suggestions;
+  if ('suggestions' in payload) return payload.suggestions;
+  return undefined;
+}
+
+// A suggestion we can safely turn into a match: an object with a usable name, and a numeric score
+// if it carries one.
+function isUsableSuggestion(suggestion) {
+  if (!suggestion || typeof suggestion !== 'object' || Array.isArray(suggestion)) return false;
+  const details = suggestion.details || suggestion.result;
+  if (details !== undefined && details !== null && (typeof details !== 'object' || Array.isArray(details))) return false;
+  const hasName = (typeof suggestion.name === 'string' && suggestion.name.trim() !== '') ||
+    Boolean(firstText(details?.scientific_name)) || Boolean(firstText(details?.common_names)) ||
+    Boolean(firstText(suggestion.common_names));
+  if (!hasName) return false;
+  for (const key of ['probability', 'confidence', 'score']) {
+    if (suggestion[key] !== undefined && !(typeof suggestion[key] === 'number' && Number.isFinite(suggestion[key]))) return false;
+  }
+  return true;
+}
+
 function normalizeMatches(payload, uploadGuidance) {
-  const suggestions =
-    payload?.result?.classification?.suggestions ||
-    payload?.result?.suggestions ||
-    payload?.suggestions ||
-    [];
+  const found = extractSuggestions(payload);
+  const suggestions = Array.isArray(found) ? found : [];
 
   return suggestions.slice(0, 3).map((suggestion) => {
     const details = suggestion.details || suggestion.result || {};
@@ -918,7 +944,10 @@ function buildIdentifyUrl(includeDetails = true) {
 
 // Closed set of reasons we log for a failed identification. Never log provider text or error.message:
 // either can echo request data.
-const IDENTIFY_REASONS = new Set(['unreachable', 'bad_status', 'unreadable', 'bad_json']);
+const IDENTIFY_REASONS = new Set(['unreachable', 'bad_status', 'unreadable', 'bad_json', 'empty', 'bad_shape']);
+// Reasons where the provider did answer (HTTP 200) but the reply was unusable. Such a call may still be
+// billed, so it is logged as an unconfirmed call; the user's scan is always given back.
+const PROVIDER_ANSWERED_REASONS = new Set(['unreadable', 'bad_json', 'empty', 'bad_shape']);
 class IdentifyError extends Error {
   constructor(reason, status) {
     super('identification failed');
@@ -957,19 +986,28 @@ async function requestIdentification(images, includeDetails = true) {
   } catch {
     throw new IdentifyError('unreadable', upstreamResponse.status);
   }
+  if (!rawText || !rawText.trim()) {
+    throw new IdentifyError('empty', upstreamResponse.status);
+  }
+  let payload;
   try {
-    return rawText ? JSON.parse(rawText) : {};
+    payload = JSON.parse(rawText);
   } catch {
     throw new IdentifyError('bad_json', upstreamResponse.status);
   }
+  // Success needs an explicit list of suggestions (an empty list is a genuine no-match) where every
+  // entry can be turned into a match. Anything else (null, an error object, the wrong shape) is a
+  // provider failure, not a no-match.
+  const suggestions = extractSuggestions(payload);
+  if (!Array.isArray(suggestions) || !suggestions.every(isUsableSuggestion)) {
+    throw new IdentifyError('bad_shape', upstreamResponse.status);
+  }
+  return payload;
 }
 
 function extractTopPrediction(payload) {
-  const suggestions =
-    payload?.result?.classification?.suggestions ||
-    payload?.result?.suggestions ||
-    payload?.suggestions ||
-    [];
+  const found = extractSuggestions(payload);
+  const suggestions = Array.isArray(found) ? found : [];
 
   const top = suggestions[0];
   if (!top) return null;
@@ -990,10 +1028,18 @@ function extractTopPrediction(payload) {
 async function runConsistencyCheck(images, onCall = null) {
   if (!ENABLE_MIX_CHECK || images.length < 2) return null;
 
-  const perPhoto = await Promise.all(
+  // Every photo's call is waited for (so none is left uncounted), and every call the provider
+  // answered is counted: a usable reply as a call, an unusable 200 reply as an unconfirmed call.
+  const settled = await Promise.allSettled(
     images.map(async (image, index) => {
-      const payload = await requestIdentification([image], false);
-      if (onCall) onCall();
+      let payload;
+      try {
+        payload = await requestIdentification([image], false);
+      } catch (error) {
+        if (onCall && error instanceof IdentifyError && PROVIDER_ANSWERED_REASONS.has(error.reason)) onCall('unconfirmed');
+        throw error;
+      }
+      if (onCall) onCall('confirmed');
       const top = extractTopPrediction(payload);
       return {
         photoNumber: index + 1,
@@ -1003,6 +1049,8 @@ async function runConsistencyCheck(images, onCall = null) {
       };
     })
   );
+  if (settled.some((item) => item.status === 'rejected')) return null;
+  const perPhoto = settled.map((item) => item.value);
 
   const strong = perPhoto.filter((item) => item.confidence >= MIX_CONFIDENCE_THRESHOLD && item.topMatch !== 'Unknown');
   const uniqueStrong = Array.from(new Set(strong.map((item) => item.topMatch)));
@@ -1945,7 +1993,11 @@ async function handleIdentify(req, res) {
     }
   }
 
+  // Gives the scan back at most once, however many failure paths reach it.
+  let reservationReleased = false;
   const releaseReservation = async () => {
+    if (reservationReleased) return;
+    reservationReleased = true;
     if (userReservation) await releaseUserScan(auth.user.id, userReservation).catch(() => {});
     if (anonReservation) await releaseAnonScan(anonReservation).catch(() => {});
   };
@@ -1957,9 +2009,10 @@ async function handleIdentify(req, res) {
   } catch (error) {
     // The request failed, so give the scan back.
     await releaseReservation();
-    // A garbled 200 reply was still a call the provider handled: log its cost, but not as a user scan.
-    if (error instanceof IdentifyError && (error.reason === 'bad_json' || error.reason === 'unreadable')) {
-      recordKindwiseUsage(usageTier, { calls: 1, scans: 0 }).catch(() => {});
+    // An unusable 200 reply was still a call the provider handled and may be billed: log it as an
+    // unconfirmed call (not a confirmed call, and not a user scan).
+    if (error instanceof IdentifyError && PROVIDER_ANSWERED_REASONS.has(error.reason)) {
+      recordKindwiseUsage(usageTier, { unconfirmedCalls: 1 }).catch(() => {});
     }
     // The browser gets a plain message; our log keeps a short, redacted reason.
     console.error('[identify] failed', identifyLogReason(error));
@@ -1967,9 +2020,20 @@ async function handleIdentify(req, res) {
     return;
   }
   let kindwiseCalls = 1;
+  let unconfirmedCalls = 0;
 
   const tIdentified = Date.now();
-  const matches = normalizeMatches(parsed, uploadGuidance);
+  let matches;
+  try {
+    matches = normalizeMatches(parsed, uploadGuidance);
+  } catch {
+    // Should not happen after validation; if it does, treat it as an unusable reply.
+    await releaseReservation();
+    recordKindwiseUsage(usageTier, { unconfirmedCalls: 1 }).catch(() => {});
+    console.error('[identify] failed', identifyLogReason(new IdentifyError('bad_shape')));
+    sendJson(req, res, 502, { error: 'Identification is not available right now. Please try again.' }, deviceHeaders);
+    return;
+  }
   if (!matches.length) {
     // Paid call was made: the scan stays counted (stops repeat junk uploads).
     recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
@@ -1997,7 +2061,7 @@ async function handleIdentify(req, res) {
   const consistencyDone = !auth?.user
     ? Promise.resolve(null)
     : shouldRunConsistencyCheck(images, matches)
-      ? runConsistencyCheck(images, () => { kindwiseCalls += 1; }).catch(() => null)
+      ? runConsistencyCheck(images, (kind) => { if (kind === 'unconfirmed') unconfirmedCalls += 1; else kindwiseCalls += 1; }).catch(() => null)
       : Promise.resolve({
           likelyMixed: false,
           message: 'Photo consistency check skipped because the top match was already high-confidence and clearly ahead.',
@@ -2005,7 +2069,7 @@ async function handleIdentify(req, res) {
         });
   const [, , consistencyResult] = await Promise.all([gbifDone, quotaDone, consistencyDone]);
   res.setHeader('Server-Timing', `identify;dur=${tIdentified - tStart}, enrich;dur=${Date.now() - tIdentified}`);
-  recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
+  recordKindwiseUsage(usageTier, { calls: kindwiseCalls, unconfirmedCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
 
   const consistencyCheck = consistencyResult;
 
