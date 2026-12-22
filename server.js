@@ -31,13 +31,13 @@ const {
   exchangeCodeForTokens,
   fetchGoogleProfile
 } = require('./src/google-oauth');
+const { decideGoogleLink } = require('./src/google-link');
 const {
   dbReady,
   createUser,
   getPublicUser,
   findUserAuthByEmail,
   findUserAuthByGoogleSub,
-  attachGoogleIdentity,
   updateUserName,
   createSession,
   getSessionWithUser,
@@ -1292,8 +1292,9 @@ async function handleForgotPassword(req, res) {
     return;
   }
 
+  // Accounts that only ever used Google get the link too: it lets the mailbox owner set a password.
   const userRow = await findUserAuthByEmail(email);
-  if (!userRow || !userRow.password_hash) {
+  if (!userRow) {
     sendJson(req, res, 200, genericResponse);
     return;
   }
@@ -1435,27 +1436,20 @@ async function handleGoogleCallback(req, res, url) {
   let user = await findUserAuthByGoogleSub(profile.sub);
   if (!user) {
     const existingByEmail = await findUserAuthByEmail(normalizeEmail(profile.email));
-    if (existingByEmail) {
-      await attachGoogleIdentity({
-        userId: existingByEmail.id,
-        googleSub: profile.sub,
-        emailVerified: profile.emailVerified
-      });
-      if (profile.name && !existingByEmail.name) {
-        await updateUserName({ userId: existingByEmail.id, name: profile.name });
-      }
-      user = await findUserAuthByGoogleSub(profile.sub);
-    } else {
-      await createUser({
-        email: normalizeEmail(profile.email),
-        name: profile.name,
-        passwordHash: null,
-        passwordSalt: null,
-        googleSub: profile.sub,
-        emailVerified: profile.emailVerified
-      });
-      user = await findUserAuthByGoogleSub(profile.sub);
+    const decision = decideGoogleLink(existingByEmail, profile);
+    if (decision === 'refuse') {
+      redirect(req, res, '/?error=google_link_password');
+      return;
     }
+    await createUser({
+      email: normalizeEmail(profile.email),
+      name: profile.name,
+      passwordHash: null,
+      passwordSalt: null,
+      googleSub: profile.sub,
+      emailVerified: profile.emailVerified
+    });
+    user = await findUserAuthByGoogleSub(profile.sub);
   }
 
   if (!user) {

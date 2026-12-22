@@ -63,6 +63,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ]).finally(() => setLoading(false));
   }, []);
 
+  const [authNotice, setAuthNotice] = useState("");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("error") !== "google_link_password") return;
+    setAuthNotice("You may already have an account with this email.");
+    setAuthModalTab("login");
+    setAuthModalOpen(true);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     const u = await apiLogin(email, password);
     setUser(u);
@@ -99,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{ user, isAdmin: adminFlag, loading, googleAuthEnabled, login, register, logout, refresh, openAuthModal }}
     >
       {children}
-      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} defaultTab={authModalTab} />
+      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} defaultTab={authModalTab} notice={authNotice} />
     </AuthContext.Provider>
   );
 }

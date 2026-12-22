@@ -313,7 +313,8 @@ async function findUserAuthByGoogleSub(sub) {
 
 async function attachGoogleIdentity({ userId, googleSub, emailVerified }) {
   await client.execute({
-    sql: 'UPDATE users SET google_sub = ?, email_verified = ?, updated_at = ? WHERE id = ?',
+    // Only an account with no Google identity can get one, even if two sign-ins race.
+    sql: 'UPDATE users SET google_sub = ?, email_verified = ?, updated_at = ? WHERE id = ? AND google_sub IS NULL',
     args: [googleSub, emailVerified ? 1 : 0, nowIso(), Number(userId)]
   });
   return getPublicUser(userId);
