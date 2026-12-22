@@ -856,14 +856,14 @@ export default function AdminPage() {
           </Section>
 
           {/* Paid identification usage */}
-          <Section title="Scan Credits" subtitle="Estimated paid identification calls (requests we made), by who scanned. The provider's bill confirms actual cost.">
+          <Section title="Scan Credits" subtitle="Usable identification replies, by who scanned: our estimate of paid calls. Failed requests are not in this table. The provider's invoice is the actual cost.">
             {credits && credits.tiers.length ? (
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                     <th className="pb-2 font-medium">Who</th>
-                    <th className="pb-2 font-medium text-right">Calls today</th>
-                    <th className="pb-2 font-medium text-right">Calls this month</th>
+                    <th className="pb-2 font-medium text-right">Est. calls today</th>
+                    <th className="pb-2 font-medium text-right">Est. calls this month</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -889,7 +889,7 @@ export default function AdminPage() {
             )}
             {credits && credits.tiers.some((x) => (x.unconfirmedMonth ?? 0) > 0) && (
               <p className="mt-3 text-[11px] text-muted-foreground/70">
-                Unusable provider replies (may be billed, not confirmed): {credits.tiers.reduce((a, x) => a + (x.unconfirmedToday ?? 0), 0)} today, {credits.tiers.reduce((a, x) => a + (x.unconfirmedMonth ?? 0), 0)} this month. Users got their scan back.
+                Unusable replies: {credits.tiers.reduce((a, x) => a + (x.unconfirmedToday ?? 0), 0)} today, {credits.tiers.reduce((a, x) => a + (x.unconfirmedMonth ?? 0), 0)} this month. Unusable replies may be billed; failed main scans are refunded, optional checks may fail without refund.
               </p>
             )}
             {credits && (

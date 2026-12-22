@@ -18,6 +18,26 @@ const HOURLY_SCAN_LIMIT = Number(process.env.HOURLY_SCAN_LIMIT || 15);
 const IP_DAILY_SCAN_LIMIT = Number(process.env.IP_DAILY_SCAN_LIMIT || 60);
 const ABUSE_FLAG_THRESHOLD = Number(process.env.ABUSE_FLAG_THRESHOLD || 30);
 
+async function hasColumn(table, column) {
+  const info = await client.execute(`PRAGMA table_info(${table})`);
+  return info.rows.some((row) => row.name === column);
+}
+
+/**
+ * Add a column if the table does not have it yet. Any failure that leaves the column missing is
+ * thrown, so startup reports it. Names are constants from this file, never user input.
+ */
+async function ensureColumn(table, column, definition) {
+  if (await hasColumn(table, column)) return;
+  try {
+    await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  } catch (error) {
+    // Another instance starting at the same moment may have added it first.
+    if (await hasColumn(table, column).catch(() => false)) return;
+    throw new Error(`Database migration failed: could not add ${table}.${column} (${error.message})`, { cause: error });
+  }
+}
+
 // Schema + migration — run once at startup
 const dbReady = (async () => {
   const isFile = TURSO_URL.startsWith('file:');
@@ -131,9 +151,7 @@ const dbReady = (async () => {
     PRIMARY KEY (day, tier)
   )`);
   // Calls the provider answered with an unusable reply: may be billed, not confirmed.
-  try {
-    await client.execute('ALTER TABLE kindwise_usage ADD COLUMN unconfirmed_calls INTEGER NOT NULL DEFAULT 0');
-  } catch { /* column already exists */ }
+  await ensureColumn('kindwise_usage', 'unconfirmed_calls', 'INTEGER NOT NULL DEFAULT 0');
 
   await client.execute(`CREATE TABLE IF NOT EXISTS feedback (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

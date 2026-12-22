@@ -946,7 +946,8 @@ function buildIdentifyUrl(includeDetails = true) {
 // either can echo request data.
 const IDENTIFY_REASONS = new Set(['unreachable', 'bad_status', 'unreadable', 'bad_json', 'empty', 'bad_shape']);
 // Reasons where the provider did answer (HTTP 200) but the reply was unusable. Such a call may still be
-// billed, so it is logged as an unconfirmed call; the user's scan is always given back.
+// billed, so it is logged as an unconfirmed call. A failed main identification gives the user's scan
+// back; a failed optional photo consistency check does not (the scan itself succeeded).
 const PROVIDER_ANSWERED_REASONS = new Set(['unreadable', 'bad_json', 'empty', 'bad_shape']);
 class IdentifyError extends Error {
   constructor(reason, status) {

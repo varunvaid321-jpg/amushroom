@@ -3,17 +3,12 @@
 // that a genuine no-match keeps the scan counted, and that signed-in quota and multi-photo calls
 // are counted correctly. No real provider, no production data, no live secrets.
 import http from "node:http";
-import { spawn } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { createClient } from "@libsql/client";
+import { createIsolatedApp, freePort } from "./lib/isolated-app.mjs";
 
-const ROOT = process.argv[2] || new URL("..", import.meta.url).pathname;
-const DIR = fs.mkdtempSync(path.join(os.tmpdir(), "amushroom-accounting-"));
-const DB = path.join(DIR, "test.db");
-const STUB_PORT = 4600 + Math.floor(Math.random() * 300);
-const APP_PORT = STUB_PORT + 400;
+const iso = createIsolatedApp();
+process.on("exit", () => iso.cleanup());
+const STUB_PORT = await freePort();
 
 const good = (p = 0.9) => ({ result: { classification: { suggestions: [{ name: "Amanita muscaria", probability: p, details: { common_names: ["Fly agaric"] } }, { name: "Amanita pantherina", probability: p - 0.02, details: { common_names: ["Panther cap"] } }] } } });
 const REPLIES = {
@@ -41,19 +36,14 @@ const stub = http.createServer((req, res) => { let b = ""; req.on("data", c => b
   }
   res.writeHead(200, { "content-type": "application/json" }); res.end(REPLIES[mode]);
 }); });
-await new Promise(r => stub.listen(STUB_PORT, r));
+await new Promise(r => stub.listen(STUB_PORT, "127.0.0.1", r));
 
-// Clean environment: nothing inherited from the shell (no live keys, database URLs or tokens).
-const env = { PATH: process.env.PATH, HOME: DIR, PORT: String(APP_PORT), NODE_ENV: "test",
-  MUSHROOM_API_URL: `http://127.0.0.1:${STUB_PORT}/id`, MUSHROOM_API_KEY: "TESTKEY",
-  TURSO_DATABASE_URL: `file:${DB}`, TURSO_AUTH_TOKEN: "", TRUST_PROXY: "true", ANON_DAILY_CAP: "500",
-  ANON_IDENTIFY_PER_MINUTE: "100", AUTH_RATE_LIMIT_ENABLED: "false", IDENTIFY_RATE_LIMIT_ENABLED: "false" };
-const srv = spawn("node", ["server.js"], { cwd: ROOT, env, stdio: ["ignore", "pipe", "pipe"] });
-let log = ""; srv.stdout.on("data", d => log += d); srv.stderr.on("data", d => log += d);
-const base = `http://127.0.0.1:${APP_PORT}`;
-for (let i = 0; i < 80; i++) { try { await fetch(`${base}/api/quota`); break; } catch { await new Promise(r => setTimeout(r, 250)); } }
+const srv = await iso.start({ MUSHROOM_API_URL: `http://127.0.0.1:${STUB_PORT}/id`, MUSHROOM_API_KEY: "TESTKEY",
+  TRUST_PROXY: "true", ANON_DAILY_CAP: "500", ANON_IDENTIFY_PER_MINUTE: "100", AUTH_RATE_LIMIT_ENABLED: "false",
+  IDENTIFY_RATE_LIMIT_ENABLED: "false" }, await freePort());
+const { base } = srv;
 
-const db = createClient({ url: `file:${DB}` });
+const db = createClient({ url: iso.dbUrl });
 const ledger = async (tier) => { await new Promise(r => setTimeout(r, 400)); const r = await db.execute({ sql: "SELECT COALESCE(SUM(calls),0) c, COALESCE(SUM(unconfirmed_calls),0) u, COALESCE(SUM(scans),0) s FROM kindwise_usage WHERE tier = ?", args: [tier] }); const x = r.rows[0]; return { calls: Number(x.c), unconfirmed: Number(x.u), scans: Number(x.s) }; };
 const img = Buffer.alloc(2048, 7).toString("base64");
 const body = (n = 1) => JSON.stringify({ images: Array(n).fill(img), photoRoles: ["top", "gills"].slice(0, n), imageMeta: Array(n).fill({ filename: "a.jpg", mimeType: "image/jpeg", size: 2048 }) });
@@ -89,8 +79,9 @@ mode = "mixfail"; perPhotoSeen = 0; { const b = await ledger("free"); const befo
   check("multi-photo check with one failed photo: scan succeeds, all 3 calls counted (2 confirmed + 1 unconfirmed)", r.s === 200 && a.calls === b.calls + 2 && a.unconfirmed === b.unconfirmed + 1 && after === before + 1 && perPhotoSeen === 2, `${r.s} used ${before}->${after} perPhoto=${perPhotoSeen} ${JSON.stringify({ b, a })}`);
   check("multi-photo check with one failed photo: no consistency result shown", r.j && r.j.consistencyCheck === null, JSON.stringify(r.j?.consistencyCheck)); }
 
+const log = srv.log;
 check("server log never contains the API key", !/TESTKEY/.test(log));
 check("log reasons come from the closed set", log.split("\n").filter(l => l.includes("[identify] failed")).every(l => /reason=(unreachable|bad_status|unreadable|bad_json|empty|bad_shape|unexpected)( status=\d{3})?$/.test(l.trim())));
-srv.kill(); stub.close(); db.close();
-fs.rmSync(DIR, { recursive: true, force: true });
+await srv.stop(); stub.close(); db.close();
+iso.checkIsolation(check);
 console.log(out.join("\n")); const f = out.filter(x => x.startsWith("FAIL")).length; console.log(`\n${out.length - f}/${out.length} PASS`); process.exit(f ? 1 : 0);
