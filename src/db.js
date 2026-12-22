@@ -704,25 +704,35 @@ function torontoDay(utc) {
   return TORONTO_DAY.format(new Date(`${String(utc).slice(0, 13).replace(' ', 'T')}:00:00Z`));
 }
 
-// Page views per Toronto day, without bots or internal visits (same rules as Feature Usage).
+function addCalendarDays(day, n) {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// Page views per Toronto day, internal visits left out, split by what the browser said it was:
+//   count = known browsers, other = unrecognised or empty, bots = known bots. "Browser" is not proof of a person.
 // Grouped by UTC hour in SQL, because SQLite has no time zones; Toronto is always a whole number of hours from UTC.
-async function getPageViewsByDay(days = 30) {
+async function getPageViewsByDay(days = 30, now = new Date()) {
   await refreshInternal();
   const span = Math.min(Math.max(Math.abs(Number(days)) || 30, 1), 365);
+  const today = torontoDay(now.toISOString());
+  const firstDay = addCalendarDays(today, -(span - 1));
   const result = await client.execute({
     sql: `SELECT substr(created_at, 1, 13) AS hour, user_agent, COUNT(*) AS count FROM analytics_events
-          WHERE event = 'page_view' AND ${REAL_EVENT()} AND created_at >= date('now', ? || ' days')
+          WHERE event = 'page_view' AND ${REAL_EVENT()} AND created_at >= ?
           GROUP BY hour, user_agent`,
-    args: [String(-(span + 1))]
+    args: [firstDay]
   });
-  const firstDay = torontoDay(new Date(Date.now() - (span - 1) * 864e5).toISOString());
   const byDay = new Map();
   for (const r of result.rows) {
-    if (BOT_PATTERNS.some(p => p.test(r.user_agent || ''))) continue;
     const day = torontoDay(r.hour);
-    if (day >= firstDay) byDay.set(day, (byDay.get(day) || 0) + Number(r.count));
+    if (day < firstDay || day > today) continue;
+    if (!byDay.has(day)) byDay.set(day, { day, count: 0, other: 0, bots: 0 });
+    const type = classifyUA(r.user_agent);
+    byDay.get(day)[type === 'browser' ? 'count' : type === 'bot' ? 'bots' : 'other'] += Number(r.count);
   }
-  return [...byDay].sort(([a], [b]) => a.localeCompare(b)).map(([day, count]) => ({ day, count }));
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
 
 async function getEventFunnel(days = 30) {

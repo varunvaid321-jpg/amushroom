@@ -1,5 +1,6 @@
 // Daily page-view series for the admin chart. Days are Toronto calendar days, matching the server.
-export interface DailyCount { day: string; count: number }
+// count = known browsers, other = unrecognised or empty browser names, bots = known bots.
+export interface DailyCount { day: string; count: number; other?: number; bots?: number }
 
 export const REPORT_TIME_ZONE = "America/Toronto";
 
@@ -17,26 +18,30 @@ export function dayLabel(day: string, weekday = false): string {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC", month: "short", day: "numeric", ...(weekday ? { weekday: "short" } : {}) });
 }
 
-/** Up to `days` days ending today. Starts at the first recorded day: earlier days have no data, which is not zero visits. */
+/**
+ * Up to `days` days ending today. Starts at the first recorded day: earlier days have no data, which is not zero visits.
+ * `recent` is the last 7 calendar days of that series, today included. `weekChange` compares full days only:
+ * the 7 days before today with the 7 before those.
+ */
 export function trafficSeries(data: DailyCount[], days = 30, today = reportToday()) {
-  const counts = new Map(data.map((d) => [d.day, d.count]));
-  const recorded = data.map((d) => d.day).filter((d) => d <= today).sort();
-  const firstRecorded = recorded[0] ?? null;
-  const series: DailyCount[] = [];
+  const byDay = new Map(data.filter((d) => d.day <= today).map((d) => [d.day, d]));
+  const firstRecorded = [...byDay.keys()].sort()[0] ?? null;
+  const series: Required<DailyCount>[] = [];
   if (firstRecorded) {
     const windowStart = addDays(today, -(days - 1));
     for (let d = firstRecorded > windowStart ? firstRecorded : windowStart; d <= today; d = addDays(d, 1)) {
-      series.push({ day: d, count: counts.get(d) ?? 0 });
+      const r = byDay.get(d);
+      series.push({ day: d, count: r?.count ?? 0, other: r?.other ?? 0, bots: r?.bots ?? 0 });
     }
   }
-  const sum = (from: number, to: number) => {
-    let s = 0;
-    for (let i = from; i <= to; i++) s += counts.get(addDays(today, -i)) ?? 0;
-    return s;
+  const sum = (key: "count" | "other" | "bots", list = series) => list.reduce((s, d) => s + d[key], 0);
+  const between = (from: number, to: number) => sum("count", series.filter((d) => d.day >= addDays(today, -from) && d.day <= addDays(today, -to)));
+  const last7Full = between(7, 1);
+  const prev7Full = between(14, 8);
+  // The first recorded day may have started partway through, so it must come before the 14 days compared.
+  const comparable = firstRecorded !== null && firstRecorded < addDays(today, -14) && prev7Full > 0;
+  return {
+    today, firstRecorded, series, recent: series.slice(-7), total: sum("count"), other: sum("other"), bots: sum("bots"),
+    last7Full, prev7Full, weekChange: comparable ? Math.round(((last7Full - prev7Full) / prev7Full) * 100) : null,
   };
-  const last7 = sum(0, 6);
-  const prev7 = sum(7, 13);
-  // A weekly change needs a full earlier week on record.
-  const comparable = firstRecorded !== null && firstRecorded <= addDays(today, -13) && prev7 > 0;
-  return { today, firstRecorded, series, total: series.reduce((s, d) => s + d.count, 0), last7, prev7, weekChange: comparable ? Math.round(((last7 - prev7) / prev7) * 100) : null };
 }
