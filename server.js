@@ -38,7 +38,6 @@ const {
   getPublicUser,
   findUserAuthByEmail,
   findUserAuthByGoogleSub,
-  attachGoogleIdentity,
   updateUserName,
   createSession,
   getSessionWithUser,
@@ -1441,29 +1440,15 @@ async function handleGoogleCallback(req, res, url) {
       redirect(req, res, '/?error=google_link_password');
       return;
     }
-    if (decision === 'link') {
-      await attachGoogleIdentity({
-        userId: existingByEmail.id,
-        googleSub: profile.sub,
-        emailVerified: profile.emailVerified
-      });
-      // Read back first: if another sign-in linked the account, change nothing and start no session.
-      user = await findUserAuthByGoogleSub(profile.sub);
-      if (user && profile.name && !existingByEmail.name) {
-        await updateUserName({ userId: existingByEmail.id, name: profile.name });
-        user = await findUserAuthByGoogleSub(profile.sub);
-      }
-    } else {
-      await createUser({
-        email: normalizeEmail(profile.email),
-        name: profile.name,
-        passwordHash: null,
-        passwordSalt: null,
-        googleSub: profile.sub,
-        emailVerified: profile.emailVerified
-      });
-      user = await findUserAuthByGoogleSub(profile.sub);
-    }
+    await createUser({
+      email: normalizeEmail(profile.email),
+      name: profile.name,
+      passwordHash: null,
+      passwordSalt: null,
+      googleSub: profile.sub,
+      emailVerified: profile.emailVerified
+    });
+    user = await findUserAuthByGoogleSub(profile.sub);
   }
 
   if (!user) {
