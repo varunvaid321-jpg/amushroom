@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Validate knowledge/v0.json (ID-PLATFORM A1, Doof DOOF-2033). Exit 1 on any failure.
+// Strict validator for knowledge/v0.json (ID-PLATFORM A1, Doof DOOF-2033 / DOOF-2102). Exit 1 on any failure.
 // Usage: node scripts/validate-knowledge.mjs [file] [--no-consumer-scan]
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
@@ -7,68 +7,121 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = process.argv.slice(2).find((a) => !a.startsWith('--')) || join(ROOT, 'knowledge/v0.json');
 const k = JSON.parse(readFileSync(file, 'utf8'));
-const external = JSON.parse(readFileSync(join(ROOT, 'knowledge/external-hazards.json'), 'utf8'));
+const aliasFile = JSON.parse(readFileSync(process.env.KNOWLEDGE_ALIASES || join(ROOT, 'knowledge/aliases.json'), 'utf8'));
+const extFile = JSON.parse(readFileSync(process.env.KNOWLEDGE_EXTERNAL || join(ROOT, 'knowledge/external-hazards.json'), 'utf8'));
 const errs = []; const err = (m) => errs.push(m);
-const HAZ = new Set(['deadly', 'toxic', 'not_flagged_internal']);
-const DANGER = new Set(['deadly', 'toxic', 'unknown', 'not_flagged_internal']);
-const rank = { deadly: 3, toxic: 2, unknown: 1, not_flagged_internal: 0 };
+const rank = { deadly: 3, toxic: 2, unknown: 1 };
+const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
+// Strict shape: every object may hold only these keys (all required unless listed in opt).
+const strict = (o, keys, where, opt = []) => {
+  if (!isObj(o)) return err(where + ': not an object');
+  for (const x of Object.keys(o)) if (!keys.includes(x) && !opt.includes(x)) err(where + ': unknown field ' + x);
+  for (const x of keys) if (!(x in o)) err(where + ': missing ' + x);
+};
+const oneOf = (v, set, where) => { if (!set.includes(v)) err(where + ': invalid value ' + JSON.stringify(v)); };
+const date = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+// Evidence = who checked what, when, against which reference. Required before anything is cleared, verified or reviewed.
+const evidenceOk = (e, where, extra = []) => {
+  if (!isObj(e)) return err(where + ': evidence required');
+  strict(e, ['ref', 'reviewer', 'date', ...extra], where + '.evidence');
+  if (!e.ref || !e.reviewer || !date(e.date)) err(where + ': evidence needs ref, reviewer and YYYY-MM-DD date');
+};
 
+strict(k, ['schema', 'version', 'source', 'consumers', 'taxa', 'photos', 'pairs'], 'root');
 if (k.schema !== 'orangutany.knowledge') err('schema name');
 if (!/^\d+\.\d+\.\d+$/.test(k.version || '')) err('version must be semver');
-if (!/^[0-9a-f]{40}$/.test(k.source?.sha || '')) err('source.sha must pin a full guide commit');
+if (isObj(k.source)) { strict(k.source, ['repo', 'sha', 'files'], 'source'); if (!/^[0-9a-f]{40}$/.test(k.source.sha || '')) err('source.sha must pin a full guide commit'); }
 for (const c of ['taxa', 'photos', 'pairs']) if (!Array.isArray(k[c]) || !k[c].length) err('missing collection: ' + c);
 if (!Array.isArray(k.consumers) || k.consumers.length) err('consumers must be an empty list (nothing may use v0 yet)');
+if (/edib|low[_ -]?risk|safe_to_eat|"safe"/i.test(JSON.stringify(k))) err('edibility or safety/low-risk wording present');
 
-// Never store or convey edibility; no prose; no user data or locations in the machine artifact.
-const keys = new Set(); (function walk(o) { if (o && typeof o === 'object') for (const [kk, v] of Object.entries(o)) { if (!Array.isArray(o)) keys.add(kk); walk(v); } })(k);
-for (const kk of keys) {
-  if (/edib/i.test(kk)) err('edibility field present: ' + kk);
-  if (/^(keyDifferences|distinction|text|description|summary)$/.test(kk)) err('prose field in machine artifact: ' + kk);
-  if (/^(lat|lng|latitude|longitude|email|userId|location)$/i.test(kk)) err('forbidden field: ' + kk);
+const ids = new Set(); const tax = new Map();
+for (const [i, t] of (k.taxa || []).entries()) {
+  const w = 'taxon ' + (t?.id || '#' + i);
+  strict(t, ['id', 'rank', 'group', 'scientificName', 'commonName', 'ids', 'hazard', 'guideFlag', 'hazardSource', 'hazardReview', 'ext'], w);
+  if (!t.id) err(w + ': id missing'); else if (ids.has(t.id)) err('duplicate ' + w);
+  ids.add(t.id); tax.set(t.id, t);
+  if (!t.scientificName) err(w + ': scientificName missing');
+  oneOf(t.hazard, ['deadly', 'toxic', 'unknown'], w + '.hazard');
+  oneOf(t.guideFlag, ['deadly', 'toxic', 'not_flagged'], w + '.guideFlag');
+  if (t.guideFlag !== 'not_flagged' && t.hazard !== t.guideFlag) err(w + ': hazard below guide flag');
+  if (isObj(t.hazardReview)) { oneOf(t.hazardReview.status, ['unreviewed', 'reviewed'], w + '.hazardReview.status');
+    if (t.hazardReview.status === 'reviewed') evidenceOk(t.hazardReview.evidence, w + '.hazardReview', ['sources']);
+    else strict(t.hazardReview, ['status'], w + '.hazardReview'); } else err(w + ': hazardReview missing');
+  // A not-flagged taxon stays 'unknown' until a reviewed hazard says otherwise.
+  if (t.guideFlag === 'not_flagged' && t.hazard !== 'unknown' && t.hazardReview?.status !== 'reviewed') err(w + ': unreviewed not-flagged taxon must be unknown');
 }
-if (/low[_ -]?risk|safe_to_eat|"safe"/i.test(JSON.stringify(k))) err('a safety/low-risk value is present');
-
-const ids = new Set();
-for (const t of k.taxa || []) {
-  if (!t.id) err('taxon without id'); else if (ids.has(t.id)) err('duplicate taxon ' + t.id);
-  ids.add(t.id);
-  if (!t.scientificName) err('scientificName missing: ' + t.id);
-  if (!HAZ.has(t.hazard)) err('bad hazard ' + t.hazard + ' on ' + t.id);
-  if (!t.hazardSource) err('hazardSource missing: ' + t.id);
-}
-const hz = (id) => (k.taxa || []).find((t) => t.id === id)?.hazard;
 const pids = new Set();
-for (const p of k.photos || []) {
-  if (!p.id) { err('photo without id'); continue; }
-  if (pids.has(p.id)) err('duplicate photo ' + p.id); pids.add(p.id);
-  if (!ids.has(p.taxon)) err('photo taxon unknown: ' + p.id);
-  if (!p.author || !p.sourceUrl) err('photo author/source missing: ' + p.id);
-  if (!p.license?.name || !('version' in (p.license || {}))) err('photo license name/version field missing: ' + p.id);
-  if (p.published !== 'guide') err('photo published status missing: ' + p.id);
-  // Published is not cleared: rights must be explicit and training is never assumed.
-  if (!['unverified', 'cleared'].includes(p.rights?.display) || !['unverified', 'cleared'].includes(p.rights?.evaluation)) err('photo display/evaluation rights missing: ' + p.id);
-  if (!['not_granted', 'granted'].includes(p.rights?.training)) err('photo training rights invalid: ' + p.id);
-  if (!['unverified', 'verified'].includes(p.identity?.status)) err('photo identity status missing: ' + p.id);
-  if (p.view?.tag && p.view.status === 'verified') err('a view tag alone is not verification: ' + p.id);
+for (const [i, p] of (k.photos || []).entries()) {
+  const w = 'photo ' + (p?.id || '#' + i);
+  strict(p, ['id', 'taxon', 'url', 'published', 'author', 'sourceUrl', 'license', 'rights', 'identity', 'view'], w);
+  if (!p.id) err(w + ': id missing'); else if (pids.has(p.id)) err('duplicate ' + w); pids.add(p.id);
+  if (!ids.has(p.taxon)) err(w + ': taxon unknown');
+  if (!p.author || !p.sourceUrl) err(w + ': author/source missing');
+  oneOf(p.published, ['guide'], w + '.published');
+  strict(p.license, ['name', 'url', 'version'], w + '.license', ['basis']);
+  if (!p.license?.name) err(w + ': license name missing');
+  if (isObj(p.rights)) {
+    strict(p.rights, ['display', 'evaluation', 'training', 'evidence'], w + '.rights');
+    oneOf(p.rights.display, ['unverified', 'cleared'], w + '.rights.display');
+    oneOf(p.rights.evaluation, ['unverified', 'cleared', 'excluded'], w + '.rights.evaluation');
+    oneOf(p.rights.training, ['not_granted', 'granted'], w + '.rights.training');
+    const claims = p.rights.display === 'cleared' || p.rights.evaluation === 'cleared' || p.rights.training === 'granted';
+    if (claims) {
+      evidenceOk(p.rights.evidence, w + '.rights', ['termsReviewed']);
+      // Clearance needs an exact license version, or an explicit public-domain basis.
+      if (!p.license?.version && p.license?.basis !== 'public_domain') err(w + ': clearance needs license version or public_domain basis');
+    } else if (p.rights.evidence !== null) err(w + ': evidence present without a claim');
+  } else err(w + ': rights missing');
+  if (isObj(p.identity)) { oneOf(p.identity.status, ['unverified', 'verified'], w + '.identity.status');
+    strict(p.identity, ['status', 'evidence'], w + '.identity');
+    if (p.identity.status === 'verified') evidenceOk(p.identity.evidence, w + '.identity', ['method']); } else err(w + ': identity missing');
+  if (isObj(p.view)) { strict(p.view, ['tag', 'status'], w + '.view'); oneOf(p.view.status, ['none', 'tagged_not_independently_verified'], w + '.view.status');
+    if (p.view.tag && p.view.status !== 'tagged_not_independently_verified') err(w + ': a view tag is not verification'); } else err(w + ': view missing');
 }
+const aliases = aliasFile.aliases || {}; const ext = extFile.taxa || {};
+for (const [n, a] of Object.entries(aliases)) { const w = 'alias ' + n; strict(a, ['target', 'review', 'evidence'], w);
+  oneOf(a.review, ['proposed', 'reviewed'], w + '.review');
+  if (a.review === 'reviewed') evidenceOk(a.evidence, w, ['authority']); else if (a.evidence !== null) err(w + ': evidence present while proposed'); }
+for (const [key, e] of Object.entries(ext)) { const w = 'external ' + key; strict(e, ['scientificName', 'hazard', 'toxins', 'status', 'sources', 'evidence'], w);
+  oneOf(e.hazard, ['deadly', 'toxic', 'unknown'], w + '.hazard'); oneOf(e.status, ['candidate', 'verified'], w + '.status');
+  if (!Array.isArray(e.sources) || !e.sources.length) err(w + ': sources missing');
+  for (const s of e.sources || []) { strict(s, ['type', 'url'], w + '.source'); oneOf(s.type, ['tertiary', 'primary_clinical', 'primary_mycological', 'authority'], w + '.source.type');
+    if (!/^https:\/\/\S+$/.test(s.url || '')) err(w + ': source url must be https'); }
+  if (e.status === 'verified') { evidenceOk(e.evidence, w, ['sources']);
+    if (!(e.sources || []).some((s) => s.type.startsWith('primary'))) err(w + ': verified needs a primary source'); }
+  else if (e.evidence !== null) err(w + ': evidence present while candidate'); }
+
 const pairIds = new Set();
-for (const q of k.pairs || []) {
-  const where = 'pair ' + (q.id || '?');
-  if (!q.id) err('pair without id'); else if (pairIds.has(q.id)) err('duplicate ' + where); pairIds.add(q.id);
-  if (!ids.has(q.a)) err(where + ': a unknown');
-  if (!DANGER.has(q.danger)) err(where + ': bad danger ' + q.danger);
-  if (q.generalWarningRequired !== true) err(where + ': generalWarningRequired must be true');
-  if (q.prose?.status !== 'quarantined' && q.prose?.status !== 'reviewed') err(where + ': prose status missing');
-  if (q.prose?.status === 'reviewed') err(where + ': no prose is reviewed yet in v0');
-  const t = q.target || {};
-  let hb;
-  if (t.status === 'resolved') { if (!ids.has(t.taxon)) err(where + ': resolved target unknown'); hb = hz(t.taxon); }
-  else if (t.status === 'external') { if (!external[t.external]) err(where + ': external key missing'); else if (!external[t.external].source) err(where + ': external hazard without source'); hb = external[t.external]?.hazard; }
-  else if (t.status === 'unresolved') { if (!t.name) err(where + ': unresolved needs name'); hb = 'unknown'; }
-  else err(where + ': target status missing');
-  // Danger must be at least the worse side; unknown never reads as safe.
-  const need = Math.max(rank[hz(q.a)] ?? 1, rank[hb] ?? 1);
-  if ((rank[q.danger] ?? -1) < need) err(where + ': danger understates (' + q.danger + ')');
+for (const [i, q] of (k.pairs || []).entries()) {
+  const w = 'pair ' + (q?.id || '#' + i);
+  strict(q, ['id', 'a', 'target', 'danger', 'generalWarningRequired', 'prose'], w);
+  if (!q.id) err(w + ': id missing'); else if (pairIds.has(q.id)) err('duplicate ' + w); pairIds.add(q.id);
+  if (!ids.has(q.a)) err(w + ': a unknown');
+  oneOf(q.danger, ['deadly', 'toxic', 'unknown'], w + '.danger');
+  if (q.generalWarningRequired !== true) err(w + ': generalWarningRequired must be true');
+  if (isObj(q.prose)) { strict(q.prose, ['status', 'ref'], w + '.prose'); oneOf(q.prose.status, ['quarantined'], w + '.prose.status'); } else err(w + ': prose missing');
+  const t = q.target || {}; let hb;
+  if (t.status === 'resolved') { strict(t, ['status', 'taxon', 'via', 'name'], w + '.target');
+    // A name that only matches through a proposed alias can never be 'resolved'.
+    if (aliases[t.name] && aliases[t.name].review !== 'reviewed') err(w + ': proposed alias presented as resolved'); oneOf(t.via, ['guide_slug'], w + '.target.via');
+    if (!ids.has(t.taxon)) err(w + ': resolved target unknown'); hb = tax.get(t.taxon)?.hazard;
+    // The guide's own look-alike name must name the resolved taxon (scientific, common, or species epithet).
+    const tx = tax.get(t.taxon), nm = String(t.name || '').toLowerCase();
+    if (tx && ![tx.scientificName, tx.commonName, String(tx.scientificName).split(' ').pop()].some((s) => s && nm.includes(String(s).toLowerCase()))) err(w + ': resolved name does not match taxon'); }
+  else if (t.status === 'candidate' || t.status === 'candidate_external') {
+    strict(t, ['status', t.status === 'candidate' ? 'taxon' : 'external', 'via', 'review', 'name'], w + '.target');
+    oneOf(t.via, ['proposed_alias'], w + '.target.via'); oneOf(t.review, ['proposed'], w + '.target.review');
+    const al = aliases[t.name];
+    if (!al || al.target !== (t.taxon || t.external)) err(w + ': candidate without a matching alias entry'); else if (al.review !== 'proposed') err(w + ': alias review status mismatch');
+    if (t.status === 'candidate') { if (!ids.has(t.taxon)) err(w + ': candidate taxon unknown'); hb = Math.max(rank[tax.get(t.taxon)?.hazard] ?? 1, 1); }
+    else { if (!ext[t.external]) err(w + ': external key missing'); hb = Math.max(rank[ext[t.external]?.hazard] ?? 1, 1); }
+    hb = Object.keys(rank).find((x) => rank[x] === hb);
+  }
+  else if (t.status === 'unresolved') { strict(t, ['status', 'name'], w + '.target'); if (!t.name) err(w + ': unresolved needs name'); hb = 'unknown'; }
+  else err(w + ': invalid target status ' + JSON.stringify(t.status));
+  const need = Math.max(rank[tax.get(q.a)?.hazard] ?? 1, rank[hb] ?? 1);
+  if ((rank[q.danger] ?? -1) < need) err(w + ': danger understates (' + q.danger + ')');
 }
 
 // No app consumers: nothing outside knowledge/ and the knowledge scripts may reference v0.
@@ -76,12 +129,12 @@ if (!process.argv.includes('--no-consumer-scan')) {
   const skip = new Set(['node_modules', '.git', '.next', 'knowledge', 'data']);
   const allowed = new Set(['scripts/build-knowledge-v0.mjs', 'scripts/validate-knowledge.mjs', 'scripts/test-knowledge.mjs']);
   const walk = (d) => { for (const n of readdirSync(d)) { if (skip.has(n)) continue; const f = join(d, n); let s; try { s = statSync(f); } catch { continue; }
-    if (s.isDirectory()) walk(f); else if (/\.(m?js|ts|tsx|json)$/.test(n) && s.size < 2e6 && !allowed.has(relative(ROOT, f)) && /knowledge\/v0|prose-v0/.test(readFileSync(f, 'utf8'))) err('app consumer found: ' + relative(ROOT, f)); } };
+    if (s.isDirectory()) walk(f); else if (/\.(m?js|ts|tsx|json)$/.test(n) && s.size < 2e6 && !allowed.has(relative(ROOT, f)) && /knowledge\/v0|prose-v0|knowledge\/aliases|external-hazards/.test(readFileSync(f, 'utf8'))) err('app consumer found: ' + relative(ROOT, f)); } };
   walk(ROOT);
 }
 const c = (a, f) => (a || []).filter(f).length;
-console.log(JSON.stringify({ sha: k.source?.sha, taxa: (k.taxa || []).length, photos: (k.photos || []).length, pairs: (k.pairs || []).length,
-  unresolved: c(k.pairs, (q) => q.target?.status === 'unresolved'), external: c(k.pairs, (q) => q.target?.status === 'external'),
-  deadlyPairs: c(k.pairs, (q) => q.danger === 'deadly'), unknownPairs: c(k.pairs, (q) => q.danger === 'unknown'),
-  photosRightsCleared: c(k.photos, (p) => p.rights?.evaluation === 'cleared'), errors: errs.length }));
+console.log(JSON.stringify({ sha: k.source?.sha, taxa: (k.taxa || []).length, unknownTaxa: c(k.taxa, (t) => t.hazard === 'unknown'), photos: (k.photos || []).length, pairs: (k.pairs || []).length,
+  resolved: c(k.pairs, (q) => q.target?.status === 'resolved'), candidate: c(k.pairs, (q) => q.target?.status === 'candidate'),
+  candidateExternal: c(k.pairs, (q) => q.target?.status === 'candidate_external'), unresolved: c(k.pairs, (q) => q.target?.status === 'unresolved'),
+  deadlyPairs: c(k.pairs, (q) => q.danger === 'deadly'), errors: errs.length }));
 if (errs.length) { console.error(errs.slice(0, 30).join('\n')); process.exit(1); }

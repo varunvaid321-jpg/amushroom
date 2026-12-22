@@ -1,23 +1,95 @@
 {
- "_note": "Look-alike display names mapped to a guide taxon id or an 'ext:' key in external-hazards.json. Added only on an exact scientific- or common-name match; status: proposed by Daffy, awaiting Doof review.",
- "Agrocybe pediades (Common Fieldcap)": "agrocybe-pediades",
- "Entoloma sinuatum (Livid Pinkgill)": "entoloma-sinuatum",
- "Pear-shaped Puffball (Apioperdon pyriforme)": "lycoperdon-pyriforme",
- "Phallus impudicus (Common Stinkhorn)": "phallus-impudicus",
- "Russula emetica (The Sickener)": "russula-emetica",
- "Russula virescens (Green-Cracked Russula)": "russula-virescens",
- "Suillus granulatus (Weeping Bolete)": "suillus-granulatus",
- "Suillus luteus (Slippery Jack)": "suillus-luteus",
- "Tylopilus felleus (Bitter Bolete)": "tylopilus-felleus",
- "Xeromphalina campanella": "xeromphalina-campanella",
- "Western Destroying Angel (Amanita ocreata)": "ext:amanita-ocreata",
- "Eastern North American Destroying Angel (Amanita bisporigera)": "ext:amanita-bisporigera",
- "Smith's Amanita (Amanita smithiana)": "ext:amanita-smithiana",
- "Clitocybe rivulosa (Fool's Funnel)": "ext:clitocybe-rivulosa",
- "Fool's Funnel (Clitocybe rivulosa)": "ext:clitocybe-rivulosa",
- "Inocybe geophylla": "ext:inocybe-geophylla",
- "White Fibrecap (Inocybe geophylla)": "ext:inocybe-geophylla",
- "Lilac Fibrecap (Inocybe geophylla var. lilacina)": "ext:inocybe-geophylla",
- "Torn Fibrecap (Inocybe rimosa)": "ext:inocybe-rimosa",
- "Ghost Fungus (Omphalotus nidiformis)": "ext:omphalotus-nidiformis"
+ "_note": "CANDIDATE aliases: exact-name matches proposed by Daffy. NOT reviewed. Each needs a taxonomic authority (e.g. Index Fungorum/MycoBank) and reviewer before review becomes 'reviewed'. Varieties (e.g. var. lilacina) are NOT assumed to share the parent's identity.",
+ "aliases": {
+  "Agrocybe pediades (Common Fieldcap)": {
+   "target": "agrocybe-pediades",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Clitocybe rivulosa (Fool's Funnel)": {
+   "target": "ext:clitocybe-rivulosa",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Eastern North American Destroying Angel (Amanita bisporigera)": {
+   "target": "ext:amanita-bisporigera",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Entoloma sinuatum (Livid Pinkgill)": {
+   "target": "entoloma-sinuatum",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Fool's Funnel (Clitocybe rivulosa)": {
+   "target": "ext:clitocybe-rivulosa",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Ghost Fungus (Omphalotus nidiformis)": {
+   "target": "ext:omphalotus-nidiformis",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Inocybe geophylla": {
+   "target": "ext:inocybe-geophylla",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Pear-shaped Puffball (Apioperdon pyriforme)": {
+   "target": "lycoperdon-pyriforme",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Russula emetica (The Sickener)": {
+   "target": "russula-emetica",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Russula virescens (Green-Cracked Russula)": {
+   "target": "russula-virescens",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Smith's Amanita (Amanita smithiana)": {
+   "target": "ext:amanita-smithiana",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Suillus granulatus (Weeping Bolete)": {
+   "target": "suillus-granulatus",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Suillus luteus (Slippery Jack)": {
+   "target": "suillus-luteus",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Torn Fibrecap (Inocybe rimosa)": {
+   "target": "ext:inocybe-rimosa",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Tylopilus felleus (Bitter Bolete)": {
+   "target": "tylopilus-felleus",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Western Destroying Angel (Amanita ocreata)": {
+   "target": "ext:amanita-ocreata",
+   "review": "proposed",
+   "evidence": null
+  },
+  "White Fibrecap (Inocybe geophylla)": {
+   "target": "ext:inocybe-geophylla",
+   "review": "proposed",
+   "evidence": null
+  },
+  "Xeromphalina campanella": {
+   "target": "xeromphalina-campanella",
+   "review": "proposed",
+   "evidence": null
+  }
+ }
 }
