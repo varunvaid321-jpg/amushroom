@@ -913,7 +913,7 @@ async function getGeoBreakdown(days = 30) {
     if (!places.has(key)) places.set(key, { country: r.country, city: r.city, count: 0 });
     places.get(key).count += Number(r.count);
   }
-  return [...places.values()].sort((a, b) => b.count - a.count).slice(0, 50);
+  return [...places.values()].sort((a, b) => b.count - a.count || String(a.country).localeCompare(b.country) || String(a.city).localeCompare(b.city)).slice(0, 50); // ties in a fixed order
 }
 
 const BOT_PATTERNS = [
