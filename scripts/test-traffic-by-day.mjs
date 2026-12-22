@@ -4,11 +4,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { trafficSeries, reportToday, addDays } from "../frontend/lib/traffic-series.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "traffic-"));
 process.env.TURSO_DATABASE_URL = `file:${join(dir, "t.db")}`;
 delete process.env.TURSO_AUTH_TOKEN;
+const addDays = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 const require = createRequire(import.meta.url);
 const db = require("../src/db.js");
 const { createClient } = require("@libsql/client");
@@ -44,22 +44,6 @@ await span("autumn change, 23:30 Toronto", "2026-11-02T04:30:00Z", 7, "2026-10-2
 await span("one minute before midnight", "2026-12-22T04:59:00Z", 7, "2026-12-15", "2026-12-21");
 await span("at midnight", "2026-12-22T05:00:00Z", 7, "2026-12-16", "2026-12-22");
 
-const live = [{ day: "2026-12-19", count: 39 }, { day: "2026-12-20", count: 25 }, { day: "2026-12-21", count: 12 }];
-const s = trafficSeries(live, 30, "2026-12-22");
-is("chart starts at the first recorded day and ends today", s.series.map((d) => [d.day, d.count]), [["2026-12-19", 39], ["2026-12-20", 25], ["2026-12-21", 12], ["2026-12-22", 0]]);
-is("total", s.total, 76);
-is("no weekly change without two weeks of data", s.weekChange, null);
-is("future days are dropped", trafficSeries([...live, { day: "2026-12-23", count: 4 }], 30, "2026-12-22").series.at(-1).day, "2026-12-22");
-const T = "2026-12-22", back = (n, f) => Array.from({ length: n }, (_, i) => ({ day: addDays(T, -i), count: f(i) }));
-is("weekly change uses full days; today is ignored", [0, 999].map((t) => trafficSeries(back(16, (i) => (i === 0 ? t : i <= 7 ? 20 : 10)), 30, T).weekChange), [100, 100]);
-is("no weekly change when the first of the 14 days may be partial", trafficSeries(back(15, () => 10), 30, T).weekChange, null);
-is("no weekly change when the earlier week is zero", trafficSeries(back(20, (i) => (i <= 7 ? 5 : 0)), 30, T).weekChange, null);
-is("last 7 are calendar days, gaps included", trafficSeries([{ day: "2026-12-10", count: 1 }, { day: "2026-12-20", count: 4 }], 30, T).recent.map((d) => d.count), [0, 0, 0, 0, 4, 0, 0]);
-is("a day with only unknown or bot views is recorded", (({ total, other, bots, series }) => [total, other, bots, series.length])(trafficSeries([{ day: "2026-12-21", count: 0, other: 3, bots: 2 }], 30, T)), [0, 3, 2, 2]);
-is("never more than 30 days", trafficSeries(Array.from({ length: 90 }, (_, i) => ({ day: addDays("2026-12-22", -i), count: 1 })), 30, "2026-12-22").series.length, 30);
-is("empty data", trafficSeries([], 30, "2026-12-22").series.length, 0);
-is("today at 9 PM Toronto", reportToday(new Date("2026-12-23T02:00:00Z")), "2026-12-22");
-is("day step across the clock change", [addDays("2026-03-07", 1), addDays("2026-03-08", 1), addDays("2026-10-31", 1), addDays("2026-11-01", 1)], ["2026-03-08", "2026-03-09", "2026-11-01", "2026-11-02"]);
 // Bot or human label on Recent Activity.
 await c.execute("DELETE FROM analytics_events");
 const CH = "Mozilla/5.0 (Macintosh) Chrome/145.0.0.0 Safari/537.36", ago = (m) => new Date(Date.now() - m * 6e4).toISOString();

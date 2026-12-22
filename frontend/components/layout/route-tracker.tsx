@@ -4,11 +4,15 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { track } from "@/lib/track";
+import { cameFrom } from "@/lib/came-from";
 
 export function RouteTracker() {
   const pathname = usePathname();
   useEffect(() => {
-    if (pathname && !pathname.startsWith("/admin")) track("page_view", { page: pathname });
+    if (pathname && !pathname.startsWith("/admin")) {
+      const ref = cameFrom();
+      track("page_view", ref ? { page: pathname, ref } : { page: pathname });
+    }
   }, [pathname]);
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

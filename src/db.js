@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const { isIP } = require('net');
+const { buildAudience } = require('./audience.js');
 const { createClient } = require('@libsql/client');
 
 const TURSO_URL = process.env.TURSO_DATABASE_URL || 'file:data/amushroom.db';
@@ -1682,6 +1683,7 @@ const BOT_KINDS = [
 function botKind(ua) {
   if (!ua) return null;
   for (const k of BOT_KINDS) { const m = k.pats.find(p => p.test(ua)); if (m) return [k.kind, m.source.replace(/\\/g, '').replace(/\/$/, '')]; }
+  if (/mediapartners-google|adsbot-google/i.test(ua)) return ['Search engines', 'google-ads-check'];
   if (BOT_PATTERNS.some(p => p.test(ua))) return ['Other bots', (ua.match(/[A-Za-z-]*(bot|crawl|spider)[A-Za-z-]*/i) || ['unnamed'])[0]];
   return null;
 }
@@ -1708,7 +1710,38 @@ async function getBotBreakdown(days = 30) {
   return { days: d, total, botEvents, kinds };
 }
 
+// Everything the top of the admin page shows, for the last 1 to 366 Toronto days (today included).
+async function getAudience(days = 30, now = new Date(), maxRows = 50000) {
+  await refreshInternal();
+  const span = Math.min(Math.max(Math.round(Number(days)) || 30, 1), 366);
+  const today = torontoDay(now.toISOString());
+  const first = addCalendarDays(today, -(span - 1));
+  const from = addCalendarDays(first, -span);
+  // Newest first in small pages, up to a fixed limit. If the limit is reached the report says so.
+  const rows = []; let last = null, more = true;
+  while (more && rows.length < maxRows) {
+    const size = Math.min(5000, maxRows - rows.length);
+    const page = (await client.execute({
+      sql: `SELECT id, event, user_id, metadata, ip, country, city, lat, lon, user_agent, created_at FROM analytics_events
+            WHERE ${REAL_EVENT()} AND created_at >= ? ${last ? 'AND (created_at < ? OR (created_at = ? AND id < ?))' : ''} ORDER BY created_at DESC, id DESC LIMIT ${size}`,
+      args: last ? [from, last.created_at, last.created_at, last.id] : [from]
+    })).rows;
+    rows.push(...page); last = page.at(-1); more = page.length === size;
+  }
+  const oldest = await client.execute('SELECT MIN(created_at) AS t FROM analytics_events');
+  const readFrom = more && last ? torontoDay(last.created_at) : null; // the day where reading stopped, if it stopped early
+  const list = [];
+  for (let d = first; d <= today; d = addCalendarDays(d, 1)) list.push(d);
+  const result = buildAudience(rows.filter(r => torontoDay(r.created_at) >= from), {
+    days: list, today, byMonth: span > 92,
+    tools: { botKind, isBrowser: ua => classifyUA(ua) === 'browser', findBursts, who: ip => ipParts(ip)?.who, dayOf: ms => torontoDay(new Date(ms).toISOString()) }
+  });
+  const firstRecorded = oldest.rows[0]?.t ? torontoDay(oldest.rows[0].t) : null;
+  return { span, firstRecorded, comparable: !readFrom && firstRecorded !== null && firstRecorded < from, complete: !readFrom || readFrom < first, readFrom, ...result };
+}
+
 module.exports = {
+  getAudience,
   getBotBreakdown,
   isInternalEmail,
   refreshInternal,
