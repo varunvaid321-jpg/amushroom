@@ -496,7 +496,7 @@ export default function AdminPage() {
       .then((r) => { if (n === botReq.current) setBots(r); })
       .catch(() => { if (n === botReq.current) setBotsError(true); });
   }, []);
-  const [credits, setCredits] = useState<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] } | null>(null);
+  const [credits, setCredits] = useState<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number; unconfirmedToday?: number; unconfirmedMonth?: number }[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeKpi, setActiveKpi] = useState<string | null>(null);
   const [healthBanner, setHealthBanner] = useState<{ uptime: number; dbReady: boolean; dbError: string | null } | null>(null);
@@ -516,7 +516,7 @@ export default function AdminPage() {
       adminFetch<FeatureUsage>("feature-usage?days=30").then(setFeatureUsage).catch(() => {}),
       Promise.resolve(loadBots(30)),
       adminFetch<{ scans: ScanLogEntry[] }>("scan-log?limit=200").then((r) => setScanLog(r.scans)).catch(() => {}),
-      adminFetch<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] }>("scan-credits").then(setCredits).catch(() => {}),
+      adminFetch<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number; unconfirmedToday?: number; unconfirmedMonth?: number }[] }>("scan-credits").then(setCredits).catch(() => {}),
       fetch("/api/ping").then(r => r.json()).then((d: { ok: boolean; dbReady: boolean; dbError: string | null; uptime: number }) => {
         if (!d.ok || !d.dbReady || d.uptime < 3600) setHealthBanner({ uptime: d.uptime, dbReady: d.dbReady, dbError: d.dbError });
       }).catch(() => setHealthBanner({ uptime: 0, dbReady: false, dbError: "Backend unreachable" })),
@@ -856,14 +856,14 @@ export default function AdminPage() {
           </Section>
 
           {/* Paid identification usage */}
-          <Section title="Scan Credits" subtitle="Paid identification calls (Kindwise), by who scanned">
+          <Section title="Scan Credits" subtitle="Usable identification replies, by who scanned: our estimate of paid calls. Failed requests are not in this table. The provider's invoice is the actual cost.">
             {credits && credits.tiers.length ? (
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-wider text-muted-foreground">
                     <th className="pb-2 font-medium">Who</th>
-                    <th className="pb-2 font-medium text-right">Calls today</th>
-                    <th className="pb-2 font-medium text-right">Calls this month</th>
+                    <th className="pb-2 font-medium text-right">Est. calls today</th>
+                    <th className="pb-2 font-medium text-right">Est. calls this month</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -886,6 +886,11 @@ export default function AdminPage() {
               </table>
             ) : (
               <p className="text-sm text-muted-foreground">No paid calls recorded yet (counting starts with this release).</p>
+            )}
+            {credits && credits.tiers.some((x) => (x.unconfirmedMonth ?? 0) > 0) && (
+              <p className="mt-3 text-[11px] text-muted-foreground/70">
+                Unusable replies: {credits.tiers.reduce((a, x) => a + (x.unconfirmedToday ?? 0), 0)} today, {credits.tiers.reduce((a, x) => a + (x.unconfirmedMonth ?? 0), 0)} this month. Unusable replies may be billed; failed main scans are refunded, optional checks may fail without refund.
+              </p>
             )}
             {credits && (
               <p className="mt-3 text-[11px] text-muted-foreground/70">
