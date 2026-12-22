@@ -16,6 +16,7 @@ const FAKE = {
   "scan-log": { scans: n(30, (i) => ({ id: i, userId: null, userName: null, userEmail: i % 5 ? null : LONG, isAnonymous: !!(i % 5), species: "Laetiporus sulphureus", confidence: 91 - i, imageCount: 2, uploadId: "00000000-0000-4000-8000-" + String(i).padStart(12, "0"), quotaExceeded: i === 3, country: "CA", city: "Ottawa", createdAt: D(i) })) },
   "scan-credits": { anonDailyCap: 50, tiers: [{ tier: "anon", callsToday: 13, scansToday: 12, callsMonth: 140, scansMonth: 131 }, { tier: "free", callsToday: 5, scansToday: 5, callsMonth: 40, scansMonth: 40 }] },
   newsletter: { subscribers: n(3, (i) => ({ id: i, email: i ? `n${i}@example.com` : LONG, subscribed_at: D(i * 24) })), activeSubscribers: 3 },
+  bots: { days: 30, total: 200, botEvents: 0, kinds: [] },
   "abuse-flags": { flags: [], unresolvedCount: 0 },
   "feature-usage": { days: 30, excludedBots: 40, excludedAdmin: 12, features: [["App", "Home page", 80, 30], ["App", "Scan started (Analyze)", 25, 14], ["App", "Scan result → look-alike page with a much longer feature name to test wrapping", 6, 4], ["Guide", "Guide species page", 300, 120], ["Guide", "Guide → free scan click", 9, 8], ["Money", "Upgrade page", 11, 9], ["Money", "Choose Pro Lifetime", 2, 2], ["Account", "Sign up", 3, 3]].map(([group, feature, uses, people]) => ({ group, feature, uses, people, last7: Math.round(uses / 3), prev7: Math.round(uses / 4) })) },
   "scan-gallery": { scans: n(12, (i) => ({ id: "g" + i, userName: null, userEmail: null, primaryMatch: "Amanita muscaria", primaryConfidence: 88, imageCount: 1, thumbnail: "/images/logo.png", country: null, city: null, createdAt: D(i) })) },
@@ -25,6 +26,7 @@ for (const [ename, eng] of Object.entries({ chromium, webkit, firefox })) {
   const b = await eng.launch();
   for (const w of [390, 1280]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 } });
+    await ctx.route(/googletagmanager|google-analytics|googlesyndication|doubleclick/, (r) => r.abort());
     await ctx.route("**/api/stripe/**", (r) => r.abort());
     await ctx.route("**/api/auth/me", (r) => r.fulfill({ json: { user: { id: 3, email: "admin@example.com", name: "Admin", tier: "pro_lifetime" }, isAdmin: true } }));
     await ctx.route("**/api/admin/**", (r) => { const k = new URL(r.request().url()).pathname.split("/api/admin/")[1]; if (r.request().method() !== "GET") return r.abort(); return FAKE[k] ? r.fulfill({ json: FAKE[k] }) : r.fulfill({ json: {} }); });
@@ -39,7 +41,7 @@ for (const [ename, eng] of Object.entries({ chromium, webkit, firefox })) {
           const W2 = innerWidth; const ticks = [...document.querySelectorAll("svg text")].map((t) => t.getBoundingClientRect()).filter((r) => r.width > 0);
           let tickOverlap = 0; for (let i = 0; i < ticks.length; i++) for (let j = i + 1; j < ticks.length; j++) { const a = ticks[i], c = ticks[j]; if (Math.abs(a.top - c.top) < 2 && Math.min(a.right, c.right) - Math.max(a.left, c.left) > -2) tickOverlap++; }
           const clipped = [...document.querySelectorAll("svg")].flatMap((sv) => { const b = sv.getBoundingClientRect(); return [...sv.querySelectorAll("text")].filter((t) => { const r = t.getBoundingClientRect(); return r.width > 0 && (r.right > b.right + 1 || r.left < b.left - 1); }); }).length;
-          const t = document.body.innerText; return { ovf: document.documentElement.scrollWidth - W, off, tickOverlap, clipped, h: !!document.querySelector("h1,h2"), broke: /Something went wrong/.test(t), dash: location.pathname === "/admin" ? /Scan Credits/i.test(t) && /total views/i.test(t) && /Feature Usage/i.test(t) && /Guide → free scan click/.test(t) && /Choose Pro Lifetime/.test(t) : /Laetiporus|Amanita/.test(t) };
+          const t = document.body.innerText; return { ovf: document.documentElement.scrollWidth - W, off, tickOverlap, clipped, h: !!document.querySelector("h1,h2"), broke: /Something went wrong/.test(t), dash: location.pathname === "/admin" ? /Scan Credits/i.test(t) && /browser page views/i.test(t) && /Feature Usage/i.test(t) && /Guide → free scan click/.test(t) && /Choose Pro Lifetime/.test(t) : /Laetiporus|Amanita/.test(t) };
         });
         const bad = [];
         if (r.ovf > 1) bad.push("sideways scroll " + r.ovf + "px"); if (r.off.length) bad.push("off-screen: " + r.off.join(" | "));

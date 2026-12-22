@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { dayLabel, trafficSeries } from "@/lib/traffic-series";
 import { Container } from "@/components/layout/container";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,12 +20,30 @@ interface UserScanStat {
   country: string | null;
 }
 
+// A share that never rounds a small remainder away: "<100%" instead of 100%, "<1%" instead of 0%.
+function share(part: number, whole: number): string {
+  if (!whole || !part) return "0%";
+  if (part === whole) return "100%";
+  const pct = Math.round((part / whole) * 100);
+  return pct >= 100 ? "<100%" : pct < 1 ? "<1%" : `${pct}%`;
+}
+
+// What each visit tells us about itself, decided on the server.
+const VISITOR_LABELS = {
+  signed_in: { label: "Signed in", style: "bg-blue-500/15 text-blue-300" },
+  browser: { label: "Browser (unverified)", style: "bg-green-500/15 text-green-300" },
+  bot: { label: "Known bot", style: "bg-red-500/15 text-red-300" },
+  unknown: { label: "Unknown", style: "bg-zinc-500/15 text-zinc-300" },
+} as const;
+
 interface EventRow {
   id: number; event: string; user_id: number | null;
   user_name: string | null; user_email: string | null;
   metadata: string | null; ip: string | null;
   country: string | null; city: string | null;
   user_agent: string | null; created_at: string;
+  visitor?: keyof typeof VISITOR_LABELS;
+  burst?: boolean;
 }
 
 interface VisitorRow {
@@ -347,77 +366,87 @@ function FeatureUsageTable({ data }: { data: FeatureUsage | null }) {
 // ── Traffic sparkline ───────────────────────────────────────────────────────────
 
 function TrafficChart({ data }: { data: DailyPageView[] }) {
-  if (data.length === 0) return <p className="py-8 text-center text-sm text-muted-foreground">No traffic data yet</p>;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [boxW, setBoxW] = useState(700);
+  const { today, series, recent, total, weekChange } = trafficSeries(data);
+  const n = series.length;
 
-  const filled: DailyPageView[] = [];
-  const today = new Date();
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const day = d.toISOString().slice(0, 10);
-    const found = data.find((r) => r.day === day);
-    filled.push({ day, count: found ? found.count : 0 });
-  }
+  // Draw at real pixel size so the numbers stay readable on a phone; scroll sideways when 30 days do not fit.
+  const max = Math.max(...series.map((d) => d.count), 1);
+  const digits = max.toLocaleString().length;
+  const padL = 24 + digits * 6;
+  const padR = 18;
+  const W = Math.max(boxW, padL + padR + (n - 1) * Math.max(24, digits * 7 + 4));
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBoxW(Math.max(el.clientWidth, 240)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [n === 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (boxRef.current) boxRef.current.scrollLeft = W; }, [W]);
 
-  const max = Math.max(...filled.map((d) => d.count), 1);
-  const totalViews = filled.reduce((s, d) => s + d.count, 0);
-  const last7 = filled.slice(-7).reduce((s, d) => s + d.count, 0);
-  const prev7 = filled.slice(-14, -7).reduce((s, d) => s + d.count, 0);
-  const trend = prev7 > 0 ? Math.round(((last7 - prev7) / prev7) * 100) : last7 > 0 ? 100 : 0;
+  if (n === 0) return <p className="py-8 text-center text-sm text-muted-foreground">No traffic data yet</p>;
 
-  const W = 700;
-  const H = 160;
-  const padL = 36;
-  const padB = 20;
-  const padT = 8;
-  const chartW = W - padL;
+  const H = 190;
+  const padB = 24;
+  const padT = 24;
+  const chartW = W - padL - padR;
   const chartH = H - padB - padT;
-
-  const points = filled.map((d, i) => {
-    const x = padL + (i / (filled.length - 1)) * chartW;
-    const y = padT + chartH - (d.count / max) * chartH;
-    return { x, y, ...d };
-  });
-
-  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
-  const areaPath = `${linePath} L${points[points.length - 1].x},${padT + chartH} L${padL},${padT + chartH} Z`;
-
-  const yTicks = [0, Math.round(max / 2), max];
+  const step = n > 1 ? chartW / (n - 1) : 0;
+  const points = series.map((d, i) => ({ ...d, x: n > 1 ? padL + i * step : padL + chartW / 2, y: padT + chartH - (d.count / max) * chartH }));
+  const path = (ps: typeof points) => ps.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
+  const last = points[n - 1];
+  const areaPath = `${path(points)} L${last.x},${padT + chartH} L${points[0].x},${padT + chartH} Z`;
+  const yTicks = [...new Set([0, Math.round(max / 2), max])];
+  const labelEvery = Math.max(1, Math.ceil(52 / (step || 52)));
 
   return (
     <div>
-      <div className="mb-3 flex items-baseline gap-4">
-        <span className="text-xl font-bold tabular-nums text-foreground">{totalViews.toLocaleString()}</span>
-        <span className="text-xs text-muted-foreground">total views</span>
-        <span className={`flex items-center gap-0.5 text-xs font-medium ${trend >= 0 ? "text-green-400" : "text-red-400"}`}>
-          {trend >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-          {Math.abs(trend)}% WoW
-        </span>
-        <span className="ml-auto text-xs text-muted-foreground tabular-nums">Last 7d: <span className="font-medium text-foreground">{last7}</span></span>
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="text-xl font-bold tabular-nums text-foreground">{total.toLocaleString()}</span>
+        <span className="text-xs text-muted-foreground">browser page views</span>
+        {weekChange !== null && (
+          <span className={`flex items-center gap-0.5 text-xs font-medium ${weekChange >= 0 ? "text-green-400" : "text-red-400"}`}>
+            {weekChange >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+            {Math.abs(weekChange)}% last 7 full days vs 7 before
+          </span>
+        )}
+        <span className="ml-auto text-xs text-muted-foreground tabular-nums">{recent.length < 7 ? "So far" : "Last 7 days"}, with today: <span className="font-medium text-foreground">{recent.reduce((s, d) => s + d.count, 0).toLocaleString()}</span></span>
       </div>
-      <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" preserveAspectRatio="xMidYMid meet">
+      {W > boxW && <p className="mb-1 text-xs text-muted-foreground" data-swipe-hint>&larr; Swipe the chart to see earlier days</p>}
+      <div ref={boxRef} className="overflow-x-auto rounded focus-visible:outline-2 focus-visible:outline-primary" {...(W > boxW ? { tabIndex: 0, role: "region", "aria-label": "Page views per day, scrolls sideways" } : {})}>
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Page views per day: ${series.map((p) => `${dayLabel(p.day)} ${p.count}`).join(", ")}`} data-chart="traffic">
           {yTicks.map((t) => {
             const y = padT + chartH - (t / max) * chartH;
             return (
               <g key={t}>
                 <line x1={padL} y1={y} x2={W} y2={y} stroke="currentColor" className="text-border/20" strokeDasharray="3 3" />
-                <text x={padL - 4} y={y + 3} textAnchor="end" className="fill-muted-foreground text-[9px]">{t}</text>
+                <text x={padL - 18} y={y + 3} textAnchor="end" className="fill-muted-foreground text-[10px]">{t.toLocaleString()}</text>
               </g>
             );
           })}
           <path d={areaPath} className="fill-primary/10" />
-          <path d={linePath} fill="none" className="stroke-primary" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          {points.filter((p) => p.count > 0).map((p) => (
-            <circle key={p.day} cx={p.x} cy={p.y} r="2.5" className="fill-primary" />
+          <path d={path(points.slice(0, -1))} fill="none" className="stroke-primary" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          {n > 1 && <path d={path(points.slice(-2))} fill="none" className="stroke-primary" strokeWidth="2" strokeDasharray="4 4" />}
+          {points.map((p) => (
+            <g key={p.day}>
+              <circle cx={p.x} cy={p.y} r="3.5" strokeWidth="2" className={p.day === today ? "fill-background stroke-primary" : "fill-primary stroke-primary"} />
+              <text x={p.x} y={p.y - 9} textAnchor="middle" data-count={p.count} paintOrder="stroke" strokeWidth="4" strokeLinejoin="round" className="fill-foreground stroke-background text-[11px] font-semibold">{p.count.toLocaleString()}</text>
+            </g>
           ))}
-          {points.filter((_, i) => (points.length - 1 - i) % 7 === 0).map((p, i, arr) => (
-            <text key={p.day} x={i === arr.length - 1 ? p.x - 4 : p.x} y={H - 2} textAnchor={i === arr.length - 1 ? "end" : "middle"} className="fill-muted-foreground text-[9px]">
-              {new Date(p.day + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          {points.map((p, i) => (n - 1 - i) % labelEvery === 0 && (
+            <text key={p.day} x={i === n - 1 ? W - 5 : p.x} y={H - 4} textAnchor={i === n - 1 ? "end" : "middle"} data-day={p.day} className="fill-muted-foreground text-[10px]">
+              {p.day === today ? "Today" : dayLabel(p.day)}
             </text>
           ))}
         </svg>
       </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Days run midnight to midnight, Toronto time. Today ({dayLabel(today)}) is still counting.
+        {n < 30 && ` Nothing was recorded before ${dayLabel(series[0].day)}.`}
+        {weekChange === null && " A weekly comparison appears after two full weeks."}
+      </p>
     </div>
   );
 }
@@ -445,13 +474,13 @@ function DonutChart({ items, centerLabel }: { items: { label: string; value: num
   }
 
   return (
-    <div className="flex items-center gap-4">
-      <svg width="140" height="140" viewBox="0 0 140 140">
+    <div className="flex items-center gap-3 sm:gap-4">
+      <svg viewBox="0 0 140 140" className="h-auto w-[112px] shrink-0 sm:w-[140px]">
         {slices.length > 0 ? slices : <circle cx={cx} cy={cy} r={R} fill="none" stroke="currentColor" className="text-border/30" strokeWidth="2" />}
         <text x={cx} y={cy - 2} textAnchor="middle" className="fill-foreground text-[13px] font-bold">{total.toLocaleString()}</text>
         <text x={cx} y={cy + 11} textAnchor="middle" className="fill-muted-foreground text-[8px]">{centerLabel}</text>
       </svg>
-      <div className="space-y-1">
+      <div className="min-w-0 space-y-1">
         {items.map((item) => {
           const pct = Math.round((item.value / total) * 100);
           return (
@@ -542,21 +571,12 @@ export default function AdminPage() {
   const tierCounts = userScanStats.reduce<Record<string, number>>((acc, u) => { acc[u.tier] = (acc[u.tier] || 0) + 1; return acc; }, {});
 
   const browserVisitors = visitors.filter((v) => v.type === "browser");
-  const totalHits = browserVisitors.reduce((s, v) => s + v.hits, 0);
   const totalScans = events.filter((e) => e.event === "scan").length;
   const totalSignups = userScanStats.length;
   const uniqueVisitors = browserVisitors.length;
 
-  // Weekly trend for KPI
-  const last7Views = dailyViews.filter(d => {
-    const diff = (Date.now() - new Date(d.day + "T12:00:00").getTime()) / 86400000;
-    return diff <= 7;
-  }).reduce((s, d) => s + d.count, 0);
-  const prev7Views = dailyViews.filter(d => {
-    const diff = (Date.now() - new Date(d.day + "T12:00:00").getTime()) / 86400000;
-    return diff > 7 && diff <= 14;
-  }).reduce((s, d) => s + d.count, 0);
-  const viewsTrend = prev7Views > 0 ? Math.round(((last7Views - prev7Views) / prev7Views) * 100) : 0;
+  // One dated series feeds the Page Views card, its 7-day list, the chart and Traffic Quality.
+  const traffic = trafficSeries(dailyViews);
 
   // Event breakdown
   const eventCounts: Record<string, number> = {};
@@ -613,10 +633,13 @@ export default function AdminPage() {
     .sort((a, b) => b[1] - a[1])
     .map(([d, count]) => ({ label: d, value: count, color: DEVICE_COLORS[d] || "#71717a" }));
 
-  // Bot vs real
-  const botHits = visitors.filter((v) => v.type === "bot").reduce((s, v) => s + v.hits, 0);
-  const realHits = browserVisitors.reduce((s, v) => s + v.hits, 0);
-  const botPct = Math.round((botHits / (botHits + realHits || 1)) * 100);
+  // Page views by visitor type. A browser name is not proof of a person.
+  const trafficTypes = [
+    { label: "Browsers", value: traffic.total, bar: "bg-green-500", box: "border-green-500/20 bg-green-500/5", text: "text-green-400" },
+    { label: "Unknown", value: traffic.other, bar: "bg-amber-500/70", box: "border-amber-500/20 bg-amber-500/5", text: "text-amber-400" },
+    { label: "Known bots", value: traffic.bots, bar: "bg-red-500/60", box: "border-red-500/20 bg-red-500/5", text: "text-red-400" },
+  ];
+  const allViews = trafficTypes.reduce((s, t) => s + t.value, 0);
 
   // Top scanners
   const topScanners = [...visitors]
@@ -680,7 +703,7 @@ export default function AdminPage() {
 
         {/* KPI cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <KpiCard label="Page Views" value={totalHits.toLocaleString()} subValue="Last 30 days" icon={Eye} accent="text-blue-400" trend={viewsTrend} active={activeKpi === "views"} onClick={() => setActiveKpi(activeKpi === "views" ? null : "views")} />
+          <KpiCard label="Page Views" value={traffic.total.toLocaleString()} subValue="From browsers, 30 days" icon={Eye} accent="text-blue-400" trend={traffic.weekChange ?? undefined} active={activeKpi === "views"} onClick={() => setActiveKpi(activeKpi === "views" ? null : "views")} />
           <KpiCard label="Scans" value={totalScans} subValue="Recent activity" icon={Scan} accent="text-primary" active={activeKpi === "scans"} onClick={() => setActiveKpi(activeKpi === "scans" ? null : "scans")} />
           <KpiCard label="Users" value={totalSignups} subValue={`${tierCounts["pro"] || 0} pro, ${tierCounts["lifetime"] || 0} lifetime`} icon={Users} accent="text-purple-400" active={activeKpi === "signups"} onClick={() => setActiveKpi(activeKpi === "signups" ? null : "signups")} />
           <KpiCard label="Visitors" value={uniqueVisitors} subValue="Unique (30d)" icon={TrendingUp} accent="text-amber-400" active={activeKpi === "visitors"} onClick={() => setActiveKpi(activeKpi === "visitors" ? null : "visitors")} />
@@ -688,21 +711,19 @@ export default function AdminPage() {
 
         {/* KPI detail panels */}
         {activeKpi === "views" && (
-          <Section title="Daily Page Views" subtitle="Last 7 days breakdown">
+          <Section title="Daily Page Views" subtitle="From browsers, last 7 calendar days, Toronto time">
             {(() => {
-              const last7 = dailyViews
-                .sort((a, b) => b.day.localeCompare(a.day))
-                .slice(0, 7);
+              const last7 = [...traffic.recent].reverse();
               return last7.length > 0 ? (
                 <div className="space-y-1.5">
                   {last7.map((d) => (
                     <div key={d.day} className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-muted/10">
-                      <span className="text-sm text-foreground">{new Date(d.day + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</span>
+                      <span className="text-sm text-foreground">{dayLabel(d.day, true)}{d.day === traffic.today && " (today, still counting)"}</span>
                       <span className="text-sm font-bold tabular-nums text-foreground">{d.count.toLocaleString()}</span>
                     </div>
                   ))}
                   <div className="mt-2 flex items-center justify-between rounded-lg border-t border-border/30 px-3 pt-3">
-                    <span className="text-sm font-medium text-muted-foreground">7-day total</span>
+                    <span className="text-sm font-medium text-muted-foreground">{last7.length === 7 ? "7-day" : `${last7.length}-day`} total</span>
                     <span className="text-sm font-bold tabular-nums text-primary">{last7.reduce((s, d) => s + d.count, 0).toLocaleString()}</span>
                   </div>
                 </div>
@@ -840,7 +861,7 @@ export default function AdminPage() {
         </Section>
 
         {/* Traffic trend */}
-        <Section title="Traffic Trend" subtitle="30-day page views with weekly comparison">
+        <Section title="Traffic Trend" subtitle="Page views from browsers per day, last 30 days. Guide views are not counted here. Known bots, unknown visitors and your own visits left out.">
           <TrafficChart data={dailyViews} />
         </Section>
 
@@ -895,27 +916,26 @@ export default function AdminPage() {
           </Section>
 
           {/* Bot vs Real */}
-          <Section title="Traffic Quality" subtitle="Real users vs bots, 30 days">
-            <div className="flex items-center gap-6 mb-4">
-              <div>
-                <p className="text-2xl font-bold tabular-nums text-foreground">{(100 - botPct)}%</p>
-                <p className="text-[11px] text-muted-foreground">real traffic</p>
+          <Section title="Traffic Quality" subtitle="Page views by visitor type, 30 days. A browser is likely, not proven, to be a person.">
+            {allViews === 0 ? <p className="py-4 text-center text-sm text-muted-foreground">No traffic data yet</p> : <>
+              <div className="mb-4 flex items-center gap-6">
+                <div>
+                  <p className="text-2xl font-bold tabular-nums text-foreground">{share(traffic.total, allViews)}</p>
+                  <p className="text-[11px] text-muted-foreground">from browsers</p>
+                </div>
+                <div className="flex h-4 flex-1 overflow-hidden rounded-full bg-muted/50">
+                  {trafficTypes.map((t) => <div key={t.label} className={`h-full ${t.bar}`} style={{ width: `${(t.value / allViews) * 100}%` }} />)}
+                </div>
               </div>
-              <div className="flex-1 h-4 rounded-full bg-muted/50 overflow-hidden flex">
-                <div className="h-full rounded-l-full bg-green-500 transition-all" style={{ width: `${100 - botPct}%` }} />
-                <div className="h-full rounded-r-full bg-red-500/60 transition-all" style={{ width: `${botPct}%` }} />
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                {trafficTypes.map((t) => (
+                  <div key={t.label} data-traffic-type={t.label} className={`min-w-0 rounded-lg border px-1 py-2 text-center sm:p-3 ${t.box}`}>
+                    <p className={`break-words text-sm font-bold tabular-nums sm:text-lg ${t.text}`}>{t.value.toLocaleString()}</p>
+                    <p className="text-[11px] text-muted-foreground">{t.label}</p>
+                  </div>
+                ))}
               </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3 text-center">
-                <p className="text-lg font-bold tabular-nums text-green-400">{realHits.toLocaleString()}</p>
-                <p className="text-[11px] text-muted-foreground">Real Users</p>
-              </div>
-              <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 text-center">
-                <p className="text-lg font-bold tabular-nums text-red-400">{botHits.toLocaleString()}</p>
-                <p className="text-[11px] text-muted-foreground">Bots</p>
-              </div>
-            </div>
+            </>}
           </Section>
 
           {/* Countries — donut */}
@@ -976,24 +996,28 @@ export default function AdminPage() {
         )}
 
         {/* Recent activity */}
-        <Section title="Recent Activity" subtitle="Last 10 events">
+        <Section title="Recent Activity" subtitle="Last 10 events. Burst: same reported browser and network, 5 or more addresses within 10 minutes. It can also be real visitors.">
           <div className="space-y-1.5">
-            {recentEvents.map((e) => (
-              <div key={e.id} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-muted/10">
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${EVENT_BADGE_STYLES[e.event] ?? "bg-zinc-500/15 text-zinc-300"}`}>
+            {recentEvents.map((e) => {
+              const v = VISITOR_LABELS[e.visitor ?? "unknown"];
+              return (
+              <div key={e.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-1 py-2 hover:bg-muted/10 sm:flex-nowrap sm:gap-x-3 sm:px-3">
+                <span data-visitor={e.visitor} className={`w-[8.25rem] shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-semibold ${v.style}`}>{v.label}</span>
+                <span aria-hidden className="order-2 h-0 w-full sm:hidden" />
+                <span className={`order-3 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium sm:order-none ${EVENT_BADGE_STYLES[e.event] ?? "bg-zinc-500/15 text-zinc-300"}`}>
                   {e.event}
                 </span>
-                <span className="min-w-0 truncate text-sm text-foreground/70">
-                  {e.user_name || e.user_email || "anon"}
+                <span className="order-4 flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1 sm:order-none sm:flex-initial sm:flex-nowrap sm:gap-3">
+                  <span data-who title={e.user_name || e.user_email || undefined} className="min-w-0 break-words sm:truncate text-sm text-foreground/70">{e.user_name || e.user_email || "anon"}</span>
+                  <span className="shrink-0 text-xs text-foreground/60">{countryLabel(e.country, e.city)}</span>
+                  {e.burst && <span data-burst className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">Burst</span>}
                 </span>
-                <span className="hidden sm:block shrink-0 text-xs text-foreground/50">
-                  {countryLabel(e.country, e.city)}
-                </span>
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+                <span className="order-1 ml-auto shrink-0 text-xs text-muted-foreground tabular-nums sm:order-none">
                   {timeAgo(e.created_at)}
                 </span>
               </div>
-            ))}
+              );
+            })}
           </div>
         </Section>
 

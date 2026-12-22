@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const { isIP } = require('net');
 const { createClient } = require('@libsql/client');
 
 const TURSO_URL = process.env.TURSO_DATABASE_URL || 'file:data/amushroom.db';
@@ -664,7 +665,77 @@ async function getRecentEvents(limit = 50) {
           ORDER BY e.created_at DESC LIMIT ?`,
     args: [Math.min(Number(limit), 200)]
   });
-  return result.rows.map(r => ({ ...r, id: Number(r.id), user_id: r.user_id !== null ? Number(r.user_id) : null }));
+  const events = result.rows.map(r => ({ ...r, id: Number(r.id), user_id: r.user_id !== null ? Number(r.user_id) : null }));
+  if (!events.length) return events;
+  // Newest first, so the cap can only cut the oldest part of the look-back, never the visits listed.
+  const views = await client.execute({
+    sql: `SELECT id, ip, user_agent, created_at FROM analytics_events
+          WHERE event IN ('page_view','guide_view') AND user_id IS NULL AND created_at >= ? ORDER BY created_at DESC LIMIT 5000`,
+    args: [new Date(eventTime(events[events.length - 1].created_at) - 864e5).toISOString().slice(0, 10)]
+  });
+  const bursts = findBursts(views.rows);
+  return events.map(e => ({ ...e, visitor: visitorKind(e), burst: bursts.has(e.id) }));
+}
+
+// Stored times are UTC, with or without the "T...Z".
+function eventTime(t) {
+  const s = String(t).replace(' ', 'T');
+  return Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(s) ? s : s + 'Z');
+}
+
+// The network an address belongs to, and who counts as one visitor there. IPv4: first two parts, and
+// the full address. IPv6: first two groups, and the first four, because one phone or home changes the
+// rest of its IPv6 address by itself.
+function ipParts(ip) {
+  const s = String(ip || '').trim().toLowerCase().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/, '');
+  const kind = isIP(s);
+  if (kind === 4) return { net: s.split('.').slice(0, 2).join('.'), who: s };
+  if (kind !== 6 || s.includes('%') || s.includes('.')) return null;
+  const [head, tail] = s.split('::').map(p => (p ? p.split(':') : []));
+  const g = (tail ? [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail] : head).map(x => parseInt(x, 16).toString(16));
+  return { net: g.slice(0, 2).join(':'), who: g.slice(0, 4).join(':') };
+}
+
+function burstKey(e) {
+  const ip = ipParts(e.ip);
+  return ip && e.user_agent ? ip.net + '|' + e.user_agent : null;
+}
+
+// Some bots pose as a normal browser but arrive as a burst: one identical browser from 5 or more
+// addresses on one network within 10 minutes. Returns the ids of the visits inside such a burst only.
+// People on one phone or office network can look the same, so this is a mark on the admin page and
+// not a verdict: it changes no count and blocks nobody.
+function findBursts(views) {
+  const groups = new Map();
+  for (const v of views) {
+    const key = burstKey(v);
+    if (!key || !Number.isFinite(eventTime(v.created_at))) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ id: Number(v.id), who: ipParts(v.ip).who, t: eventTime(v.created_at) });
+  }
+  const ids = new Set();
+  for (const list of groups.values()) {
+    if (list.length < 5) continue;
+    list.sort((a, b) => a.t - b.t);
+    const inWindow = new Map(); let marked = 0;
+    for (let from = 0, to = 0; to < list.length; to++) {
+      inWindow.set(list[to].who, (inWindow.get(list[to].who) || 0) + 1);
+      while (list[to].t - list[from].t > 6e5) {
+        const n = inWindow.get(list[from].who) - 1;
+        if (n) inWindow.set(list[from].who, n); else inWindow.delete(list[from].who);
+        from++;
+      }
+      if (inWindow.size < 5) continue;
+      for (marked = Math.max(marked, from); marked <= to; marked++) ids.add(list[marked].id);
+    }
+  }
+  return ids;
+}
+
+// What the visit itself tells us. A browser name can be faked, so "browser" is never proof of a person.
+function visitorKind(e) {
+  if (e.user_id !== null && e.user_id !== undefined) return 'signed_in';
+  return classifyUA(e.user_agent) === 'bot' ? 'bot' : classifyUA(e.user_agent) === 'browser' ? 'browser' : 'unknown';
 }
 
 async function getScansByDay(days = 30) {
@@ -698,15 +769,41 @@ async function getTopSpecies(days = 30) {
   return result.rows.map(r => ({ species: r.species, count: Number(r.count) }));
 }
 
-async function getPageViewsByDay(days = 30) {
+// Calendar day in Toronto (the owner's time zone) for a stored UTC time. Accepts "2026-12-22T05" or longer.
+const TORONTO_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' });
+function torontoDay(utc) {
+  return TORONTO_DAY.format(new Date(`${String(utc).slice(0, 13).replace(' ', 'T')}:00:00Z`));
+}
+
+function addCalendarDays(day, n) {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// Page views per Toronto day, internal visits left out, split by what the browser said it was:
+//   count = known browsers, other = unrecognised or empty, bots = known bots. "Browser" is not proof of a person.
+// Grouped by UTC hour in SQL, because SQLite has no time zones; Toronto is always a whole number of hours from UTC.
+async function getPageViewsByDay(days = 30, now = new Date()) {
   await refreshInternal();
+  const span = Math.min(Math.max(Math.abs(Number(days)) || 30, 1), 365);
+  const today = torontoDay(now.toISOString());
+  const firstDay = addCalendarDays(today, -(span - 1));
   const result = await client.execute({
-    sql: `SELECT date(created_at) AS day, COUNT(*) AS count FROM analytics_events
-          WHERE event = 'page_view' AND ${REAL_EVENT()} AND created_at >= date('now', ? || ' days')
-          GROUP BY day ORDER BY day`,
-    args: [String(-Math.abs(days))]
+    sql: `SELECT substr(created_at, 1, 13) AS hour, user_agent, COUNT(*) AS count FROM analytics_events
+          WHERE event = 'page_view' AND ${REAL_EVENT()} AND created_at >= ?
+          GROUP BY hour, user_agent`,
+    args: [firstDay]
   });
-  return result.rows.map(r => ({ day: r.day, count: Number(r.count) }));
+  const byDay = new Map();
+  for (const r of result.rows) {
+    const day = torontoDay(r.hour);
+    if (day < firstDay || day > today) continue;
+    if (!byDay.has(day)) byDay.set(day, { day, count: 0, other: 0, bots: 0 });
+    const type = classifyUA(r.user_agent);
+    byDay.get(day)[type === 'browser' ? 'count' : type === 'bot' ? 'bots' : 'other'] += Number(r.count);
+  }
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
 
 async function getEventFunnel(days = 30) {
@@ -1632,6 +1729,9 @@ module.exports = {
   getGeoBreakdown,
   getVisitorBreakdown,
   getPageViewsByDay,
+  torontoDay,
+  findBursts,
+  visitorKind,
   getEventFunnel,
   getFeatureUsage,
   featureName,
