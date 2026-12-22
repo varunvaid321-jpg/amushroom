@@ -1,0 +1,96 @@
+{
+ "_note": "CANDIDATE hazards for taxa not in the guide. Current source is a tertiary reference only (Wikipedia). NOT verified: each needs primary clinical/mycological evidence, a reviewer and a date before status can become 'verified'. Candidate hazards may raise danger; they never lower it below 'unknown'.",
+ "taxa": {
+  "ext:amanita-bisporigera": {
+   "scientificName": "Amanita bisporigera",
+   "hazard": "deadly",
+   "toxins": "amatoxins",
+   "status": "candidate",
+   "sources": [
+    {
+     "type": "tertiary",
+     "url": "https://en.wikipedia.org/wiki/Amanita_bisporigera"
+    }
+   ],
+   "evidence": null
+  },
+  "ext:amanita-ocreata": {
+   "scientificName": "Amanita ocreata",
+   "hazard": "deadly",
+   "toxins": "amatoxins",
+   "status": "candidate",
+   "sources": [
+    {
+     "type": "tertiary",
+     "url": "https://en.wikipedia.org/wiki/Amanita_ocreata"
+    }
+   ],
+   "evidence": null
+  },
+  "ext:amanita-smithiana": {
+   "scientificName": "Amanita smithiana",
+   "hazard": "toxic",
+   "toxins": "nephrotoxic (allenic norleucine)",
+   "status": "candidate",
+   "sources": [
+    {
+     "type": "tertiary",
+     "url": "https://en.wikipedia.org/wiki/Amanita_smithiana"
+    }
+   ],
+   "evidence": null
+  },
+  "ext:clitocybe-rivulosa": {
+   "scientificName": "Clitocybe rivulosa",
+   "hazard": "toxic",
+   "toxins": "muscarine",
+   "status": "candidate",
+   "sources": [
+    {
+     "type": "tertiary",
+     "url": "https://en.wikipedia.org/wiki/Clitocybe_rivulosa"
+    }
+   ],
+   "evidence": null
+  },
+  "ext:inocybe-geophylla": {
+   "scientificName": "Inocybe geophylla",
+   "hazard": "toxic",
+   "toxins": "muscarine",
+   "status": "candidate",
+   "sources": [
+    {
+     "type": "tertiary",
+     "url": "https://en.wikipedia.org/wiki/Inocybe_geophylla"
+    }
+   ],
+   "evidence": null
+  },
+  "ext:inocybe-rimosa": {
+   "scientificName": "Inocybe rimosa",
+   "hazard": "toxic",
+   "toxins": "muscarine",
+   "status": "candidate",
+   "sources": [
+    {
+     "type": "tertiary",
+     "url": "https://en.wikipedia.org/wiki/Inocybe_rimosa"
+    }
+   ],
+   "evidence": null
+  },
+  "ext:omphalotus-nidiformis": {
+   "scientificName": "Omphalotus nidiformis",
+   "hazard": "toxic",
+   "toxins": "illudins",
+   "status": "candidate",
+   "sources": [
+    {
+     "type": "tertiary",
+     "url": "https://en.wikipedia.org/wiki/Omphalotus_nidiformis"
+    }
+   ],
+   "evidence": null
+  }
+ }
+}
