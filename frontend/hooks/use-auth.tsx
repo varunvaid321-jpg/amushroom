@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authNotice, setAuthNotice] = useState("");
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("error") !== "google_link_password") return;
-    setAuthNotice("We couldn't sign you in with Google. If an account already exists for this email, use your password or choose Forgot password. Need help? Email support@orangutany.com.");
+    setAuthNotice("You may already have an account with this email.");
     setAuthModalTab("login");
     setAuthModalOpen(true);
     window.history.replaceState(null, "", window.location.pathname);

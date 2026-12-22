@@ -41,7 +41,13 @@ export function AuthModal({ open, onOpenChange, defaultTab = "login", notice }: 
           </DialogTitle>
         </DialogHeader>
         <div className="mt-2">
-          {notice && <p role="alert" className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">{notice}</p>}
+          {notice && (
+            <div role="alert" className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">
+              <p>{notice} Reset your password to get back in, and we&apos;ll email you a link.</p>
+              <a href="/forgot-password" className="mt-3 flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground">Reset password</a>
+              <p className="mt-2 text-muted-foreground">Still stuck? Email <a href="mailto:support@orangutany.com" className="underline">support@orangutany.com</a></p>
+            </div>
+          )}
           {tab === "login" ? (
             <>
               <LoginForm onSuccess={() => onOpenChange(false)} />

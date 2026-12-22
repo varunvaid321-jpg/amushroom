@@ -1292,8 +1292,9 @@ async function handleForgotPassword(req, res) {
     return;
   }
 
+  // Accounts that only ever used Google get the link too: it lets the mailbox owner set a password.
   const userRow = await findUserAuthByEmail(email);
-  if (!userRow || !userRow.password_hash) {
+  if (!userRow) {
     sendJson(req, res, 200, genericResponse);
     return;
   }
