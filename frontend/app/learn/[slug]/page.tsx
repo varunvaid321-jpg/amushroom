@@ -168,56 +168,6 @@ function GillAttachmentDiagram() {
   );
 }
 
-/* ─── FAQ Data (for Google rich results) ─────────────────────── */
-
-const articleFAQs: Record<string, { question: string; answer: string }[]> = {
-  "what-is-a-mushroom": [
-    { question: "Is a mushroom a plant?", answer: "No. Mushrooms belong to the kingdom Fungi, which is entirely separate from plants. Fungi cannot photosynthesize and are actually more closely related to animals than to plants." },
-    { question: "What is the largest organism on Earth?", answer: "A honey fungus (Armillaria ostoyae) in Oregon, USA. Its underground mycelium covers over 2,400 acres and is estimated to be thousands of years old." },
-    { question: "How do mushrooms reproduce?", answer: "Mushrooms reproduce by releasing microscopic spores from structures like gills, pores, or teeth beneath the cap. A single mushroom can release billions of spores, which drift on air currents to colonize new substrates." },
-  ],
-  "types-of-mushrooms": [
-    { question: "What are the main types of mushrooms?", answer: "The major groups include gilled mushrooms, boletes (sponge-like pores), polypores (bracket fungi on wood), puffballs, morels and false morels, chanterelles, coral fungi, and jelly fungi." },
-    { question: "Are boletes safe to eat?", answer: "Not all of them. Porcini is a famous edible bolete, but others can make you ill, and no simple colour rule shows which ones. Never eat a wild one unless an expert has checked it in person." },
-    { question: "What is a polypore?", answer: "Polypores are tough, shelf-like fungi that grow on wood. They have pores instead of gills and are typically woody or leathery. Turkey Tail is one of the most common examples." },
-  ],
-  "mushroom-anatomy": [
-    { question: "What are the parts of a mushroom?", answer: "The main parts are the cap (pileus), gills or pores underneath, stalk (stipe), annulus (ring on the stalk), and volva (cup at the base). Not all mushrooms have every feature." },
-    { question: "How do you make a spore print?", answer: "Cut off the cap, place it gill-side down on half-white, half-black paper, cover with a bowl, and wait several hours. The spores will drop and reveal their colour, which is a key identification feature." },
-    { question: "What is a volva on a mushroom?", answer: "A volva is a cup-like structure at the very base of the stalk, often buried in soil. It is a remnant of the universal veil and is a key feature of the Amanita genus, which includes both deadly and edible species." },
-  ],
-  "ecology-of-fungi": [
-    { question: "What role do fungi play in ecosystems?", answer: "Fungi serve as decomposers (breaking down dead matter), form symbiotic partnerships with plant roots (mycorrhizae), act as pathogens that regulate populations, and serve as food for countless animals. They are essential to nutrient cycling." },
-    { question: "Can any organism break down lignin?", answer: "Only white-rot fungi can fully break down lignin, the tough structural molecule in wood. Without them, fallen trees would persist essentially forever and nutrients would remain locked up." },
-    { question: "Do fungi affect climate change?", answer: "Yes. Mycorrhizal fungi transfer an estimated 5 billion tonnes of carbon from plant photosynthesis into the soil annually, where it can be stored long-term. Protecting fungal networks may help address climate change." },
-  ],
-  "mycorrhizal-networks": [
-    { question: "What is the Wood Wide Web?", answer: "The Wood Wide Web refers to underground mycorrhizal networks that connect trees and plants through fungal hyphae. These networks allow trees to share nutrients, water, and even chemical warning signals." },
-    { question: "What percentage of plants depend on mycorrhizal fungi?", answer: "Over 80% of all plant species form mycorrhizal partnerships. Most temperate forest trees — oaks, birches, pines — cannot thrive without their fungal partners." },
-    { question: "Can trees communicate through fungi?", answer: "Research suggests yes. Trees under insect attack can send chemical signals through mycorrhizal networks to neighbouring trees, which then increase their own defenses. Dying trees may also transfer resources to neighbours through the network." },
-  ],
-  "foraging-safety": [
-    { question: "What is the most important rule of mushroom foraging?", answer: "Never eat a wild mushroom unless an expert has checked that very mushroom in person. Being sure yourself is not enough, and no app, photo or book can show that a mushroom is safe." },
-    { question: "Can you tell if a mushroom is poisonous by looking at it?", answer: "No. There are no reliable visual shortcuts, and folk tests (silver spoon, garlic, peeling) are myths. An expert has to check many features of that very mushroom: cap, gills, stalk, spore colour, smell and habitat." },
-    { question: "What should you do if someone may have eaten a poisonous mushroom?", answer: "Call for help now, even if they feel fine. If they have collapsed, have a seizure, have trouble breathing or cannot be woken, call 911 (US/Canada) or your local emergency number. If not, call a poison centre: 1-800-222-1222 in the US, 1-844-764-7669 in Canada, 1-800-463-5060 in Quebec. Do not wait for symptoms: some deadly mushrooms take a day or longer to make people sick." },
-  ],
-  "deadly-mushrooms": [
-    { question: "What is the most dangerous mushroom in the world?", answer: "The Death Cap (Amanita phalloides) is responsible for the majority of fatal mushroom poisonings worldwide. It contains amatoxins that destroy liver cells. People usually feel fine for 6 to 24 hours after the meal, while the poison can already be harming them." },
-    { question: "What does a Destroying Angel look like?", answer: "Destroying Angels (Amanita virosa/bisporigera) are entirely white — white cap, white gills, white stalk with a ring, and a white volva at the base. They can be mistaken for common edible species like field mushrooms or puffballs." },
-    { question: "Are there antidotes for mushroom poisoning?", answer: "There is no home cure, so call for help at once. Hospital treatment may include fluids and medicines. In severe cases, a liver transplant may be the only option." },
-  ],
-  "edible-mushrooms-beginners": [
-    { question: "What are the safest mushrooms for beginners to forage?", answer: "No wild mushroom is safe just because it is well known. Giant puffballs, Chicken of the Woods, oyster mushrooms, chanterelles and morels all have look-alikes that can make you ill, and some of those can kill. Learn with an expert, and have every find checked in person before anyone eats it." },
-    { question: "Are chanterelles easy to identify?", answer: "Chanterelles have a distinctive funnel shape, egg-yolk colour, and forked ridges (not true gills) underneath. They smell faintly of apricots. But the poisonous Jack O'Lantern can look similar. It has true gills and grows in clusters on wood, which can be buried. Have an expert check every find." },
-    { question: "Can you eat wild mushrooms raw?", answer: "No. Even mushrooms that people often eat, such as morels, can make you very ill raw. And cooking does not make a poisonous mushroom safe." },
-  ],
-  "seasonal-foraging-guide": [
-    { question: "When is the best time to forage for mushrooms?", answer: "Autumn (September-November) is peak season with the greatest diversity. However, every season offers something — spring has morels, summer brings chanterelles and boletes, and even winter has oyster mushrooms and velvet shank." },
-    { question: "What mushrooms grow in spring?", answer: "Spring is famous for morels (Morchella species), which appear when soil temperatures reach about 10°C. St George's Mushroom, Dryad's Saddle, and oyster mushrooms also fruit in spring." },
-    { question: "Can you find mushrooms in winter?", answer: "Yes. Oyster mushrooms can fruit after frost, Velvet Shank (Flammulina velutipes) fruits in cold weather even through snow, and Turkey Tail and other polypores are visible year-round on logs." },
-  ],
-};
-
 /* Where the safety facts on a page come from. All opened and checked on December 23, 2026. */
 const POISON_CONTROL = { name: "US Poison Control: wild mushrooms", url: "https://www.poison.org/articles/wild-mushroom-warning" };
 const FIRST_AID = { name: "US Poison Control: first aid", url: "https://www.poison.org/first-aid-for-poisonings" };
@@ -632,7 +582,7 @@ const articles: Record<string, ArticleContent> = {
     ],
   },
   "edible-mushrooms-beginners": {
-    title: "Best Edible Mushrooms for Beginners",
+    title: "Mushrooms Beginners Can Learn About",
     description:
       "Five wild mushrooms that beginners often learn first, and the dangerous look-alikes to know. Have an expert check every find before anyone eats it.",
     category: "Foraging",
@@ -737,8 +687,6 @@ export default async function ArticlePage({
   const article = articles[slug];
   if (!article) notFound();
 
-  const faqs = articleFAQs[slug] || [];
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -794,21 +742,6 @@ export default async function ArticlePage({
           },
         ],
       },
-      ...(faqs.length > 0
-        ? [
-            {
-              "@type": "FAQPage",
-              mainEntity: faqs.map((faq) => ({
-                "@type": "Question",
-                name: faq.question,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: faq.answer,
-                },
-              })),
-            },
-          ]
-        : []),
     ],
   };
 

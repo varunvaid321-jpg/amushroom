@@ -68,7 +68,7 @@ export const articlesMeta: ArticleMeta[] = [
   },
   {
     slug: "edible-mushrooms-beginners",
-    title: "Best Edible Mushrooms for Beginners",
+    title: "Mushrooms Beginners Can Learn About",
     summary:
       "Chanterelles, giant puffballs, oyster mushrooms, morels and Chicken of the Woods: what they look like, and the dangerous look-alikes to know.",
     category: "Foraging",

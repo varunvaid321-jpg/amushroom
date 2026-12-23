@@ -1642,8 +1642,17 @@ test('learn pages: page and search copy say the same, without unsafe advice', ()
   assert.ok(bodies.length > 60, `found ${bodies.length} paragraphs`);
   for (const text of bodies) assert.ok(page.includes(JSON.stringify(text)), `the page has another text than: ${text.slice(0, 70)}`);
   const unsafe = /no dangerous look-?alikes|100% certain|absolutely certain|relatively safe|unmistakable|easiest|safest|small amount|(6|8)-12 hours/i;
-  assert.doesNotMatch(page.replace(/What are the safest mushrooms/, ''), unsafe);
+  assert.doesNotMatch(page, unsafe);
   assert.doesNotMatch(index, unsafe);
+});
+test('learn pages: no hidden questions for search engines, and a title that promises no safe eating', () => {
+  const page = fs.readFileSync(path.join(root, 'frontend/app/learn/[slug]/page.tsx'), 'utf8');
+  const index = fs.readFileSync(path.join(root, 'frontend/lib/learn-articles.ts'), 'utf8');
+  assert.doesNotMatch(page, /FAQPage/);
+  for (const file of [page, index]) {
+    assert.ok(file.includes('title: "Mushrooms Beginners Can Learn About"'));
+    assert.doesNotMatch(file, /Best Edible/i);
+  }
 });
 test('learn pages: emergency numbers can be tapped and stand first on safety pages', () => {
   const box = fs.readFileSync(path.join(root, 'frontend/app/learn/emergency-box.tsx'), 'utf8');
