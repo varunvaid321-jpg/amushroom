@@ -761,21 +761,26 @@ test('mushroom-stories.json: no story mentions "unlimited scans" or leaks pro ca
   }
 });
 
-test('mushroom-stories.json: a story under a scan never says a mushroom is safe, edible or easy to recognise', () => {
+// A safety net for wording only: it cannot tell whether a story is true or
+// complete. A new or changed story still has to be read by someone.
+test('mushroom-stories.json: a story under a scan never says a mushroom is good to eat, easy to recognise or worth testing', () => {
   const data = JSON.parse(fs.readFileSync(path.join(root, 'mushroom-stories.json'), 'utf8'));
-  const verdicts = [
-    // "It's edible", "a good edible", "edible when young"
-    /\b(it's|it is|is|are|and|but|actually|technically|perfectly|good|excellent|choice|decent|better|best|reliable|prized) edible\b(?! wood blewit)/i,
-    /\bedible (when|with|on its own|and good|for most)\b/i,
-    /\bsafest (?!approach)|\bsafe (for|and good|edible)\b|\bnot (dangerously|considered dangerous)|completely harmless/i,
-    // no feature, taste or drop of chemical proves what a mushroom is
-    /foolproof|unmistakable|easy to identify with certainty|field test|tiny taste|lie detector|your lifeline/i,
-    /\b(must|should) (always )?be (well |thoroughly )?cooked|only eat it when/i,
+  const banned = [
+    // eating verdicts
+    /\b(edible|edibles)\b/i,
+    /\bsafest (?!approach)|\bsafe (for|and good)\b|\bnot (dangerously|considered dangerous)|completely harmless/i,
+    // taste and kitchen: the match may be a wild mushroom
+    /\b(tastes?|tasting|tasty|flavou?rs?|flavou?rful|delicious|delicacy|gourmet|culinary|cuisine|umami|seasoning)\b/i,
+    /\b(cooks?|cooked|cooking|grilled|fried|roasted|pickl\w*|salted|soups?|recipes?|kitchen)\b/i,
+    // no feature proves what a mushroom is
+    /foolproof|unmistakable|easy to (identify|recogni[sz]e)|instantly recogni[sz]able|field test|lie detector|your lifeline/i,
+    // orders to cut, press, snap or lick the mushroom
+    /(^|[.!?:;\u2014]\s+)(cut|press|snap|break|scratch|taste|smell|lick|apply|pull|flip|feel|touch|squeeze|turn it|try)\b/i,
   ];
   for (const [key, entry] of Object.entries(data)) {
-    for (const verdict of verdicts) {
-      const found = entry.story.match(verdict);
-      assert.ok(!found, `${key} story gives a verdict: "${found && found[0]}"`);
+    for (const pattern of banned) {
+      const found = entry.story.match(pattern);
+      assert.ok(!found, `${key} story: "${found && found[0].trim()}"`);
     }
   }
 });
