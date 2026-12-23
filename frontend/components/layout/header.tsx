@@ -187,6 +187,13 @@ export function Header() {
                 Learn About Mushrooms
               </a>
               <a
+                href="https://guide.orangutany.com/news"
+                onClick={() => setMenuOpen(false)}
+                className="px-3 py-2.5 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-muted/30 rounded-lg transition-colors"
+              >
+                Mushroom news
+              </a>
+              <a
                 href="https://guide.orangutany.com/articles/cooking-wild-mushrooms"
                 onClick={() => setMenuOpen(false)}
                 className="px-3 py-2.5 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-muted/30 rounded-lg transition-colors"
