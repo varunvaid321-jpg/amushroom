@@ -761,6 +761,25 @@ test('mushroom-stories.json: no story mentions "unlimited scans" or leaks pro ca
   }
 });
 
+test('mushroom-stories.json: a story under a scan never says a mushroom is safe, edible or easy to recognise', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(root, 'mushroom-stories.json'), 'utf8'));
+  const verdicts = [
+    // "It's edible", "a good edible", "edible when young"
+    /\b(it's|it is|is|are|and|but|actually|technically|perfectly|good|excellent|choice|decent|better|best|reliable|prized) edible\b(?! wood blewit)/i,
+    /\bedible (when|with|on its own|and good|for most)\b/i,
+    /\bsafest (?!approach)|\bsafe (for|and good|edible)\b|\bnot (dangerously|considered dangerous)|completely harmless/i,
+    // no feature, taste or drop of chemical proves what a mushroom is
+    /foolproof|unmistakable|easy to identify with certainty|field test|tiny taste|lie detector|your lifeline/i,
+    /\b(must|should) (always )?be (well |thoroughly )?cooked|only eat it when/i,
+  ];
+  for (const [key, entry] of Object.entries(data)) {
+    for (const verdict of verdicts) {
+      const found = entry.story.match(verdict);
+      assert.ok(!found, `${key} story gives a verdict: "${found && found[0]}"`);
+    }
+  }
+});
+
 test('mushroom-stories.json: covers common grocery store mushrooms', () => {
   const data = JSON.parse(fs.readFileSync(path.join(root, 'mushroom-stories.json'), 'utf8'));
   const grocery = [

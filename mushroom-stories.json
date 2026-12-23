@@ -25,15 +25,15 @@
   },
   "amanita caesarea": {
     "commonName": "Caesar's Mushroom",
-    "story": "Roman emperors prized this mushroom so highly that it was reserved for their tables alone. It's one of the few Amanitas that is not only safe but genuinely delicious, with a flavor often compared to hazelnuts."
+    "story": "Its name comes from the Roman emperors, who are said to have prized it above all other mushrooms. But it has deadly relatives: while it is young, it can be mistaken for a Death Cap."
   },
   "amanita citrina": {
     "commonName": "False Death Cap",
-    "story": "Despite its alarming name, this mushroom is not dangerously toxic — though it tastes terrible. It smells strongly of raw potatoes, which is actually useful for identification."
+    "story": "Its name is a warning: the False Death Cap can look a lot like the real Death Cap, which is deadly. It often smells of raw potatoes, but a smell cannot tell you which of the two you have found."
   },
   "amanita fulva": {
     "commonName": "Tawny Grisette",
-    "story": "One of the edible Amanitas, the Tawny Grisette lacks a ring on its stem — an important field mark. Foragers in Scandinavia have eaten it for centuries, though it must always be cooked first."
+    "story": "This slim, orange-brown Amanita has no ring on its stem. That is only a clue: a deadly Death Cap can lose its ring, so a missing ring never shows that a mushroom is safe."
   },
   "amanita muscaria": {
     "commonName": "Fly Agaric",
@@ -41,27 +41,27 @@
   },
   "amanita pantherina": {
     "commonName": "Panther Cap",
-    "story": "More potent than its famous relative the Fly Agaric, the Panther Cap contains higher concentrations of ibotenic acid. Its name comes from its spotted brown cap resembling a panther's coat."
+    "story": "More poisonous than its famous relative the Fly Agaric, the Panther Cap contains higher concentrations of ibotenic acid. Its name comes from its spotted brown cap resembling a panther's coat."
   },
   "amanita phalloides": {
     "commonName": "Death Cap",
-    "story": "Responsible for more than 90% of all fatal mushroom poisonings worldwide. Just half a cap can kill an adult. Symptoms are delayed 6-12 hours, creating a dangerous false sense of security. It was likely used to assassinate Roman Emperor Claudius."
+    "story": "It holds amatoxins, the poisons behind more than 90% of deaths from mushrooms worldwide. A single one can hold enough to kill an adult. People can feel fine for 6 to 24 hours while the poison already does harm, so never wait for symptoms before you call for help."
   },
   "amanita rubescens": {
     "commonName": "The Blusher",
-    "story": "Cut this mushroom and watch it blush pink, like it has a secret. That color change is your lifeline: the deadly Panther Cap looks almost identical but stays stubbornly white when cut. Central European foragers have relied on this one test for centuries."
+    "story": "Cut this mushroom and it slowly blushes pink, like it has a secret. Its poisonous double, the Panther Cap, does not blush. But the blush can take a while to show, and it never proves that a mushroom is safe."
   },
   "amanita vaginata": {
     "commonName": "Grisette",
-    "story": "A delicate, graceful mushroom with a deeply grooved cap margin. French foragers named it 'grisette' meaning 'little grey one.' It's edible but must be well cooked."
+    "story": "A delicate, graceful mushroom with a deeply grooved cap margin. French foragers named it 'grisette,' meaning 'little grey one.' It belongs to the same genus as the deadly Death Cap."
   },
   "amanita virosa": {
     "commonName": "Destroying Angel",
-    "story": "Pure white and elegant, the Destroying Angel is as deadly as the Death Cap. A single mushroom contains enough amatoxin to cause fatal liver failure. There is no antidote, and symptoms appear too late for stomach pumping to help."
+    "story": "Pure white and elegant, the Destroying Angel is as deadly as the Death Cap. A single one can hold enough poison to kill. People often feel fine for many hours first, so anyone who ate one needs help at once, even without symptoms."
   },
   "armillaria mellea": {
     "commonName": "Honey Mushroom",
-    "story": "One of the world's largest living organisms is a honey mushroom colony in Oregon's Blue Mountains — it covers 2,385 acres and is estimated to be 2,400 years old. The species is both a prized edible and a devastating forest pathogen."
+    "story": "One of the world's largest living organisms is a honey mushroom colony in Oregon's Blue Mountains: it covers 2,385 acres and is estimated to be 2,400 years old. It kills trees as it spreads. The deadly Funeral Bell can be mistaken for a honey mushroom."
   },
   "armillaria ostoyae": {
     "commonName": "Dark Honey Mushroom",
@@ -81,7 +81,7 @@
   },
   "boletus edulis": {
     "commonName": "Porcini",
-    "story": "The king of edible mushrooms. In Italy, fresh porcini season is treated with the same reverence as truffle season. The name 'porcini' means 'little pigs' — possibly because pigs love eating them. A single large specimen can weigh over a kilogram."
+    "story": "People call it the king of mushrooms. In Italy, fresh porcini season is treated with the same reverence as truffle season. The name 'porcini' means 'little pigs,' possibly because pigs love eating them. A single large specimen can weigh over a kilogram."
   },
   "boletus reticulatus": {
     "commonName": "Summer Cep",
@@ -97,11 +97,11 @@
   },
   "calocybe gambosa": {
     "commonName": "St. George's Mushroom",
-    "story": "Named because it traditionally appears around St. George's Day (April 23) in England. It's one of the first quality edible mushrooms of spring and was so valued that English villages would guard their patches."
+    "story": "Named because it traditionally appears around St. George's Day (April 23) in England. The Deadly Fibrecap appears at the same time of year and has been mistaken for it."
   },
   "calvatia gigantea": {
     "commonName": "Giant Puffball",
-    "story": "Can grow as large as a beach ball — specimens over 150 cm in diameter have been recorded. When sliced and fried, the interior has a texture like tofu. A mature giant puffball contains approximately 7 trillion spores."
+    "story": "Can grow as large as a beach ball: specimens over 150 cm in diameter have been recorded. A mature giant puffball contains approximately 7 trillion spores. Small ones can be confused with deadly young Amanitas, which are white inside too."
   },
   "cantharellus cibarius": {
     "commonName": "Golden Chanterelle",
@@ -109,7 +109,7 @@
   },
   "cantharellus cinnabarinus": {
     "commonName": "Cinnabar Chanterelle",
-    "story": "A tiny, flame-red chanterelle found in eastern North American hardwood forests. Despite its small size, it packs intense flavor and often grows in such abundance that a small patch can fill a basket."
+    "story": "A tiny, flame-red chanterelle found in eastern North American hardwood forests. What it lacks in size it makes up for in numbers: it often grows in great abundance."
   },
   "cantharellus lateritius": {
     "commonName": "Smooth Chanterelle",
@@ -121,11 +121,11 @@
   },
   "cerioporus squamosus": {
     "commonName": "Dryad's Saddle",
-    "story": "Named from Greek mythology — a dryad could supposedly sit on its broad, saddle-shaped cap. When young and tender, it smells remarkably like watermelon rind and makes a decent edible when sliced thin."
+    "story": "Named from Greek mythology: a dryad, a tree spirit, could supposedly sit on its broad, saddle-shaped cap. When young, it smells remarkably like watermelon rind."
   },
   "chlorophyllum molybdites": {
     "commonName": "Green-spored Parasol",
-    "story": "The most frequently eaten poisonous mushroom in North America. It grows in lawns and parks, looks appetizing, and has a pleasant taste — but will cause violent vomiting within hours. The green spore print is the giveaway."
+    "story": "The most frequently eaten poisonous mushroom in North America. It grows in lawns and parks, looks appetizing and causes violent vomiting within hours. Its spores are green, but young ones still have white gills and look harmless."
   },
   "chlorophyllum rhacodes": {
     "commonName": "Shaggy Parasol",
@@ -137,11 +137,11 @@
   },
   "clitocybe nuda": {
     "commonName": "Wood Blewit",
-    "story": "One of the few truly purple mushrooms. The violet coloring fades with age but is striking when fresh. Blewits have been cultivated in France and the Netherlands, and their rich, perfumed flavor works beautifully in risotto."
+    "story": "One of the few truly purple mushrooms. The violet coloring fades with age but is striking when fresh. Blewits have been cultivated in France and the Netherlands. Some purple webcaps, which are poisonous, can look like wild ones."
   },
   "clitopilus prunulus": {
     "commonName": "The Sweetbread Mushroom",
-    "story": "Named for its floury smell and taste reminiscent of fresh bread dough. Old-time foragers called it the 'herald of the cep' because it often fruits in the same locations where porcini will appear weeks later."
+    "story": "Named for its floury smell, like fresh bread dough. Old-time foragers called it the 'herald of the cep,' because porcini often appear in the same places a few weeks later. Small, pale funnel mushrooms that are very poisonous can look just like it."
   },
   "coprinellus micaceus": {
     "commonName": "Mica Cap",
@@ -149,11 +149,11 @@
   },
   "coprinopsis atramentaria": {
     "commonName": "Common Ink Cap",
-    "story": "Edible on its own, but combining it with alcohol triggers a disulfiram-like reaction — flushing, nausea, and racing heart. This effect can occur even if you drink alcohol up to three days after eating the mushroom."
+    "story": "This mushroom and alcohol do not mix: together they cause flushing, nausea and a racing heart. That can happen even if you drink alcohol up to three days after eating it. When it gets old, it dissolves into black ink."
   },
   "coprinus comatus": {
     "commonName": "Shaggy Mane",
-    "story": "One of the easiest mushrooms for beginners to identify — its distinctive shaggy, cylindrical cap is unmistakable. But it self-destructs within hours of picking, dissolving into black ink. You literally have to race home to cook it."
+    "story": "Its tall, shaggy cap gave it a second name: Lawyer's Wig. Within hours of picking, it starts to dissolve into black ink. A young Green-spored Parasol, which is poisonous, can look similar."
   },
   "cortinarius violaceus": {
     "commonName": "Violet Webcap",
@@ -181,7 +181,7 @@
   },
   "entoloma sinuatum": {
     "commonName": "Livid Pinkgill",
-    "story": "One of Europe's most dangerous mushrooms — it's been responsible for numerous poisonings because it closely resembles several choice edibles like St. George's Mushroom. The pink spore print is the critical distinguishing feature."
+    "story": "One of Europe's most dangerous mushrooms: it has caused many poisonings because it closely resembles mushrooms that people eat, like St. George's Mushroom. Its spores are pink, but young ones do not show that yet."
   },
   "flammulina velutipes": {
     "commonName": "Enoki",
@@ -189,11 +189,11 @@
   },
   "flammulina filiformis": {
     "commonName": "Cultivated Enoki",
-    "story": "Those long, thin, white noodle-like mushrooms in plastic packages at every Asian grocery? That's this species — grown in the dark in CO2-rich conditions to produce the elongated stems. Wild enoki looks completely different: short, brown, and velvety. The cultivated form was developed in Japan in the 1960s and is now eaten raw in salads, dropped into hot pot, or wrapped in bacon."
+    "story": "Those long, thin, white noodle-like mushrooms in plastic packages at every Asian grocery? That's this species, grown in the dark in CO2-rich air to produce the elongated stems. Wild enoki looks completely different: short, brown, and velvety. Raw enoki has carried dangerous Listeria germs, so health officials say to cook it well."
   },
   "fistulina hepatica": {
     "commonName": "Beefsteak Fungus",
-    "story": "Cut it open and it genuinely looks like raw beef — it even 'bleeds' a red juice. It grows on living oak trees and has a slightly sour, lemony flavor. The stained wood beneath it is sold as 'brown oak' and commands premium prices in furniture making."
+    "story": "Cut it open and it genuinely looks like raw beef: it even 'bleeds' a red juice. It grows on living oak trees. The stained wood beneath it is sold as 'brown oak' and commands premium prices in furniture making."
   },
   "fomitopsis betulina": {
     "commonName": "Birch Polypore",
@@ -217,23 +217,23 @@
   },
   "gymnopilus junonius": {
     "commonName": "Spectacular Rustgill",
-    "story": "Lives up to its name — massive golden-orange clusters erupting from stumps and buried wood. It tastes extremely bitter, which protects it from casual consumption. Some populations contain psilocybin, though this varies by region."
+    "story": "Lives up to its name: massive golden-orange clusters erupt from stumps and buried wood. It tastes extremely bitter. Some populations contain psilocybin, though this varies by region."
   },
   "gyromitra esculenta": {
     "commonName": "False Morel",
-    "story": "The species name 'esculenta' means 'edible' — a dangerously misleading name. It contains gyromitrin, which metabolizes into monomethylhydrazine, the same compound used in rocket fuel. Yet in Finland, it's legally sold in markets after proper preparation."
+    "story": "The species name 'esculenta' means 'edible,' which is dangerously misleading: this mushroom can kill. The body turns its poison into a chemical that is also used as rocket fuel. The Finnish Food Authority says that nearly a fifth of the poison can stay even after boiling it twice."
   },
   "hericium erinaceus": {
     "commonName": "Lion's Mane",
-    "story": "Looks like a white waterfall of icicles hanging from a tree. It's the only mushroom shown in clinical trials to stimulate nerve growth factor (NGF) production, which is why it's being studied for neurodegenerative conditions."
+    "story": "Looks like a white waterfall of icicles hanging from a tree. Scientists are studying whether something in it can help nerve cells grow, but that is not proven in people yet."
   },
   "hericium coralloides": {
     "commonName": "Coral Tooth",
-    "story": "Branches like underwater coral, with tiny teeth dangling from each branch. It grows on dead hardwoods and is edible with a mild, sweet flavor similar to lobster when sautéed in butter."
+    "story": "Branches like underwater coral, with tiny teeth dangling from each branch. It grows on dead hardwoods, often on fallen logs deep in old forests."
   },
   "hericium americanum": {
     "commonName": "Bear's Head Tooth",
-    "story": "Like Lion's Mane but with branching arms — imagine a cauliflower made of tiny icicles. It's found across eastern North American hardwood forests and shares Lion's Mane's culinary and medicinal properties."
+    "story": "Like Lion's Mane but with branching arms: imagine a cauliflower made of tiny icicles. It's found across eastern North American hardwood forests."
   },
   "hypsizygus marmoreus": {
     "commonName": "White Beech Mushroom",
@@ -245,11 +245,11 @@
   },
   "hydnum repandum": {
     "commonName": "Hedgehog Mushroom",
-    "story": "Instead of gills or pores, it has tiny tooth-like spines underneath — hence 'hedgehog.' This makes it one of the safest mushrooms for beginners because nothing dangerous has teeth like this. It tastes similar to chanterelle."
+    "story": "Instead of gills or pores, it has tiny soft spines underneath, hence 'hedgehog.' Many foragers love it. But the spines are only a clue: no single feature shows that a mushroom is safe."
   },
   "hydnum rufescens": {
     "commonName": "Terracotta Hedgehog",
-    "story": "Smaller and more orange than its cousin, the Terracotta Hedgehog often grows in large troops through mossy conifer forests. Like all hedgehog mushrooms, the tooth-bearing underside makes it virtually foolproof to identify."
+    "story": "Smaller and more orange than its cousin, the Terracotta Hedgehog often grows in large troops through mossy conifer forests. Like all hedgehog mushrooms, it has tiny spines under its cap where most mushrooms have gills."
   },
   "hygrocybe coccinea": {
     "commonName": "Scarlet Waxcap",
@@ -261,15 +261,15 @@
   },
   "hygrophoropsis aurantiaca": {
     "commonName": "False Chanterelle",
-    "story": "The most common chanterelle look-alike. Unlike true chanterelles, it has thin, crowded, forking gills rather than blunt ridges. It's not dangerously toxic but can cause digestive upset and tastes disappointing compared to the real thing."
+    "story": "The most common chanterelle look-alike. Unlike true chanterelles, it has thin, crowded, forking gills rather than blunt ridges. It can cause stomach upset."
   },
   "hypholoma fasciculare": {
     "commonName": "Sulphur Tuft",
-    "story": "One of the most common woodland mushrooms in the world — you'll see bright yellow-green clusters on almost every dead stump. It's poisonous with an intensely bitter taste that should stop anyone from swallowing it."
+    "story": "One of the most common woodland mushrooms in the world: you'll see its bright yellow-green clusters on many dead stumps. It is poisonous. It also tastes very bitter, but do not count on that as a warning."
   },
   "imleria badia": {
     "commonName": "Bay Bolete",
-    "story": "A reliable edible bolete that turns blue when cut — which alarms beginners but is harmless. Polish and Czech foragers consider it an excellent substitute for porcini, with a slightly more acidic flavor."
+    "story": "Press the pores of this bolete and they turn blue-green. It is one of the most common boletes in European forests. A blue stain does not tell you whether a bolete is safe or poisonous."
   },
   "inonotus obliquus": {
     "commonName": "Chaga",
@@ -277,7 +277,7 @@
   },
   "kuehneromyces mutabilis": {
     "commonName": "Sheathed Woodtuft",
-    "story": "A beloved edible in Germany called Stockschwämmchen, but one of the most dangerous mushrooms to forage — it looks nearly identical to the deadly Galerina marginata. A drop of KOH on the cap is the chemical lie detector: Galerina turns red, Kuehneromyces shows nothing."
+    "story": "Germans call it Stockschwämmchen, the little stump sponge. It looks nearly identical to the deadly Funeral Bell, and the two can grow side by side on the same log. No simple test tells them apart safely."
   },
   "laccaria laccata": {
     "commonName": "Deceiver",
@@ -293,11 +293,11 @@
   },
   "laetiporus sulphureus": {
     "commonName": "Chicken of the Woods",
-    "story": "Tastes remarkably like chicken when young and tender — so much so that it's been used as a poultry substitute in vegetarian restaurants. The orange-and-yellow shelves can produce 45 kg of flesh from a single tree in one season."
+    "story": "Many people say it tastes like chicken, and a single tree can carry 45 kg of its orange-and-yellow shelves in one season. It makes some people ill, and the poisonous Purple Dye Polypore can be mistaken for it."
   },
   "laetiporus cincinnatus": {
     "commonName": "White-pored Chicken of the Woods",
-    "story": "Unlike its bright-pored cousin, this species has white undersides and grows at the base of trees rather than high on trunks. Many foragers consider it even more tender and flavorful than the standard Chicken of the Woods."
+    "story": "Unlike its bright-pored cousin, the Chicken of the Woods, this species has white undersides and grows at the base of trees rather than high on trunks."
   },
   "langermannia gigantea": {
     "commonName": "Giant Puffball",
@@ -305,15 +305,15 @@
   },
   "leccinum aurantiacum": {
     "commonName": "Orange Birch Bolete",
-    "story": "The stem is covered in rough dark scales that distinguish it from smooth-stemmed boletes. It turns dark grey-black when cooked, which can be off-putting but doesn't affect the excellent flavor."
+    "story": "The stem is covered in rough dark scales that distinguish it from smooth-stemmed boletes. Cut it and the pale flesh slowly turns dark grey-black."
   },
   "leccinum scabrum": {
     "commonName": "Brown Birch Bolete",
-    "story": "Always found near birch trees — the partnership is obligate. The grey-brown scaly stem gives it the species name 'scabrum' meaning 'rough.' It's a reliable edible though the stem is often too tough and spongy to enjoy."
+    "story": "Always found near birch trees: the two are partners and trade food underground. The grey-brown scaly stem gives it the species name 'scabrum,' meaning 'rough.'"
   },
   "lentinus squarrosulus": {
     "commonName": "Tiger Milk Mushroom",
-    "story": "A tropical edible mushroom sold fresh in Southeast Asian markets, especially in Thailand and Malaysia. The thin, fan-shaped caps with fine scales are tough but flavorful, often shredded and added to soups. In Malaysian traditional medicine, the underground sclerotium (not the mushroom itself) is prized as 'cendawan susu rimau' — tiger's milk fungus."
+    "story": "A tropical mushroom sold fresh in Southeast Asian markets, especially in Thailand and Malaysia. Its thin, fan-shaped caps are covered in fine scales. In Malaysian traditional medicine, the underground sclerotium (not the mushroom itself) is prized as 'cendawan susu rimau,' tiger's milk fungus."
   },
   "lentinula edodes": {
     "commonName": "Shiitake",
@@ -329,23 +329,23 @@
   },
   "leucopaxillus giganteus": {
     "commonName": "Giant Funnel",
-    "story": "Can grow to dinner-plate size — 30 cm or more across. It forms impressive fairy rings in grassland and has a mealy smell. Edible when young but develops a bitter taste with age."
+    "story": "Can grow to dinner-plate size, 30 cm or more across. It forms impressive fairy rings in grassland and has a mealy smell."
   },
   "lycoperdon perlatum": {
     "commonName": "Common Puffball",
-    "story": "Covered in tiny gem-like spines that leave a beautiful net pattern when they fall off. When mature, a poke releases a puff of olive-brown spore smoke. Edible when the interior is pure white — if there's any yellow or brown, it's too old."
+    "story": "Covered in tiny gem-like spines that leave a beautiful net pattern when they fall off. When it is old, a poke releases a puff of olive-brown spore smoke. Deadly young Amanitas can look like small puffballs, and they are white inside too."
   },
   "lycoperdon pyriforme": {
     "commonName": "Pear-shaped Puffball",
-    "story": "The only puffball that grows on wood rather than soil. Its pear shape and clustered growth habit on stumps make it easy to identify. Like all puffballs, only eat it when the interior is solid white."
+    "story": "Most puffballs grow on the ground, but this one grows on wood, often in big clusters on old stumps. White threads tie it to the wood. Deadly young Amanitas can look like small puffballs, and they are white inside too."
   },
   "macrocybe gigantea": {
     "commonName": "Giant Clitocybe",
-    "story": "A massive tropical mushroom that can grow caps over 50 cm across — sold fresh in markets across Southeast Asia and South America. In the Philippines it's called 'kabute' and is a prized edible, often appearing after the first heavy monsoon rains. A single specimen can feed a whole family."
+    "story": "A massive tropical mushroom that can grow caps over 50 cm across, sold fresh in markets across Southeast Asia and South America. In the Philippines it's called 'kabute,' and it often appears after the first heavy monsoon rains."
   },
   "macrolepiota procera": {
     "commonName": "Parasol Mushroom",
-    "story": "One of the tallest mushrooms in Europe — it can stand 40 cm high with a cap 30 cm across. The cap has a movable ring that slides up and down the stem. Traditionally breaded and fried like a schnitzel."
+    "story": "One of the tallest mushrooms in Europe: it can stand 40 cm high with a cap 30 cm across. The ring on its stem slides up and down. The poisonous Green-spored Parasol and small, deadly dapperlings can be mistaken for it."
   },
   "marasmius oreades": {
     "commonName": "Fairy Ring Mushroom",
@@ -357,7 +357,7 @@
   },
   "morchella esculenta": {
     "commonName": "Common Morel",
-    "story": "Morel hunting is a serious spring tradition in the American Midwest — some states hold competitive morel festivals. They fruit prolifically in the spring following forest fires, and their honeycomb cap is unlike anything else in the mushroom world."
+    "story": "Morel hunting is a serious spring tradition in the American Midwest, with festivals and contests. The False Morel, which can kill, looks similar. True morels can make people very ill too, above all when they are eaten raw."
   },
   "morchella elata": {
     "commonName": "Black Morel",
@@ -365,7 +365,7 @@
   },
   "morchella semilibera": {
     "commonName": "Half-free Morel",
-    "story": "The cap is attached to the stem only at the very top, hanging free like a skirt — hence 'half-free.' It's smaller and less flavorful than full morels but still a welcome find in early spring."
+    "story": "The lower half of its cap hangs free around the stem like a skirt, hence 'half-free.' The Early Morel, whose cap is joined only at the very top, looks much like it and can make people ill."
   },
   "mycena haematopus": {
     "commonName": "Bleeding Mycena",
@@ -373,7 +373,7 @@
   },
   "neoboletus luridiformis": {
     "commonName": "Scarletina Bolete",
-    "story": "Turns instantly dark blue when cut — one of the fastest and most dramatic color changes in the mushroom world. Despite the alarming blue staining, it's a good edible when well cooked."
+    "story": "Turns instantly dark blue when cut, one of the fastest and most dramatic color changes in the mushroom world. Its pores are red, just like those of Satan's Bolete, which is poisonous."
   },
   "omphalotus olearius": {
     "commonName": "Jack O'Lantern",
@@ -397,7 +397,7 @@
   },
   "paxillus involutus": {
     "commonName": "Brown Rollrim",
-    "story": "Was eaten for centuries in Eastern Europe until a German mycologist died from eating it in 1944. It causes a cumulative immune reaction — you can eat it many times safely before the one meal that triggers fatal hemolytic anemia."
+    "story": "People ate it for centuries in Eastern Europe, until a German mycologist died from it in 1944. The body can turn against it after many meals and then attack its own blood. So having eaten it before does not mean the next meal is safe."
   },
   "phaeolus schweinitzii": {
     "commonName": "Dyer's Polypore",
@@ -437,7 +437,7 @@
   },
   "pluteus cervinus": {
     "commonName": "Deer Shield",
-    "story": "One of the most common mushrooms on dead wood worldwide. Its pink spore print and free gills separate it from look-alikes. The name 'cervinus' means 'deer-colored,' referring to the brown cap."
+    "story": "One of the most common mushrooms on dead wood worldwide. Its gills are white at first and turn pink as its pink spores ripen. The name 'cervinus' means 'deer-colored,' referring to the brown cap."
   },
   "polyporus umbellatus": {
     "commonName": "Umbrella Polypore",
@@ -453,27 +453,27 @@
   },
   "psilocybe cubensis": {
     "commonName": "Golden Teacher",
-    "story": "The most widely cultivated psilocybin mushroom in the world. It naturally grows on cattle dung in tropical and subtropical regions. The blue bruising when handled is due to psilocin oxidation — a quick field test."
+    "story": "The most widely cultivated psilocybin mushroom in the world. In nature it grows on cattle dung in tropical and subtropical regions. It bruises blue, but a blue bruise does not show that a mushroom is safe."
   },
   "psilocybe semilanceata": {
     "commonName": "Liberty Cap",
-    "story": "The most potent psilocybin mushroom by weight in Europe. Its nippled cap is unmistakable. It grows in sheep pastures in autumn and has been used in Europe since at least the 18th century."
+    "story": "Its pointed cap with a small nipple on top looks like the Liberty Cap, the hat of the French Revolution. Doctors have described people whose kidneys failed because they mistook a deadly webcap for a magic mushroom."
   },
   "ramaria botrytis": {
     "commonName": "Clustered Coral",
-    "story": "Looks like pink-tipped cauliflower emerging from the forest floor. One of the few coral fungi considered a good edible, though the entire group is notoriously difficult to identify to species."
+    "story": "Looks like pink-tipped cauliflower emerging from the forest floor. Coral fungi are notoriously hard to tell apart, and some of them make people ill."
   },
   "russula emetica": {
     "commonName": "The Sickener",
-    "story": "Bright red and beautiful but true to its name — it causes vomiting if eaten raw. The acrid, peppery taste on the tongue is actually a useful field test for identifying Russula species."
+    "story": "Bright red and beautiful, but true to its name: it makes people vomit. It tastes burning hot, like pepper. Please do not try it, because tasting is not a safety test."
   },
   "russula cyanoxantha": {
     "commonName": "Charcoal Burner",
-    "story": "The most popular edible Russula in France, where it's sold in markets. Unlike most Russulas, its gills are flexible rather than brittle — you can rub them with your thumb without breaking them."
+    "story": "Its cap can be purple, blue, green or grey, often several at once, like glowing charcoal. Unlike most Russulas, its gills bend instead of breaking. Green ones call for great care: the deadly Death Cap is green too."
   },
   "russula virescens": {
     "commonName": "Green-cracked Russula",
-    "story": "The cracked, mosaic-like green pattern on its cap makes it one of the most distinctive mushrooms in the forest. It's considered the finest edible Russula — Chinese markets sell it as 'qing tou jun.'"
+    "story": "The cracked, mosaic-like green pattern on its cap looks like old, peeling paint. Chinese markets sell it as 'qing tou jun.' Green caps call for great care: the deadly Death Cap is green too."
   },
   "russula nigricans": {
     "commonName": "Blackening Russula",
@@ -497,7 +497,7 @@
   },
   "sparassis crispa": {
     "commonName": "Cauliflower Fungus",
-    "story": "Looks exactly like a head of cauliflower growing at the base of a pine tree. A single specimen can weigh over 10 kg and feed a family for days. Its ruffled, pasta-like fronds have a pleasant nutty flavor."
+    "story": "Looks exactly like a head of cauliflower growing at the base of a pine tree, with ruffled fronds like wavy pasta. A single specimen can weigh over 10 kg."
   },
   "stropharia aeruginosa": {
     "commonName": "Verdigris Agaric",
@@ -505,7 +505,7 @@
   },
   "suillus luteus": {
     "commonName": "Slippery Jack",
-    "story": "The slimy cap is so slippery that the mushroom literally slides out of your hand. Most experienced foragers peel off the slimy skin before cooking. It grows exclusively with pine trees and is one of the most common boletes worldwide."
+    "story": "The slimy cap is so slippery that the mushroom literally slides out of your hand. It grows exclusively with pine trees and is one of the most common boletes worldwide."
   },
   "suillus granulatus": {
     "commonName": "Weeping Bolete",
@@ -537,7 +537,7 @@
   },
   "tricholoma terreum": {
     "commonName": "Grey Knight",
-    "story": "A common edible in pine forests across Europe, with a mild floury taste. It often grows in large troops, and experienced foragers can fill a basket quickly. Positive identification is important as some grey Tricholomas are toxic."
+    "story": "It often grows in large troops in the pine forests of Europe, and its grey cap looks like felt. Some of its grey relatives are poisonous, and they are hard to tell apart."
   },
   "tuber magnatum": {
     "commonName": "White Truffle",
@@ -549,7 +549,7 @@
   },
   "tylopilus felleus": {
     "commonName": "Bitter Bolete",
-    "story": "Looks almost identical to porcini but one tiny taste reveals the truth — it's overwhelmingly bitter. A single slice can ruin an entire pot of mushroom soup. The pink-tinged pores are the visual giveaway."
+    "story": "It looks so much like porcini that it has ruined many dinners: a single slice can make an entire pot of mushroom soup too bitter to eat. Its pores often turn pinkish with age."
   },
   "volvariella volvacea": {
     "commonName": "Paddy Straw Mushroom",
@@ -565,15 +565,15 @@
   },
   "xerocomellus chrysenteron": {
     "commonName": "Red Cracking Bolete",
-    "story": "The cap develops a distinctive cracked pattern revealing red flesh beneath — like drought-parched earth. It's edible but mediocre, and the flesh is often riddled with insect larvae by the time you find it."
+    "story": "The cap develops a distinctive cracked pattern revealing red flesh beneath, like drought-parched earth. Insect larvae love it: by the time you find one, it is often full of tiny tunnels."
   },
   "xerocomus subtomentosus": {
     "commonName": "Suede Bolete",
-    "story": "Named for its cap texture — soft and velvety like suede leather. It's a common woodland bolete that's edible but not exciting. The olive-yellow color and lack of any blue staining help separate it from better species."
+    "story": "Named for its cap texture, soft and velvety like suede leather. Turn it over and you see bright yellow pores. It is a common woodland bolete."
   },
   "aleuria aurantia": {
     "commonName": "Orange Peel Fungus",
-    "story": "Looks exactly like discarded orange peel on the ground — bright orange cups scattered along paths and disturbed soil. It's actually edible and has been used as a garnish in Scandinavian restaurants."
+    "story": "Looks exactly like discarded orange peel on the ground: bright orange cups scattered along paths and disturbed soil. It is easy to mistake for litter."
   },
   "agarikon": {
     "commonName": "Agarikon",
@@ -585,11 +585,11 @@
   },
   "amanita bisporigera": {
     "commonName": "Eastern Destroying Angel",
-    "story": "North America's version of the Destroying Angel. It produces only two spores per basidium instead of the usual four — hence 'bisporigera.' This makes each spore larger and potentially more resilient."
+    "story": "North America's version of the Destroying Angel, and just as deadly. Most mushrooms make four spores on each tiny stalk, but this one often makes only two, hence 'bisporigera.'"
   },
   "amanita crocea": {
     "commonName": "Orange Grisette",
-    "story": "A beautiful saffron-orange Amanita without a ring — the ringless stem is a key safety feature that separates edible grisettes from deadly Amanitas. It's popular in Italian cooking."
+    "story": "A beautiful saffron-orange Amanita without a ring on its stem. That missing ring does not make it safe: a deadly Death Cap can lose its ring, and the two belong to the same genus."
   },
   "amanita flavoconia": {
     "commonName": "Yellow Patches",
@@ -613,23 +613,23 @@
   },
   "artomyces pyxidatus": {
     "commonName": "Crown-tipped Coral",
-    "story": "Each branch tip splits into a tiny crown shape — like a candelabra. It's one of the few coral fungi that's easy to identify with certainty, and it has a mild peppery taste."
+    "story": "Each branch tip splits into a tiny crown shape, like a candelabra. It grows on rotting logs, while most coral fungi grow from the ground."
   },
   "aureoboletus projectellus": {
     "commonName": "Shaggy-stalked Bolete",
-    "story": "The stem is covered in a coarse, shaggy network — rougher than any other bolete. Found in eastern North American pine forests, it's edible with a mild, pleasant flavor."
+    "story": "The stem is covered in a coarse, shaggy network, rougher than any other bolete. Its home is the pine forests of eastern North America, but early this century it also turned up on the shores of the Baltic Sea in Europe."
   },
   "baorangia bicolor": {
     "commonName": "Two-colored Bolete",
-    "story": "Red cap, yellow pores — a striking color combination. It stains blue when cut but is a perfectly good edible. It was recently moved from Boletus to the new genus Baorangia based on DNA evidence."
+    "story": "Red cap, yellow pores: a striking color combination. It stains blue when cut. It was moved from Boletus to the new genus Baorangia based on DNA evidence. Some red and yellow boletes that look like it make people ill."
   },
   "boletus barrowsii": {
     "commonName": "White King Bolete",
-    "story": "A pale, ghostly version of the porcini found in the American Southwest under ponderosa pine. Named after Chuck Barrows, the amateur mycologist who first described it. It's considered equal to European porcini in flavor."
+    "story": "A pale, ghostly version of the porcini found in the American Southwest under ponderosa pine. It is named after Chuck Barrows, the amateur mycologist who first described it."
   },
   "butyriboletus fechtneri": {
     "commonName": "Pale Bolete",
-    "story": "The silvery-white cap makes this one of the palest boletes in European forests. It's an excellent edible that grows with oaks and beeches on chalky soil."
+    "story": "The silvery-white cap makes this one of the palest boletes in European forests. It grows with oaks and beeches on chalky soil."
   },
   "calostoma cinnabarinum": {
     "commonName": "Stalked Puffball-in-Aspic",
@@ -645,11 +645,11 @@
   },
   "clavariadelphus truncatus": {
     "commonName": "Truncated Club Coral",
-    "story": "Looks like a flat-topped baseball bat growing from the forest floor. Despite its odd appearance, it's sweet-tasting and edible. The flat top distinguishes it from the pointed species."
+    "story": "Looks like a flat-topped baseball bat growing from the forest floor. The flat top distinguishes it from the pointed species."
   },
   "clavulina coralloides": {
     "commonName": "Crested Coral",
-    "story": "Delicate white branches with tiny crested tips that look like frozen lightning. It's one of the most common coral fungi in temperate forests and is edible though bland."
+    "story": "Delicate white branches with tiny crested tips that look like frozen lightning. It's one of the most common coral fungi in temperate forests."
   },
   "clitocybe geotropa": {
     "commonName": "Trooping Funnel",
@@ -669,19 +669,19 @@
   },
   "cortinarius caperatus": {
     "commonName": "Gypsy Mushroom",
-    "story": "One of the few Cortinarius species considered safe and good to eat. The wrinkled, ochre cap with a silvery sheen is distinctive. In Finland, it's called 'kehnäsieni' and is commercially harvested."
+    "story": "Its wrinkled, ochre cap has a silvery sheen, like frost. In Finland, it's called 'kehnäsieni.' It belongs to the webcaps, and some of its relatives can destroy the kidneys."
   },
   "cortinarius orellanus": {
     "commonName": "Fool's Webcap",
-    "story": "Contains orellanine — a toxin so slow-acting that symptoms don't appear for 2-3 weeks after eating, by which time irreversible kidney damage has occurred. It's responsible for the worst Cortinarius poisoning cases."
+    "story": "Its poison, orellanine, works so slowly that people can feel fine for days, sometimes for almost three weeks. By then it may have destroyed their kidneys. Never wait for symptoms before you call for help."
   },
   "cortinarius rubellus": {
     "commonName": "Deadly Webcap",
-    "story": "Like the Fool's Webcap, it causes delayed kidney failure from orellanine. A 1972 mass poisoning in Poland involved 132 people who ate it mistaking it for Chanterelles — several needed kidney transplants."
+    "story": "In 1979, three young people in Scotland ate this webcap. Two of them went to hospital only after ten days, and both needed a new kidney. People can feel fine for almost three weeks before its poison shows."
   },
   "craterellus cinereus": {
     "commonName": "Ashen Chanterelle",
-    "story": "The grey, funnel-shaped cousin of the Black Trumpet. Less well known but equally flavorful, it dries beautifully and concentrates its smoky, woodsy flavor."
+    "story": "The grey, funnel-shaped cousin of the Black Trumpet. It is less well known, and its color hides it well among the fallen leaves."
   },
   "daedaleopsis confragosa": {
     "commonName": "Blushing Bracket",
@@ -705,7 +705,7 @@
   },
   "gomphidius glutinosus": {
     "commonName": "Slimy Spike",
-    "story": "So slimy that it practically squirts out of your hand. Beneath the purple-grey slime, the flesh is pure white and actually edible with a mild flavor. It grows with spruce trees and is common but overlooked."
+    "story": "So slimy that it practically squirts out of your hand. Beneath the purple-grey slime, the flesh is pure white. It grows with spruce trees and is common but overlooked."
   },
   "gomphus clavatus": {
     "commonName": "Pig's Ear",
@@ -721,7 +721,7 @@
   },
   "gyroporus castaneus": {
     "commonName": "Chestnut Bolete",
-    "story": "The hollow stem is unique among boletes — snap it and you'll see it's completely empty inside. It has a nutty, pleasant flavor and grows in oak woodlands."
+    "story": "Its hollow stem is unusual for a bolete: snap it and you'll see it's completely empty inside. It grows in oak woodlands."
   },
   "hapalopilus nidulans": {
     "commonName": "Cinnamon Bracket",
@@ -733,7 +733,7 @@
   },
   "helvella crispa": {
     "commonName": "White Saddle",
-    "story": "The stem is deeply furrowed like a twisted column, and the saddle-shaped cap perches on top like a crumpled handkerchief. Despite its odd shape, it's edible when well cooked."
+    "story": "The stem is deeply furrowed like a twisted column, and the saddle-shaped cap perches on top like a crumpled handkerchief. Some people call it the Elfin Saddle."
   },
   "helvella lacunosa": {
     "commonName": "Black Elfin Saddle",
@@ -749,15 +749,15 @@
   },
   "hygrophorus russula": {
     "commonName": "Russula-like Waxy Cap",
-    "story": "A large, sturdy mushroom that looks like a Russula but is actually a waxy cap — feel the gills and they're waxy smooth. It's a choice edible in parts of Mexico and the American Southwest."
+    "story": "A large, sturdy mushroom that looks like a Russula but is actually a waxy cap: feel the gills and they're waxy smooth. It is gathered in parts of Mexico and the American Southwest."
   },
   "hypomyces lactifluorum": {
     "commonName": "Lobster Mushroom",
-    "story": "Not actually a mushroom but a parasitic mold that attacks Russula and Lactarius, transforming them into bright orange, lobster-flavored delicacies. The parasite improves both the texture and taste of its host — a rare case of parasitism producing a better product."
+    "story": "Not actually a mushroom but a parasitic mold that attacks Russula and Lactarius mushrooms and turns them bright orange, like a cooked lobster. It covers the whole mushroom, so it is hard to tell which kind is hidden underneath."
   },
   "infundibulicybe gibba": {
     "commonName": "Common Funnel",
-    "story": "A classic funnel-shaped mushroom of deciduous woodlands, smelling faintly of bitter almonds. It's abundant in autumn leaf litter and edible but rather thin-fleshed."
+    "story": "A classic funnel-shaped mushroom of deciduous woodlands, smelling faintly of bitter almonds. It's abundant in autumn leaf litter. Some small, pale funnel mushrooms are very poisonous and can look like it."
   },
   "inocybe geophylla": {
     "commonName": "White Fibrecap",
@@ -777,7 +777,7 @@
   },
   "lactarius deterrimus": {
     "commonName": "False Saffron Milk Cap",
-    "story": "Very similar to the true Saffron Milk Cap but associated with spruce rather than pine. The milk turns wine-red then green. It's edible but slightly more bitter than its pine-loving cousin."
+    "story": "Very similar to the true Saffron Milk Cap but associated with spruce rather than pine. The milk turns wine-red, then green."
   },
   "lactarius indigo": {
     "commonName": "Indigo Milk Cap",
@@ -785,11 +785,11 @@
   },
   "lactarius torminosus": {
     "commonName": "Woolly Milk Cap",
-    "story": "The cap edge is fringed with shaggy pink 'wool' — a beautiful feature that makes it unmistakable. Raw specimens cause severe gastric distress, but in Finland it's traditionally salt-pickled and considered a delicacy."
+    "story": "The cap edge is fringed with shaggy pink 'wool,' like the hem of a fluffy blanket. It causes severe stomach trouble, although Finland has a long tradition of preserving it in salt."
   },
   "lactarius volemus": {
     "commonName": "Fishy Milk Cap",
-    "story": "Smells strongly of fish (specifically herring), which intensifies with age. Despite the off-putting odor, it's considered one of the best edible Lactarius species — cooking eliminates the fishy smell."
+    "story": "Smells strongly of fish (specifically herring), and the smell gets stronger with age. Cut it, and it bleeds so much white milk that some people call it the Weeping Milk Cap."
   },
   "laetiporeus gilbertsonii": {
     "commonName": "Western Chicken of the Woods",
@@ -805,7 +805,7 @@
   },
   "lepiota cristata": {
     "commonName": "Stinking Dapperling",
-    "story": "Smells of rubber or burnt hair — unpleasant enough to discourage eating, which is fortunate because it contains amatoxins that can cause liver damage. Its small size and evil smell are protection enough."
+    "story": "It smells of rubber or burnt hair. Some of its small relatives, the dapperlings, are deadly, and they are hard to tell apart. Keep children and pets away from it."
   },
   "lepista saeva": {
     "commonName": "Field Blewit",
@@ -817,11 +817,11 @@
   },
   "lycoperdon echinatum": {
     "commonName": "Spiny Puffball",
-    "story": "Covered in long, pointed spines that eventually fall off, leaving a beautiful net pattern on the outer skin. Found in beech forests, it's edible when young and the interior is pure white."
+    "story": "Covered in long, pointed spines that eventually fall off, leaving a beautiful net pattern on the outer skin. It grows in beech forests and looks like a tiny rolled-up hedgehog."
   },
   "macrolepiota mastoidea": {
     "commonName": "Slender Parasol",
-    "story": "A more delicate version of the Parasol Mushroom, with a distinctive nipple-like umbo at the cap center. It's edible and good, though less meaty than the true Parasol."
+    "story": "A more delicate version of the Parasol Mushroom, with a distinctive nipple-like bump at the cap center. The poisonous Green-spored Parasol can look similar, and so can small, deadly dapperlings."
   },
   "megacollybia rodmanii": {
     "commonName": "Platterful Mushroom",
@@ -833,7 +833,7 @@
   },
   "mycetinis scorodonius": {
     "commonName": "Garlic Parachute",
-    "story": "Tiny mushrooms on a wiry stem that smell powerfully of garlic. French cooks thread them on strings to dry and use them as a garlic substitute. The stems are too tough to eat but the caps infuse sauces beautifully."
+    "story": "Tiny mushrooms on a wiry stem that smell powerfully of garlic. French cooks thread them on strings to dry and use them as a garlic substitute."
   },
   "neolentinus lepideus": {
     "commonName": "Train Wrecker",
@@ -877,7 +877,7 @@
   },
   "pleurocybella porrigens": {
     "commonName": "Angel Wings",
-    "story": "Was considered a safe edible for decades until 2004, when 59 people in Japan were poisoned and 17 died — all had pre-existing kidney disease. The exact toxin remains unknown."
+    "story": "People thought it was safe to eat, until 2004: 59 people in Japan fell ill after eating it, and 17 of them died. Scientists have since found three substances in it that may be to blame."
   },
   "pluteus salicinus": {
     "commonName": "Willow Shield",
@@ -889,11 +889,11 @@
   },
   "pseudohydnum gelatinosum": {
     "commonName": "Toothed Jelly",
-    "story": "A jelly fungus with tiny tooth-like spines underneath — it's like a hedgehog mushroom made of gelatin. Translucent grey-white and wobbling on the log, it's edible and can be candied as a sweet treat."
+    "story": "A jelly fungus with tiny tooth-like spines underneath, like a hedgehog mushroom made of gelatin. It sits on dead conifer wood, see-through, grey-white and wobbly."
   },
   "ramaria stricta": {
     "commonName": "Strict Coral",
-    "story": "Upright, parallel branches growing from dead wood — 'strict' means straight and unbranched. It smells of anise and tastes bitter, making it one of the easier coral fungi to identify."
+    "story": "Upright, parallel branches growing from dead wood: 'strict' means straight and unbranched. It smells of anise and tastes bitter."
   },
   "rhodocollybia maculata": {
     "commonName": "Spotted Toughshank",
@@ -901,15 +901,15 @@
   },
   "russula brevipes": {
     "commonName": "Short-stemmed Russula",
-    "story": "A large white Russula that pushes up through soil and duff like a hidden boulder. It's the primary host for the Lobster Mushroom parasite, which transforms it from bland and crumbly into a firm, flavorful delicacy."
+    "story": "A large white Russula that pushes up through soil and duff like a hidden boulder. It's the primary host for the Lobster Mushroom parasite, which turns it firm and bright orange."
   },
   "russula xerampelina": {
     "commonName": "Shrimp Russula",
-    "story": "Smells distinctly of cooked shrimp or crab — the fishy odor intensifies as it ages. Despite the name, it's a good edible. The stem bruises brown, another helpful identification feature."
+    "story": "Smells distinctly of cooked shrimp or crab, and the fishy odor gets stronger as it ages. Its stem turns brown where you touch it."
   },
   "scleroderma citrinum": {
     "commonName": "Common Earthball",
-    "story": "Looks like a puffball but is actually unrelated and mildly toxic. The interior is purple-black when mature, unlike the white interior of true puffballs. Unscrupulous dealers have been caught selling slices as fake truffle."
+    "story": "Looks like a puffball, but it is not a close relative, and it is poisonous. It is pale inside when young and soon turns purple-black. Dishonest dealers have been caught selling slices of it as truffle."
   },
   "stereum hirsutum": {
     "commonName": "Hairy Curtain Crust",
@@ -933,7 +933,7 @@
   },
   "tuber aestivum": {
     "commonName": "Summer Truffle",
-    "story": "The affordable truffle — less pungent than the winter black truffle but available from May to September. The warty black exterior and marbled cream-and-brown interior are unmistakable. Dogs and pigs are trained to sniff them out."
+    "story": "The affordable truffle: less pungent than the winter black truffle, but available from May to September. Dogs and pigs are trained to sniff them out. Poisonous earthballs can look like truffles from the outside."
   },
   "tyromyces chioneus": {
     "commonName": "White Cheese Polypore",
@@ -949,7 +949,7 @@
   },
   "volvopluteus gloiocephalus": {
     "commonName": "Stubble Rosegill",
-    "story": "A large, pale mushroom that springs up in fields, gardens, and compost heaps. The pink gills and sack-like volva at the base are key features. It's edible but not worth the risk due to similarity to some Amanitas."
+    "story": "A large, pale mushroom that springs up in fields, gardens, and compost heaps. Like the deadly Death Cap, it grows out of a little sack at the bottom of its stem, and the two can be confused."
   },
   "xylaria hypoxylon": {
     "commonName": "Candlesnuff Fungus",
@@ -973,11 +973,11 @@
   },
   "bondarzewia berkeleyi": {
     "commonName": "Berkeley's Polypore",
-    "story": "Can produce enormous rosettes weighing over 15 kg at the base of oaks. When young and tender, it's edible with a mild flavor, but it quickly becomes tough and leathery."
+    "story": "Can produce enormous rosettes weighing over 15 kg at the base of oaks. It lives on the wood of the roots and the lower trunk and slowly rots them from the inside."
   },
   "catathelasma imperiale": {
     "commonName": "Imperial Mushroom",
-    "story": "One of the largest gilled mushrooms — caps can exceed 40 cm. The double ring and massive stature give it a regal appearance. It's edible but so rare that finding one is an event."
+    "story": "One of the largest gilled mushrooms: caps can exceed 40 cm. The double ring and massive stature give it a regal appearance. It is so rare that finding one is an event."
   },
   "ceratiomyxa fruticulosa": {
     "commonName": "Coral Slime",
@@ -1005,11 +1005,11 @@
   },
   "dacrymyces chrysospermus": {
     "commonName": "Orange Jelly",
-    "story": "Bright orange blobs on dead conifer wood that swell in rain and shrivel in sun. It's technically edible but flavorless — some adventurous foragers add it to salads purely for its vibrant color."
+    "story": "Bright orange blobs on dead conifer wood that swell in rain, shrivel in sun, and plump up again with the next shower."
   },
   "fuligo septica": {
     "commonName": "Dog Vomit Slime Mold",
-    "story": "This bright yellow plasmodium that appears overnight on mulch in gardens is not a fungus but a giant single-celled amoeba. Despite its unflattering common name, it is completely harmless and actually beneficial — it consumes bacteria and fungal spores as it creeps across garden beds."
+    "story": "This bright yellow slime that appears overnight on garden mulch is not a fungus but a giant single-celled amoeba. Despite its unflattering common name, it is a helper: it eats bacteria and fungal spores as it creeps across garden beds."
   },
   "ganoderma lucidum": {
     "commonName": "Lacquered Bracket",
@@ -1029,7 +1029,7 @@
   },
   "hypholoma lateritium": {
     "commonName": "Brick Cap",
-    "story": "Named for its brick-red cap color. In Japan and parts of Europe, it's eaten after thorough cooking, but in North America it's considered suspect. Different populations may actually be different species."
+    "story": "Named for its brick-red cap color. It grows in clusters on dead hardwood, and so do the poisonous Sulphur Tuft and the deadly Funeral Bell, which can look like it."
   },
   "inocybe rimosa": {
     "commonName": "Torn Fibrecap",
@@ -1061,7 +1061,7 @@
   },
   "lepista sordida": {
     "commonName": "Sordid Blewit",
-    "story": "A smaller, more intensely purple relative of the Wood Blewit. Despite the unflattering name (sordida means 'dirty'), it's perfectly edible and often found in gardens and compost."
+    "story": "A smaller, more intensely purple relative of the Wood Blewit. Its name is unfair: sordida means 'dirty.' It often grows in gardens and compost. Some purple webcaps, which are poisonous, can look like it."
   },
   "leucopholiota decorosa": {
     "commonName": "Decorated Pholiota",
@@ -1137,7 +1137,7 @@
   },
   "russula integra": {
     "commonName": "Entire Russula",
-    "story": "One of the better edible Russulas — mild-tasting with firm flesh. The deep brown cap and cream-yellow spore print help distinguish it from acrid species."
+    "story": "It has a deep brown cap and cream-yellow spores. There are hundreds of kinds of Russula, and even experts often need a microscope to tell them apart."
   },
   "russula paludosa": {
     "commonName": "Tall Bog Russula",
@@ -1177,7 +1177,7 @@
   },
   "tricholoma portentosum": {
     "commonName": "Charbonnier",
-    "story": "One of the safest and most reliable late-autumn edible mushrooms under pine trees. The grey, streaky cap has a slightly sticky feel and the flesh smells of cucumber."
+    "story": "Its grey cap has fine dark streaks, as if someone had drawn on it with a pencil. It appears in late autumn under pine trees and feels slightly sticky. Some grey relatives are poisonous."
   },
   "tricholoma saponaceum": {
     "commonName": "Soapy Knight",
@@ -1201,11 +1201,11 @@
   },
   "agaricus silvicola": {
     "commonName": "Wood Mushroom",
-    "story": "This elegant woodland Agaricus smells distinctly of anise, a trait it shares with A. arvensis. It bruises yellow when cut but unlike the toxic A. xanthodermus, the yellowing fades rather than intensifies, and it lacks the chemical ink smell that distinguishes its poisonous lookalike."
+    "story": "This elegant woodland Agaricus smells distinctly of anise, a trait it shares with the Horse Mushroom. The deadly Destroying Angel grows in the woods too and can look very much like it."
   },
   "agaricus silvaticus": {
     "commonName": "Blushing Wood Mushroom",
-    "story": "When cut, this mushroom's flesh turns from white to blood red, earning its common name. It grows in conifer woods across Europe and North America and is a perfectly good edible despite its alarming color change, which is caused by oxidation of compounds in the flesh."
+    "story": "When cut, this mushroom's flesh turns from white to blood red, earning its common name. It grows in conifer woods across Europe and North America. The color change is caused by oxidation of compounds in the flesh."
   },
   "agrocybe praecox": {
     "commonName": "Spring Fieldcap",
@@ -1233,7 +1233,7 @@
   },
   "amanita velosa": {
     "commonName": "Springtime Amanita",
-    "story": "One of the few Amanita species widely regarded as a choice edible, this California native fruits in spring — unusual for the genus. It lacks a ring on the stem, which helps distinguish it, but experts stress that only very experienced foragers should attempt to eat any Amanita."
+    "story": "This California native fruits in spring, which is unusual for an Amanita. It has no ring on its stem, but a deadly Death Cap can lose its ring too. A missing ring never shows that a mushroom is safe."
   },
   "annulohypoxylon thouarsianum": {
     "commonName": "Thouars' Cushion Fungus",
@@ -1269,7 +1269,7 @@
   },
   "boletus variipes": {
     "commonName": "Variable-Stalked King Bolete",
-    "story": "This eastern North American bolete is the closest relative to the prized European B. edulis and is considered equally delicious. Many American foragers who think they have found B. edulis have actually found this species, which was only recognized as distinct through molecular analysis."
+    "story": "This eastern North American bolete is a close relative of the European porcini. Many people who think they have found porcini have actually found this one."
   },
   "bovista dermoxantha": {
     "commonName": "Tumbling Puffball",
@@ -1361,11 +1361,11 @@
   },
   "cortinarius traganus": {
     "commonName": "Gassy Webcap",
-    "story": "This lilac-colored webcap is unmistakable for its strong, unpleasant smell often compared to overripe pears or acetylene gas. Despite its beautiful color, the nauseating odor and bitter taste make it completely unpalatable, and it may be mildly toxic."
+    "story": "This lilac-colored webcap has a strong, unpleasant smell, often compared to overripe pears or acetylene gas. Despite its beautiful color, the nauseating odor and bitter taste make it completely unpalatable, and it may be mildly toxic."
   },
   "craterellus fallax": {
     "commonName": "Black Trumpet",
-    "story": "Nearly identical to the European C. cornucopioides, this North American species is among the most prized wild edibles but is notoriously hard to spot on the dark forest floor. Experienced foragers learn to 'see the shadows' — the mushrooms appear as vaguely trumpet-shaped dark patches among leaf litter."
+    "story": "Nearly identical to the European C. cornucopioides, this North American species is notoriously hard to spot on the dark forest floor. Experienced foragers learn to 'see the shadows': the mushrooms appear as vaguely trumpet-shaped dark patches among leaf litter."
   },
   "crepidotus mollis": {
     "commonName": "Peeling Oysterling",
@@ -1393,7 +1393,7 @@
   },
   "disciotis venosa": {
     "commonName": "Bleach Cup",
-    "story": "This large brown cup fungus smells strongly of chlorine bleach, making it one of the most distinctively scented fungi. It fruits in spring near rivers and streams and is considered edible after thorough cooking, though the bleach smell persists until heated."
+    "story": "This large brown cup fungus smells strongly of chlorine bleach, which makes it one of the strangest-smelling fungi. It fruits in spring near rivers and streams."
   },
   "ductifera pululahuana": {
     "commonName": "White Jelly Mushroom",
@@ -1461,7 +1461,7 @@
   },
   "gyromitra caroliniana": {
     "commonName": "Carolina False Morel",
-    "story": "This large brain-shaped false morel of the southeastern United States can weigh over a kilogram. Like other Gyromitra species, it contains gyromitrin, which metabolizes into monomethylhydrazine — a component of rocket fuel. Despite this, it is eaten in parts of the South after repeated boiling."
+    "story": "This large, brain-shaped false morel of the southeastern United States can weigh over a kilogram. Its relative, the False Morel, contains a poison that the body turns into a chemical used as rocket fuel. Boiling does not remove all of it."
   },
   "gyromitra infula": {
     "commonName": "Hooded False Morel",
@@ -1517,7 +1517,7 @@
   },
   "hypholoma capnoides": {
     "commonName": "Conifer Tuft",
-    "story": "Unlike its toxic lookalike H. fasciculare (which is bitter), this species has a mild taste and is a popular edible in central and eastern Europe. It grows exclusively on conifer wood and has greyish rather than green-tinged gills, which helps distinguish it."
+    "story": "It grows on dead conifer wood, and its gills are smoky grey instead of greenish. The poisonous Sulphur Tuft and the deadly Funeral Bell can grow on the same kind of wood, and both can look like it."
   },
   "hypoxylon fragiforme": {
     "commonName": "Beech Woodwart",
@@ -1549,15 +1549,15 @@
   },
   "lactarius piperatus": {
     "commonName": "Peppery Milkcap",
-    "story": "The acrid, burning taste of this pure white milkcap is so intense it can numb the tongue. Despite this, it is traditionally eaten in parts of eastern Europe after prolonged soaking and pickling, which breaks down the irritant compounds."
+    "story": "The acrid, burning taste of this pure white milkcap is so intense it can numb the tongue. In parts of eastern Europe there is an old tradition of soaking and pickling it."
   },
   "lactarius pubescens": {
     "commonName": "Downy Milkcap",
-    "story": "This birch-associated milkcap has a distinctly woolly, inrolled cap margin when young. In Finland, it is one of the species traditionally preserved by salt-curing, a technique that detoxifies the acrid milk and produces a fermented delicacy eaten throughout the long Nordic winter."
+    "story": "This birch-associated milkcap has a woolly, inrolled cap edge when young, and its milk burns like pepper. In Finland it is one of the milkcaps that people traditionally preserve in salt for the long Nordic winter."
   },
   "lactifluus volemus": {
     "commonName": "Weeping Milkcap",
-    "story": "Recently moved from Lactarius to Lactifluus, this species exudes copious quantities of white milk that smells of fish or crab when old. Despite the off-putting smell, it is one of the most highly prized edible mushrooms in East Asia, particularly in Yunnan province, China."
+    "story": "Recently moved from Lactarius to Lactifluus, this species bleeds a lot of white milk and smells of fish or crab when old. It is highly prized in East Asia, particularly in Yunnan province, China."
   },
   "laetiporus huroniensis": {
     "commonName": "White Chicken of the Woods",
@@ -1569,7 +1569,7 @@
   },
   "leccinum versipelle": {
     "commonName": "Orange Birch Bolete",
-    "story": "This large, handsome bolete with its orange cap and scabrous black-scaled stem is one of the most popular edible mushrooms in Scandinavia and Russia. It must be thoroughly cooked — raw or undercooked specimens have caused gastrointestinal poisoning in multiple documented cases."
+    "story": "This large, handsome bolete has an orange cap and a stem with rough black scales. It is popular in Scandinavia and Russia, but raw or undercooked ones have poisoned people in several documented cases."
   },
   "lentinellus ursinus": {
     "commonName": "Bear Lentinus",
@@ -1577,7 +1577,7 @@
   },
   "leotia lubrica": {
     "commonName": "Jelly Baby",
-    "story": "These rubbery, yellow-green blobs on stalks look exactly like gummy candy growing from the forest floor. Despite the appealing name and appearance, they should not be eaten — they has uncertain edibility and is best avoided."
+    "story": "These rubbery, yellow-green blobs on stalks look exactly like gummy candy growing from the forest floor. Despite the appealing name and appearance, they should not be eaten: nobody knows whether they are safe."
   },
   "lepiota magnispora": {
     "commonName": "Yellowfoot Dapperling",
@@ -1605,7 +1605,7 @@
   },
   "lyophyllum decastes": {
     "commonName": "Fried Chicken Mushroom",
-    "story": "Growing in dense clusters on disturbed ground, this mushroom earned its common name from its taste and texture when sautéed. It is a popular edible in Japan where it is known as hatakeshimeji, and it often appears along road shoulders, paths, and recently landscaped areas."
+    "story": "Growing in dense clusters on disturbed ground, this mushroom earned its common name from its taste. In Japan it is grown on farms and called hatakeshimeji. In the wild it often appears along road shoulders and paths."
   },
   "macrotyphula fistulosa": {
     "commonName": "Pipe Club",
@@ -1665,7 +1665,7 @@
   },
   "mycena sanguinolenta": {
     "commonName": "Bleeding Bonnet",
-    "story": "When the stem of this tiny mushroom is broken, it exudes a dark reddish-brown juice that looks like blood. It is one of the most common Mycena species in conifer forests and its 'bleeding' habit makes it unmistakable among the hundreds of look-alike bonnet species."
+    "story": "When the stem of this tiny mushroom is broken, it exudes a dark reddish-brown juice that looks like blood. It is one of the most common Mycena species in conifer forests and its 'bleeding' habit sets it apart from most of the hundreds of look-alike bonnet species."
   },
   "mycetinis alliaceus": {
     "commonName": "Garlic Parachute",
@@ -1725,7 +1725,7 @@
   },
   "phallus hadriani": {
     "commonName": "Sand Stinkhorn",
-    "story": "This stinkhorn produces a pink-purple egg rather than the white egg of P. impudicus, and it tends to grow in sandy soils, dunes, and mulched gardens. The egg stage is eaten as a delicacy in parts of China and Europe, where it is sliced and served in salads."
+    "story": "This stinkhorn hatches from a pink-purple egg rather than the white egg of P. impudicus, and it tends to grow in sandy soils, dunes, and mulched gardens. Deadly Amanitas start life in an egg too."
   },
   "pholiota aurivella": {
     "commonName": "Golden Scalycap",
@@ -1737,7 +1737,7 @@
   },
   "pleurotus dryinus": {
     "commonName": "Veiled Oyster",
-    "story": "Unlike most oyster mushrooms, this species has a partial veil when young that leaves a ring on the stem. It grows on living and dead hardwoods and is edible but tougher than the common oyster mushroom, best when young and tender."
+    "story": "Unlike most oyster mushrooms, this species has a partial veil when young that leaves a ring on the stem. It grows on living and dead hardwoods and is tougher than the common oyster mushroom."
   },
   "pluteus leoninus": {
     "commonName": "Lion Shield",
@@ -1769,11 +1769,11 @@
   },
   "psilocybe cyanescens": {
     "commonName": "Wavy Cap",
-    "story": "This potent psilocybin mushroom has become a common urban species, thriving on wood chip mulch in gardens and parks across the Pacific Northwest and western Europe. Its distinctive wavy cap margin and strong blue-bruising reaction on the stem are key identification features."
+    "story": "It has spread to wood-chip beds in gardens and parks across the Pacific Northwest and western Europe. The deadly Funeral Bell grows on wood chips too, sometimes in the same patch, and confusing the two can be fatal."
   },
   "ramaria flava": {
     "commonName": "Yellow Coral Fungus",
-    "story": "This large, bright yellow coral fungus is one of the most commonly encountered Ramaria species in temperate forests. Some Ramaria species are good edibles while others cause gastrointestinal upset, and the genus is so taxonomically confused that confident identification is extremely difficult."
+    "story": "This large, bright yellow coral fungus is one of the most commonly encountered Ramaria species in temperate forests. Some of its relatives make people ill, and even experts struggle to tell them apart."
   },
   "ramaria formosa": {
     "commonName": "Beautiful Coral Fungus",
@@ -1789,7 +1789,7 @@
   },
   "russula aeruginea": {
     "commonName": "Green Russula",
-    "story": "This green-capped Russula is one of the most common species in birch forests across the Northern Hemisphere. It is a good edible with a mild taste, but green-capped Russulas must be carefully distinguished from the deadly Amanita phalloides, which can look superficially similar."
+    "story": "This green-capped Russula is one of the most common species in birch forests across the Northern Hemisphere. Green caps call for great care: the deadly Death Cap can look similar."
   },
   "russula atropurpurea": {
     "commonName": "Blackish-Purple Russula",
@@ -1797,23 +1797,23 @@
   },
   "russula mairei": {
     "commonName": "Beechwood Sickener",
-    "story": "This red-capped Russula grows exclusively with beech trees and causes vomiting if eaten raw. The 'sickener' group of red Russulas all contain sesquiterpene compounds that irritate the gastrointestinal tract but are broken down by thorough cooking in some species. Some authorities now place this species under the name Russula nobilis."
+    "story": "This red-capped Russula grows exclusively with beech trees and makes people vomit, which is why it is called a 'sickener.' Some authorities now place this species under the name Russula nobilis."
   },
   "russula ochroleuca": {
     "commonName": "Ochre Russula",
-    "story": "Possibly the most common Russula in European forests, this yellow-capped species is found with both conifers and hardwoods. It has a slightly acrid taste and is generally avoided by foragers, though it is not considered dangerous."
+    "story": "Possibly the most common Russula in European forests, this yellow-capped species is found with both conifers and hardwoods. Foragers generally leave it alone."
   },
   "russula rosea": {
     "commonName": "Rosy Russula",
-    "story": "This firm, pink-capped Russula with its distinctly hard, compact flesh is one of the most robust species in the genus. It associates with beech and oak in Europe and is considered a good edible, though it is not widely collected."
+    "story": "This firm, pink-capped Russula with its distinctly hard, compact flesh is one of the most robust species in the genus. It grows with beech and oak in Europe."
   },
   "russula sardonia": {
     "commonName": "Primrose Russula",
-    "story": "The intensely acrid taste of this purple-capped pine forest Russula can make your entire mouth burn for minutes. Its tear-inducing pungency is a useful identification feature — it is one of the most bitter-tasting mushrooms in the genus."
+    "story": "This purple-capped Russula of pine forests tastes so hot that it can make your entire mouth burn for minutes. It is one of the hottest-tasting mushrooms in the genus."
   },
   "russula vesca": {
     "commonName": "Bare-Toothed Russula",
-    "story": "Named 'vesca' meaning 'edible' in Latin, this is widely considered the best-tasting Russula — nutty and mild with a firm, crunchy texture. A distinctive feature is that the cap skin falls short of the margin, exposing the bare white flesh beneath like a ring of tiny teeth."
+    "story": "Its Latin name 'vesca' means 'edible,' but a name is no proof, and many Russulas look alike. Its cap skin is often a little too short, so the white flesh shows at the edge like a ring of tiny teeth."
   },
   "sarcoscypha austriaca": {
     "commonName": "Austrian Scarlet Cup",
@@ -1853,7 +1853,7 @@
   },
   "suillellus luridus": {
     "commonName": "Lurid Bolete",
-    "story": "This bolete's flesh turns intensely blue when cut — one of the most dramatic color changes in the mushroom world. The blue staining is caused by oxidation of variegatic acid to quinone methide. Despite its toxic-looking color change, it is eaten in parts of Europe after thorough cooking."
+    "story": "This bolete's flesh turns intensely blue when cut, one of the most dramatic color changes in the mushroom world. The blue comes from a natural pigment that reacts with air. It does not tell you whether a bolete is safe or poisonous."
   },
   "suillus collinitus": {
     "commonName": "Slippery Pine Bolete",
@@ -1885,7 +1885,7 @@
   },
   "tricholoma sejunctum": {
     "commonName": "Deceiving Knight",
-    "story": "This greenish-yellow Tricholoma has fooled many foragers who confused it with edible species. Its slightly bitter taste and streaky cap help identify it. The genus Tricholoma is one of the most important ectomycorrhizal groups in temperate forests worldwide."
+    "story": "This greenish-yellow Tricholoma has fooled many foragers, and it can look like the deadly Death Cap. The genus Tricholoma is one of the most important groups of tree partners in temperate forests worldwide."
   },
   "tricholoma vaccinum": {
     "commonName": "Russet Scaly Tricholoma",
@@ -1941,7 +1941,7 @@
   },
   "boletus reticuloceps": {
     "commonName": "Asian Reticulate-Headed Bolete",
-    "story": "This prized edible bolete from East Asia has a distinctive reticulate (net-like) pattern across its entire cap surface. It is commercially harvested in China and Japan and is considered comparable in quality to the European porcini."
+    "story": "This prized bolete from East Asia has a distinctive net-like pattern across its entire cap. People gather it in China and Japan, where it is compared with the European porcini."
   },
   "buglossoporus quercinus": {
     "commonName": "Oak Polypore",
@@ -1989,7 +1989,7 @@
   },
   "craterellus ignicolor": {
     "commonName": "Flame-Colored Chanterelle",
-    "story": "This tiny, bright orange chanterelle relative grows in mossy oak forests of eastern North America. It is edible but so small that gathering enough for a meal requires considerable patience, and it is more often admired than collected."
+    "story": "This tiny, bright orange chanterelle relative grows in mossy oak forests of eastern North America. It is so small that people admire it more often than they collect it."
   },
   "cystoderma amianthinum": {
     "commonName": "Earthy Powdercap",
@@ -2025,7 +2025,7 @@
   },
   "hydnum umbilicatum": {
     "commonName": "Depressed Hedgehog",
-    "story": "This small, orange hedgehog mushroom with a depressed cap center is common in eastern North American hardwood forests. Like all hedgehog mushrooms, it has spines instead of gills underneath, making it one of the safest groups for beginner foragers since no poisonous species share this feature."
+    "story": "This small, orange hedgehog mushroom has a dent in the middle of its cap, like a belly button. It is common in the forests of eastern North America. Like all hedgehog mushrooms, it has tiny spines underneath instead of gills."
   },
   "hygrocybe ceracea": {
     "commonName": "Butter Waxcap",
@@ -2033,7 +2033,7 @@
   },
   "hypholoma sublateritium": {
     "commonName": "Brick Tuft",
-    "story": "This brick-red capped mushroom growing in dense clusters on dead hardwood stumps is one of the most common mushrooms in temperate forests worldwide. In Japan it is considered edible and is commercially cultivated, though in Europe it is generally avoided due to its bitter taste."
+    "story": "This brick-red mushroom grows in dense clusters on dead hardwood stumps. In Japan it is grown on farms. In the wild it is hard to tell apart from the poisonous Sulphur Tuft and the deadly Funeral Bell."
   },
   "inocybe lilacina": {
     "commonName": "Lilac Fibrecap",
@@ -2057,7 +2057,7 @@
   },
   "lactarius tabidus": {
     "commonName": "Birch Milkcap",
-    "story": "This small, common birch-associated milkcap exudes white milk that slowly turns yellow on a white handkerchief — a useful field test. It is one of the most abundant ectomycorrhizal fungi in birch forests across the Northern Hemisphere."
+    "story": "This small, common birch-associated milkcap exudes white milk that slowly turns yellow on a white handkerchief. It is one of the most abundant ectomycorrhizal fungi in birch forests across the Northern Hemisphere."
   },
   "lepista irina": {
     "commonName": "Flowery Blewit",
@@ -2141,7 +2141,7 @@
   },
   "chlorophyllum rachodes": {
     "commonName": "Shaggy Parasol",
-    "story": "Once placed in Macrolepiota alongside the true Parasol Mushroom, DNA studies moved this species to Chlorophyllum. It is edible for most people but causes gastrointestinal upset in a significant minority, making it one of the most polarizing \"edible\" mushrooms among foragers."
+    "story": "Once placed in Macrolepiota alongside the true Parasol Mushroom, DNA studies moved this species to Chlorophyllum. That makes it a close relative of the poisonous Green-spored Parasol, which looks much like it. It can make people ill too."
   },
   "amanita novinupta": {
     "commonName": "Blushing Bride",
@@ -2169,7 +2169,7 @@
   },
   "lepiota brunneoincarnata": {
     "commonName": "Deadly Dapperling",
-    "story": "This small, innocent-looking mushroom contains the same amatoxins as the Death Cap. In 2023, a family in Spain was hospitalized after mistaking it for an edible parasol. Its unassuming size makes it especially dangerous — people assume small mushrooms are harmless."
+    "story": "This small, innocent-looking mushroom contains the same amatoxins as the Death Cap. In 2001, Spanish doctors described two people from one family who ate it, and one of them died. Small does not mean harmless."
   },
   "panaeolus cyanescens": {
     "commonName": "Blue Meanies",
