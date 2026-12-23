@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Microscope, Lock, ArrowLeft, BookOpen, CheckCircle2, Share2 } from "lucide-react";
 import type { Match, UploadGuidance } from "@/lib/api";
 import { shareMatchCard } from "@/lib/share-card";
+import { matchMargin, hasDeadlyAlternate } from "@/lib/edibility";
 import { ProfilePanel } from "./profile-panel";
 import { MatchCard } from "./match-card";
 import { useAuth } from "@/hooks/use-auth";
@@ -87,7 +88,7 @@ export function ResultsDock({
         <div className="flex flex-col items-center justify-center rounded-xl border border-border py-16 text-center">
           <Microscope className="mb-3 h-10 w-10 text-muted-foreground/40" />
           <p className="text-sm text-muted-foreground">
-            No confident matches found. Try uploading clearer photos from multiple angles.
+            No likely matches found. Try uploading clearer photos from multiple angles.
           </p>
           <div className="mt-4 px-4"><NeverEatNote tone="strong">No match is not a safe result. Never eat a wild mushroom based on a photo or an app.</NeverEatNote></div>
         </div>
@@ -174,7 +175,7 @@ export function ResultsDock({
     if (!photoUrl || shareState === "rendering") return;
     setShareState("rendering");
     try {
-      const outcome = await shareMatchCard(viableMatches[0], photoUrl);
+      const outcome = await shareMatchCard(viableMatches[0], photoUrl, matchMargin(viableMatches.map((x) => x.score), 0), hasDeadlyAlternate(viableMatches.slice(0, 3).map((x) => x.edible), 0));
       setShareState(outcome === "downloaded" ? "downloaded" : "idle");
     } catch {
       setShareState("error");
@@ -214,12 +215,12 @@ export function ResultsDock({
           const isExpanded = expandedSet.has(i);
           return (
             <div key={i}>
-              <MatchCard match={m} rank={i + 1} isExpanded={isExpanded} onToggle={() => {
+              <MatchCard match={m} rank={i + 1} margin={matchMargin(viableMatches.map((x) => x.score), i)} alternateDeadly={hasDeadlyAlternate(viableMatches.slice(0, 3).map((x) => x.edible), i)} isExpanded={isExpanded} onToggle={() => {
                 setExpandedSet(prev => { const next = new Set(prev); if (next.has(i)) next.delete(i); else next.add(i); return next; });
               }} />
               {isExpanded && (
                 <div className="mt-2">
-                  <ProfilePanel match={m} rank={cardCount > 1 ? i + 1 : undefined} />
+                  <ProfilePanel match={m} rank={cardCount > 1 ? i + 1 : undefined} margin={matchMargin(viableMatches.map((x) => x.score), i)} alternateDeadly={hasDeadlyAlternate(viableMatches.slice(0, 3).map((x) => x.edible), i)} />
                 </div>
               )}
             </div>

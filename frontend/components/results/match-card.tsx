@@ -1,5 +1,6 @@
 "use client";
 
+import { edibilityView, TONE_CLASSES } from "@/lib/edibility";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "@/components/ui/badge";
@@ -13,18 +14,22 @@ import {
 } from "lucide-react";
 import type { Match } from "@/lib/api";
 import {
-  chipVariant,
   confidenceColor,
 } from "@/lib/format-utils";
 
 interface MatchCardProps {
   match: Match;
   rank: number;
+  /** Points ahead of the next match (top match only); -1 for lower matches, null if alone. */
+  margin?: number | null;
+  /** Another displayed candidate is rated deadly. */
+  alternateDeadly?: boolean;
   isExpanded?: boolean;
   onToggle?: () => void;
 }
 
-export function MatchCard({ match, rank, isExpanded, onToggle }: MatchCardProps) {
+export function MatchCard({ match, rank, margin = -1, alternateDeadly = false, isExpanded, onToggle }: MatchCardProps) {
+  const ed = edibilityView(match.edible, { score: match.score, margin, alternateDeadly });
   const cardImage = match.guideHeroImage || match.representativeImage;
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
@@ -63,7 +68,7 @@ export function MatchCard({ match, rank, isExpanded, onToggle }: MatchCardProps)
             </span>
             {/* Confidence pill — solid bg, always readable */}
             <div className={`absolute top-2 right-2 rounded-full px-2.5 py-1 backdrop-blur-sm ${
-              match.score >= 80 ? "bg-green-600/90" : match.score >= 50 ? "bg-yellow-600/90" : "bg-red-600/90"
+              "bg-zinc-700/90"
             }`}>
               <span className="text-sm font-bold tabular-nums text-white">
                 {match.score}%
@@ -84,7 +89,7 @@ export function MatchCard({ match, rank, isExpanded, onToggle }: MatchCardProps)
                 #{rank}
               </span>
               <div className={`rounded-full px-2.5 py-1 ${
-                match.score >= 80 ? "bg-green-600/90" : match.score >= 50 ? "bg-yellow-600/90" : "bg-red-600/90"
+                "bg-zinc-700/90"
               }`}>
                 <span className="text-sm font-bold tabular-nums text-white">{match.score}%</span>
               </div>
@@ -97,27 +102,13 @@ export function MatchCard({ match, rank, isExpanded, onToggle }: MatchCardProps)
             {match.scientificName}
           </p>
 
-          {/* Edibility — large, unmissable */}
-          <div className={`w-full rounded-lg py-2 px-3 flex items-center justify-center gap-2 ${
-            match.edible.toLowerCase().includes("poisonous") || match.edible.toLowerCase().includes("toxic") || match.edible.toLowerCase().includes("deadly")
-              ? "bg-red-600/15 border border-red-500/30"
-              : match.edible.toLowerCase().includes("edible")
-                ? "bg-green-600/15 border border-green-500/30"
-                : "bg-muted/50 border border-border/50"
-          }`}>
-            {match.edible.toLowerCase().includes("edible") && !match.edible.toLowerCase().includes("not") ? (
-              <Leaf className={`h-4 w-4 flex-shrink-0 ${match.edible.toLowerCase().includes("edible") ? "text-green-500" : "text-muted-foreground"}`} />
-            ) : match.edible.toLowerCase().includes("poisonous") || match.edible.toLowerCase().includes("toxic") || match.edible.toLowerCase().includes("deadly") ? (
-              <ShieldAlert className="h-4 w-4 flex-shrink-0 text-red-500" />
+          {/* Edibility — large, unmissable. One rule for colour and wording: lib/edibility.ts */}
+          <div className={`w-full rounded-lg py-2 px-3 flex items-center justify-center gap-2 ${TONE_CLASSES[ed.tone].box}`} data-edibility-tone={ed.tone}>
+            {ed.icon === "alert" ? (
+              <ShieldAlert className={`h-4 w-4 flex-shrink-0 ${TONE_CLASSES[ed.tone].icon}`} />
             ) : null}
-            <span className={`text-sm font-bold ${
-              match.edible.toLowerCase().includes("poisonous") || match.edible.toLowerCase().includes("toxic") || match.edible.toLowerCase().includes("deadly")
-                ? "text-red-400"
-                : match.edible.toLowerCase().includes("edible")
-                  ? "text-green-400"
-                  : "text-muted-foreground"
-            }`}>
-              {match.edible === "Unknown" ? "Edibility Unknown" : match.edible}
+            <span className={`text-sm font-bold ${TONE_CLASSES[ed.tone].text}`}>
+              {ed.cardLabel}
             </span>
           </div>
 

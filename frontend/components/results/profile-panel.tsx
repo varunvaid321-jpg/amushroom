@@ -1,5 +1,6 @@
 "use client";
 
+import { edibilityView, TONE_CLASSES } from "@/lib/edibility";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -23,12 +24,21 @@ import {
 interface ProfilePanelProps {
   match: Match;
   rank?: number;
+  /** Points ahead of the next match (top match only); -1 for lower matches, null if alone. */
+  margin?: number | null;
+  /** Another displayed candidate is rated deadly. */
+  alternateDeadly?: boolean;
 }
 
 export function ProfilePanel({
   match,
   rank,
+  margin = -1,
+  alternateDeadly = false,
 }: ProfilePanelProps) {
+  const ed = edibilityView(match.edible, { score: match.score, margin, alternateDeadly });
+  // Edibility never appears as a trait: it is shown once, through the rule above.
+  const traits = match.traits.filter((t) => !/^\s*(edib|edible species|not considered edible)/i.test(t));
 
   return (
     <Card className="border-border/50 bg-card">
@@ -51,17 +61,13 @@ export function ProfilePanel({
             className={`text-3xl font-bold tabular-nums ${confidenceColor(match.score)}`}
           >
             {match.score}%
-            <p className="text-xs font-normal text-muted-foreground">confident</p>
+            <p className="text-xs font-normal text-muted-foreground">match estimate</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2 pt-2">
-          <Badge variant={chipVariant(match.edible)}>
-            {match.edible === "Edible" ? (
-              <Leaf className="mr-1 h-3 w-3" />
-            ) : match.edible === "Poisonous" ? (
-              <ShieldAlert className="mr-1 h-3 w-3" />
-            ) : null}
-            {match.edible === "Unknown" ? "Edibility Unknown" : match.edible}
+          <Badge variant="outline" className={`${TONE_CLASSES[ed.tone].box} ${TONE_CLASSES[ed.tone].text} whitespace-normal text-left`} data-edibility-tone={ed.tone}>
+            {ed.icon === "alert" ? <ShieldAlert className="mr-1 h-3 w-3 flex-shrink-0" /> : null}
+            {ed.panelLabel}
           </Badge>
           {match.psychedelic !== "Unknown" && match.psychedelic !== "Psychoactivity Unknown" && (
             <Badge variant={chipVariant(match.psychedelic)}>
@@ -71,7 +77,10 @@ export function ProfilePanel({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {match.edible === "Poisonous" && <PoisonHelp />}
+        {ed.panelNote && (
+          <p className="text-sm font-semibold text-foreground/90" data-testid="never-eat-note">{ed.panelNote}</p>
+        )}
+        {ed.showPoisonHelp && <PoisonHelp />}
         {/* Did You Know? — curated story from our database */}
         {match.story && (
           <div className="rounded-xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 p-4 shadow-sm">
@@ -141,19 +150,19 @@ export function ProfilePanel({
         </div>
 
         {/* Key Traits */}
-        {match.traits.length > 0 && (
+        {traits.length > 0 && (
           <>
             <Separator className="bg-border/50" />
             <div>
               <h4 className="mb-2 text-xs font-bold uppercase tracking-widest text-foreground/60 flex items-center gap-1.5">
-                <Leaf className="h-3 w-3 text-green-500" />
+                <Leaf className="h-3 w-3 text-muted-foreground" />
                 Key Traits
               </h4>
               <div className="flex flex-wrap gap-2">
-                {match.traits.map((trait, i) => (
+                {traits.map((trait, i) => (
                   <span
                     key={i}
-                    className="rounded-full bg-green-500/10 border border-green-500/20 px-3 py-1 text-xs font-medium text-foreground/90"
+                    className="rounded-full bg-muted/50 border border-border/50 px-3 py-1 text-xs font-medium text-foreground/90"
                   >
                     {trait}
                   </span>
