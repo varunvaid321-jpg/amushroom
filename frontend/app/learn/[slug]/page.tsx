@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { EmergencyBox } from "../emergency-box";
 import { ArticleHighlighter } from "./highlight-client";
 
 type ArticleContent = {
@@ -167,53 +168,30 @@ function GillAttachmentDiagram() {
   );
 }
 
-/* ─── FAQ Data (for Google rich results) ─────────────────────── */
+/* Where the safety facts on a page come from. All opened and checked on December 23, 2026. */
+const POISON_CONTROL = { name: "US Poison Control: wild mushrooms", url: "https://www.poison.org/articles/wild-mushroom-warning" };
+const FIRST_AID = { name: "US Poison Control: first aid", url: "https://www.poison.org/first-aid-for-poisonings" };
+const CANADA_NUMBERS = { name: "Canada's poison centres", url: "https://infopoison.ca/" };
+const LOOKALIKES = { name: "Public Health Ontario: wild mushrooms and what they are mistaken for (PDF)", url: "https://www.publichealthontario.ca/-/media/documents/e/2019/eb-foraged-mushroom-consumption.pdf" };
+const DEATH_CAP = { name: "CDC: Death Cap poisonings", url: "https://www.cdc.gov/mmwr/volumes/66/wr/mm6621a1.htm" };
+const REVIEW = { name: "Mushroom poisoning: an updated review", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11774429/" };
 
-const articleFAQs: Record<string, { question: string; answer: string }[]> = {
-  "what-is-a-mushroom": [
-    { question: "Is a mushroom a plant?", answer: "No. Mushrooms belong to the kingdom Fungi, which is entirely separate from plants. Fungi cannot photosynthesize and are actually more closely related to animals than to plants." },
-    { question: "What is the largest organism on Earth?", answer: "A honey fungus (Armillaria ostoyae) in Oregon, USA. Its underground mycelium covers over 2,400 acres and is estimated to be thousands of years old." },
-    { question: "How do mushrooms reproduce?", answer: "Mushrooms reproduce by releasing microscopic spores from structures like gills, pores, or teeth beneath the cap. A single mushroom can release billions of spores, which drift on air currents to colonize new substrates." },
-  ],
-  "types-of-mushrooms": [
-    { question: "What are the main types of mushrooms?", answer: "The major groups include gilled mushrooms, boletes (sponge-like pores), polypores (bracket fungi on wood), puffballs, morels and false morels, chanterelles, coral fungi, and jelly fungi." },
-    { question: "Are boletes safe to eat?", answer: "Many boletes are excellent edibles, including the prized porcini. However, boletes with red or orange pore surfaces should be avoided as some are toxic. Always identify each species individually." },
-    { question: "What is a polypore?", answer: "Polypores are tough, shelf-like fungi that grow on wood. They have pores instead of gills and are typically woody or leathery. Turkey Tail is one of the most common examples." },
-  ],
-  "mushroom-anatomy": [
-    { question: "What are the parts of a mushroom?", answer: "The main parts are the cap (pileus), gills or pores underneath, stalk (stipe), annulus (ring on the stalk), and volva (cup at the base). Not all mushrooms have every feature." },
-    { question: "How do you make a spore print?", answer: "Cut off the cap, place it gill-side down on half-white, half-black paper, cover with a bowl, and wait several hours. The spores will drop and reveal their colour, which is a key identification feature." },
-    { question: "What is a volva on a mushroom?", answer: "A volva is a cup-like structure at the very base of the stalk, often buried in soil. It is a remnant of the universal veil and is a key feature of the Amanita genus, which includes both deadly and edible species." },
-  ],
-  "ecology-of-fungi": [
-    { question: "What role do fungi play in ecosystems?", answer: "Fungi serve as decomposers (breaking down dead matter), form symbiotic partnerships with plant roots (mycorrhizae), act as pathogens that regulate populations, and serve as food for countless animals. They are essential to nutrient cycling." },
-    { question: "Can any organism break down lignin?", answer: "Only white-rot fungi can fully break down lignin, the tough structural molecule in wood. Without them, fallen trees would persist essentially forever and nutrients would remain locked up." },
-    { question: "Do fungi affect climate change?", answer: "Yes. Mycorrhizal fungi transfer an estimated 5 billion tonnes of carbon from plant photosynthesis into the soil annually, where it can be stored long-term. Protecting fungal networks may help address climate change." },
-  ],
-  "mycorrhizal-networks": [
-    { question: "What is the Wood Wide Web?", answer: "The Wood Wide Web refers to underground mycorrhizal networks that connect trees and plants through fungal hyphae. These networks allow trees to share nutrients, water, and even chemical warning signals." },
-    { question: "What percentage of plants depend on mycorrhizal fungi?", answer: "Over 80% of all plant species form mycorrhizal partnerships. Most temperate forest trees — oaks, birches, pines — cannot thrive without their fungal partners." },
-    { question: "Can trees communicate through fungi?", answer: "Research suggests yes. Trees under insect attack can send chemical signals through mycorrhizal networks to neighbouring trees, which then increase their own defenses. Dying trees may also transfer resources to neighbours through the network." },
-  ],
+const articleSources: Record<string, { name: string; url: string }[]> = {
   "foraging-safety": [
-    { question: "What is the most important rule of mushroom foraging?", answer: "Never eat a wild mushroom unless you are 100% certain of its identity. Not 95%, not 99% — absolute certainty. If there is any doubt, do not eat it." },
-    { question: "Can you tell if a mushroom is poisonous by looking at it?", answer: "There are no reliable visual shortcuts. Folk tests (silver spoon, garlic, peeling) are myths and have contributed to poisonings. Identification requires checking multiple features: cap, gills, stalk, spore colour, smell, and habitat." },
-    { question: "What should you do if someone eats a poisonous mushroom?", answer: "Call emergency services or a poison control centre immediately. Save any remaining mushroom material (including scraps and cooking water) for identification. Do not wait for symptoms — some deadly mushrooms cause delayed symptoms 6-12 hours after ingestion." },
+    POISON_CONTROL, FIRST_AID, CANADA_NUMBERS, LOOKALIKES, DEATH_CAP,
+    { name: "Fast poisoning by fibrecaps", url: "https://pubmed.ncbi.nlm.nih.gov/19566380/" },
+    { name: "Slow poisoning by webcaps", url: "https://pubmed.ncbi.nlm.nih.gov/19473617/" },
   ],
   "deadly-mushrooms": [
-    { question: "What is the most dangerous mushroom in the world?", answer: "The Death Cap (Amanita phalloides) is responsible for the majority of fatal mushroom poisonings worldwide. It contains amatoxins that destroy liver cells, and symptoms may not appear until 6-12 hours after ingestion, by which time serious damage has occurred." },
-    { question: "What does a Destroying Angel look like?", answer: "Destroying Angels (Amanita virosa/bisporigera) are entirely white — white cap, white gills, white stalk with a ring, and a white volva at the base. They can be mistaken for common edible species like field mushrooms or puffballs." },
-    { question: "Are there antidotes for mushroom poisoning?", answer: "There is no reliable home antidote. Hospital treatment may include silibinin (milk thistle extract) and aggressive supportive care. In severe cases, liver transplant may be the only option. Prevention through correct identification is the only safe approach." },
+    DEATH_CAP, FIRST_AID, CANADA_NUMBERS,
+    { name: "Poisoning by the Death Cap and its relatives, a review", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13211627/" },
   ],
   "edible-mushrooms-beginners": [
-    { question: "What are the safest mushrooms for beginners to forage?", answer: "Giant Puffballs, Chicken of the Woods, Oyster Mushrooms, Chanterelles, and Morels are considered good beginner species because they are relatively distinctive and have few dangerous look-alikes when properly identified." },
-    { question: "Are chanterelles easy to identify?", answer: "Chanterelles have a distinctive funnel shape, egg-yolk colour, and forked ridges (not true gills) underneath. They smell faintly of apricots. The main look-alike is the Jack O'Lantern, which grows in clusters on wood and has true gills." },
-    { question: "Can you eat wild mushrooms raw?", answer: "Most wild mushrooms should be cooked before eating. Cooking breaks down tough cell walls (made of chitin), improves digestibility, and neutralizes mild toxins present in some species. Some edible species can cause stomach upset if eaten raw." },
-  ],
-  "seasonal-foraging-guide": [
-    { question: "When is the best time to forage for mushrooms?", answer: "Autumn (September-November) is peak season with the greatest diversity. However, every season offers something — spring has morels, summer brings chanterelles and boletes, and even winter has oyster mushrooms and velvet shank." },
-    { question: "What mushrooms grow in spring?", answer: "Spring is famous for morels (Morchella species), which appear when soil temperatures reach about 10°C. St George's Mushroom, Dryad's Saddle, and oyster mushrooms also fruit in spring." },
-    { question: "Can you find mushrooms in winter?", answer: "Yes. Oyster mushrooms can fruit after frost, Velvet Shank (Flammulina velutipes) fruits in cold weather even through snow, and Turkey Tail and other polypores are visible year-round on logs." },
+    POISON_CONTROL, LOOKALIKES, REVIEW,
+    { name: "CDC: illness after eating morels", url: "https://www.cdc.gov/mmwr/volumes/73/wr/mm7310a1.htm" },
+    { name: "Missouri Department of Conservation: giant puffball", url: "https://mdc.mo.gov/discover-nature/field-guide/giant-puffball" },
+    { name: "Missouri Department of Conservation: Jack O'Lantern", url: "https://mdc.mo.gov/discover-nature/field-guide/jack-o-lantern" },
+    { name: "University of Florida: Chicken of the Woods", url: "https://ask.ifas.ufl.edu/publication/PP358" },
   ],
 };
 
@@ -404,13 +382,13 @@ const articles: Record<string, ArticleContent> = {
       {
         heading: "Gilled Mushrooms",
         body: [
-          "The classic mushroom shape: a cap on a stalk with thin blade-like gills underneath. This is the largest and most diverse group, including edible species like chanterelles and oyster mushrooms, as well as deadly ones like the Destroying Angel. The gills produce and release spores. Some gilled mushrooms also have a ring (annulus) on the stalk and a cup (volva) at the base — features critical for identification.",
+          "The classic mushroom shape: a cap on a stalk with thin blade-like gills underneath. This is the largest and most diverse group, including edible species like the oyster mushroom, as well as deadly ones like the Destroying Angel. The gills produce and release spores. Some gilled mushrooms also have a ring (annulus) on the stalk and a cup (volva) at the base — features critical for identification.",
         ],
       },
       {
         heading: "Boletes",
         body: [
-          "Boletes look similar to gilled mushrooms but instead of gills, they have a sponge-like layer of tiny tubes underneath the cap. The tube mouths appear as pores when viewed from below. Many boletes are prized edibles — the famous porcini (Boletus edulis) is a bolete. A general rule of thumb: boletes with red or orange pore surfaces should be avoided, as some are toxic.",
+          "Boletes look similar to gilled mushrooms but instead of gills, they have a sponge-like layer of tiny tubes underneath the cap. The tube mouths appear as pores when viewed from below. The famous porcini (Boletus edulis) is a bolete. Others can make you ill, and no simple colour rule shows which ones.",
         ],
       },
       {
@@ -422,13 +400,13 @@ const articles: Record<string, ArticleContent> = {
       {
         heading: "Puffballs",
         body: [
-          "Round, often white fungi that release clouds of spores when mature. Giant puffballs (Calvatia gigantea) can grow to the size of a football and are edible when the interior is pure white. As they age, the interior turns yellow, then olive-brown with billions of powdery spores. Always slice puffballs open to check — the interior should be uniformly white with no outline of a developing mushroom inside.",
+          "Round, often white fungi that release clouds of spores when mature. Giant puffballs (Calvatia gigantea) can grow to the size of a football. As they age, the white interior turns yellow, then olive-brown with billions of powdery spores. A white inside does not show that a mushroom is a puffball or safe: deadly young Amanitas are white inside too.",
         ],
       },
       {
         heading: "Morels",
         body: [
-          "Highly prized edibles with distinctive honeycomb-patterned caps. True morels (Morchella species) are hollow from top to bottom when sliced in half. They fruit in spring, often after forest fires or in disturbed soil. Beware of false morels (Gyromitra species), which have brain-like wrinkled caps and contain toxins — they are not hollow inside.",
+          "Highly prized edibles with distinctive honeycomb-patterned caps. True morels (Morchella species) are hollow from top to bottom when sliced in half. They fruit in spring, often after forest fires or in disturbed soil. Beware of false morels (Gyromitra species), which have wrinkled, brain-like caps and can kill.",
         ],
       },
       {
@@ -467,7 +445,7 @@ const articles: Record<string, ArticleContent> = {
         body: [
           "Always examine multiple features: cap shape and colour, gill attachment and colour, stalk features, presence of ring or volva, spore colour, smell (some mushrooms smell like anise, meal, or radish), and habitat (what trees are nearby, what substrate is it growing on).",
           "Take photos from multiple angles — top of cap, underside showing gills, full stalk including the very base (dig carefully), and the surrounding environment. This is exactly what Orangutany is designed to work with.",
-          "Remember: no single feature is enough for a confident identification. It is the combination of many features, along with habitat and season, that allows a mushroom to be identified. When in doubt, leave it — never eat a wild mushroom unless you are absolutely certain of its identity.",
+          "Remember: no single feature is enough for a confident identification. It is the combination of many features, along with habitat and season, that allows a mushroom to be identified. Even then, never eat a wild mushroom unless an expert has checked that very mushroom in person.",
         ],
       },
     ],
@@ -542,28 +520,28 @@ const articles: Record<string, ArticleContent> = {
       {
         heading: "The Golden Rules",
         body: [
-          "1. Never eat a wild mushroom unless you are 100% certain of its identity. Not 95%, not 99% — absolute certainty. If there is any doubt at all, do not eat it.",
+          "1. Never eat a wild mushroom unless an expert has checked that very mushroom in person. Being sure yourself is not enough. US Poison Control says that almost everyone it helps with mushroom poisoning was sure they had picked a safe one. No app, photo or book can show that a mushroom is safe.",
           "2. Learn the deadly species first. Before learning which mushrooms are edible, learn which ones can kill you. Know the Destroying Angel, the Death Cap, and the deadly Galerina in your area.",
           "3. Learn from experienced foragers. Books and apps (including Orangutany) are valuable tools, but nothing replaces hands-on guidance from someone with years of field experience. Join a local mycological society.",
-          "4. Start with distinctive species. Begin with mushrooms that are easy to identify and have no dangerous look-alikes — Giant Puffballs, Chicken of the Woods, and Morels are good starting points.",
-          "5. Check every single specimen. Even in a cluster of the same species, inspect each mushroom individually. Different species can grow side by side.",
+          "4. Do not trust a mushroom because people call it easy. Even the famous ones have dangerous look-alikes. A young Destroying Angel, which is deadly, can be mistaken for a giant puffball. A false morel, which can kill, can be mistaken for a morel. The poisonous Purple Dye Polypore can be mistaken for Chicken of the Woods.",
+          "5. Have every single mushroom checked. Different species can grow side by side, even in one cluster.",
         ],
       },
       {
         heading: "Common Mistakes",
         body: [
-          "Relying on a single feature for identification. No single characteristic — colour, shape, location — is enough. Always check multiple features.",
-          "Assuming that if an animal eats it, humans can too. Squirrels and slugs can safely eat mushrooms that are lethal to humans.",
-          "Trusting folk tests. There are no reliable folk tests for edibility — no silver spoon test, no garlic test, no peeling test. These myths have contributed to poisonings.",
+          "Relying on a single feature for identification. No single characteristic — colour, shape, location — is enough. Look at many, and still have an expert check the mushroom before anyone eats it.",
+          "Assuming that if an animal eats it, humans can too. Bite marks from slugs, insects or squirrels do not show that a mushroom is safe for people.",
+          "Trusting folk tests. There are no reliable folk tests for edibility — no silver spoon test, no garlic test, no peeling test. Trying a small piece is not a test either, and cooking does not make a poisonous mushroom safe. These myths have contributed to poisonings.",
           "Assuming all mushrooms in a group are the same species. Always examine specimens individually.",
         ],
       },
       {
-        heading: "If Someone Is Poisoned",
+        heading: "If Someone May Have Eaten a Wild Mushroom",
         body: [
-          "Call poison control or emergency services immediately. If possible, save a sample of the mushroom that was eaten (or a photo) — this helps medical professionals determine the correct treatment.",
-          "Note the time of ingestion and the time symptoms appeared. Delayed symptoms (more than 6 hours after eating) are particularly dangerous, as they may indicate poisoning by amatoxin-containing species like the Destroying Angel or Death Cap, which cause liver failure.",
-          "Do not wait for symptoms to worsen before seeking help. Early treatment dramatically improves outcomes in serious mushroom poisonings.",
+          "Call for help now, even if they feel fine. The emergency and poison centre numbers are at the top of this page. Do not wait for symptoms, and do not make anyone vomit.",
+          "Say when the meal was, how much was eaten, who shared it and how each person feels. Take any leftover mushroom with you, but do not go looking for one.",
+          "The time until people get sick does not show how bad it is. Some deadly mushrooms make people sick within two hours. The Death Cap usually takes 6 to 24 hours, and some webcaps take days or even weeks. By then the poison can already be harming the liver or the kidneys. People with Death Cap poisoning may also feel better for a day or more while the liver is still being hurt.",
         ],
       },
     ],
@@ -578,7 +556,7 @@ const articles: Record<string, ArticleContent> = {
         heading: "Destroying Angel (Amanita virosa / A. bisporigera)",
         body: [
           "A tall, elegant, completely white mushroom that emerges from an egg-like structure in the soil. The cap can reach 12 cm across, the stalk up to 15 cm. Key features: white gills, a ring on the stalk, and a cup-like volva at the base (often buried — dig carefully to see it).",
-          "This mushroom is responsible for numerous deaths worldwide. It contains amatoxins that destroy the liver and kidneys. Symptoms are delayed 8-12 hours after ingestion, which is dangerously misleading — by the time symptoms appear, significant organ damage has already occurred. A period of apparent recovery often follows, before catastrophic liver failure sets in days later. Without aggressive medical treatment, the victim will likely die.",
+          "This mushroom has killed many people. It contains amatoxins, the same group of poisons as the Death Cap. The sickness is delayed: people usually feel fine for 6 to 24 hours after the meal, while the poison can already be harming the liver. Then bad vomiting and diarrhea start. After that they may feel better for a day or more, but the liver and other organs, such as the kidneys, can stop working 3 to 5 days after the meal. Never wait for symptoms. Get help now, even if the person feels fine.",
         ],
       },
       {
@@ -604,42 +582,44 @@ const articles: Record<string, ArticleContent> = {
     ],
   },
   "edible-mushrooms-beginners": {
-    title: "Best Edible Mushrooms for Beginners",
+    title: "Mushrooms Beginners Can Learn About",
     description:
-      "Start your foraging journey with species that are distinctive, delicious, and relatively safe to identify. These beginner-friendly mushrooms are excellent first finds.",
+      "Five wild mushrooms that beginners often learn first, and the dangerous look-alikes to know. Have an expert check every find before anyone eats it.",
     category: "Foraging",
     sections: [
       {
         heading: "Chanterelles (Cantharellus cibarius)",
         body: [
-          "Golden-yellow, funnel-shaped mushrooms with blunt, forking ridges (not true gills) running down the stalk. They have a distinctive fruity, apricot-like smell. Found on the ground in hardwood and mixed forests from summer through autumn. Their false ridges, golden colour, and apricot scent make them quite distinctive once you know what to look for.",
-          "Look-alike warning: Jack O'Lantern mushrooms (Omphalotus olearius) are orange and grow in clusters on wood — they have true, sharp gills (not blunt ridges) and cause severe gastrointestinal distress. Always check that your chanterelle has blunt, forking ridges and grows from soil, not wood.",
+          "Golden-yellow, funnel-shaped mushrooms with blunt, forking ridges (not true gills) running down the stalk. They have a distinctive fruity, apricot-like smell. Found on the ground in hardwood and mixed forests from summer through autumn. The ridges, the golden colour and the apricot smell are clues, not proof.",
+          "Look-alike warning: Jack O'Lantern mushrooms (Omphalotus olearius) are poisonous. They are orange too, and they cause vomiting and stomach pain. They have true, sharp gills and grow in clusters on wood. But that wood can be buried, so they can seem to grow from soil.",
         ],
       },
       {
         heading: "Giant Puffball (Calvatia gigantea)",
         body: [
-          "Unmistakable when large — a round white ball that can grow bigger than a football. Edible when the interior is pure, uniform white. Always slice open to confirm: if you see any hint of yellow, brown, or the outline of a developing mushroom inside (which would indicate an Amanita egg), discard it. Best sliced into steaks and fried in butter.",
+          "A round white ball that can grow bigger than a football. The inside is white at first, then turns yellow and brown. Once it is no longer pure white, it is too old to eat.",
+          "Look-alike warning: young Amanitas start as small white balls, and some of them, such as the Destroying Angel, are deadly. Poisonous earthballs can look like small puffballs too. People cut a puffball from top to bottom to look for the outline of a cap and stalk, but that outline can be faint. A white inside does not show that a mushroom is safe.",
         ],
       },
       {
         heading: "Oyster Mushroom (Pleurotus ostreatus)",
         body: [
-          "Fan-shaped mushrooms growing in overlapping shelves on dead or dying hardwood trees. White to grey-brown with white gills running down a short, off-centre stalk. They have a mild, pleasant smell. Available year-round in mild climates — they can even fruit in winter. One of the easiest edible mushrooms to learn.",
+          "Fan-shaped mushrooms growing in overlapping shelves on dead or dying hardwood trees. White to grey-brown with white gills running down a short, off-centre stalk. They have a mild, pleasant smell. Available year-round in mild climates — they can even fruit in winter.",
+          "Look-alike warning: Angel Wings (Pleurocybella porrigens) is thin and white and grows on conifer wood. It can kill people who have kidney disease.",
         ],
       },
       {
         heading: "Morels (Morchella species)",
         body: [
-          "Distinctive honeycomb-patterned caps on a white stalk. The key identification test: true morels are completely hollow from top to bottom when sliced in half. They fruit in spring, often in disturbed soil, old orchards, or recently burned areas.",
-          "Critical warning: False morels (Gyromitra species) have brain-like wrinkled caps (not honeycomb pits) and are not hollow inside. They contain gyromitrin, which can cause serious illness or death. Always slice your morel in half to confirm it is hollow.",
+          "Honeycomb-patterned caps on a white stalk. True morels are hollow from top to bottom when cut in half. They fruit in spring, often in disturbed soil, old orchards, or recently burned areas. Never eat them raw: in 2023, 51 people got ill after eating at a restaurant in Montana, and two of them died. The likely cause was morels, above all raw ones.",
+          "Look-alike warning: False morels (Gyromitra species) contain gyromitrin, a poison that can kill. They have wrinkled, brain-like caps and chambers inside. A hollow middle is a clue, not proof that a mushroom is safe.",
         ],
       },
       {
         heading: "Chicken of the Woods (Laetiporus sulphureus)",
         body: [
-          "Bright orange-and-yellow bracket fungus growing in large shelves on trees. Young specimens are tender with a texture often compared to chicken. Found from late spring through autumn on oaks and other hardwoods. Its vivid colours and growth form make it one of the most recognizable edible fungi.",
-          "Note: some people experience gastrointestinal reactions, especially from specimens growing on eucalyptus or conifers. Always cook thoroughly and try a small amount first.",
+          "Bright orange-and-yellow bracket fungus growing in large shelves on trees. Young specimens are tender with a texture often compared to chicken. Found from late spring through autumn on oaks and other hardwoods.",
+          "Look-alike warning: the poisonous Purple Dye Polypore (Hapalopilus) can be mistaken for it. Chicken of the Woods itself makes some people ill, above all raw or undercooked, and some people are allergic to it. Trying a small piece is not a safety test.",
         ],
       },
     ],
@@ -707,8 +687,6 @@ export default async function ArticlePage({
   const article = articles[slug];
   if (!article) notFound();
 
-  const faqs = articleFAQs[slug] || [];
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -764,26 +742,11 @@ export default async function ArticlePage({
           },
         ],
       },
-      ...(faqs.length > 0
-        ? [
-            {
-              "@type": "FAQPage",
-              mainEntity: faqs.map((faq) => ({
-                "@type": "Question",
-                name: faq.question,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: faq.answer,
-                },
-              })),
-            },
-          ]
-        : []),
     ],
   };
 
   return (
-    <section className="py-16">
+    <section className="pt-4 pb-10 sm:py-16">
       <Suspense>
         <ArticleHighlighter />
       </Suspense>
@@ -798,14 +761,15 @@ export default async function ArticlePage({
         >
           &larr; Back to Learn
         </Link>
-        <article className="mt-6 space-y-8">
+        <article className="mt-3 space-y-8 sm:mt-6">
           <header>
             <span className="text-xs font-medium uppercase tracking-wider text-primary">
               {article.category}
             </span>
-            <h1 className="mt-2 font-[family-name:var(--font-heading)] text-3xl font-bold text-foreground">
+            <h1 className="mt-2 font-[family-name:var(--font-heading)] text-2xl font-bold text-foreground min-[380px]:text-3xl">
               {article.title}
             </h1>
+            {article.category === "Safety" && <div className="mt-3 sm:mt-4"><EmergencyBox /></div>}
             <p className="mt-3 text-lg text-foreground/70 leading-relaxed">
               {article.description}
             </p>
@@ -827,6 +791,19 @@ export default async function ArticlePage({
               {sectionDiagrams[slug]?.[section.heading]}
             </div>
           ))}
+          {article.category === "Foraging" && <EmergencyBox />}
+          {articleSources[slug] && (
+            <div>
+              <h2 className="text-xl font-semibold text-foreground">Sources</h2>
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                {articleSources[slug].map((s) => (
+                  <li key={s.url}>
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{s.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="border-t border-border/50 pt-8">
             <p className="text-xs text-muted-foreground/60">
               By the Orangutany Team
