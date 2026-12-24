@@ -90,7 +90,7 @@ export default function Home() {
               <p role="status" className="flex items-center gap-2 text-sm font-medium text-primary">
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>
-                  {upgrade.state === "welcome" && "Welcome to Pro! Your membership is on."}
+                  {upgrade.state === "active" && "Your Pro membership is active."}
                   {upgrade.state === "checking" && "Checking your membership..."}
                   {upgrade.state === "signed-out" && "Sign in to see your membership."}
                   {upgrade.state === "not-yet" && (
