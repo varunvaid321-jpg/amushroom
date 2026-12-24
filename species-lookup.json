@@ -600,7 +600,7 @@
       },
       {
         "name": "Purple-Spored Puffball (Calvatia cyathiformis)",
-        "slug": "calvatia-cyathiformis",
+        "slug": null,
         "imageUrl": null,
         "distinction": "A close relative that's also edible when young."
       }
@@ -1302,7 +1302,7 @@
       },
       {
         "name": "Hemlock Varnish Shelf (Ganoderma tsugae)",
-        "slug": "ganoderma-tsugae",
+        "slug": null,
         "imageUrl": null,
         "distinction": "Extremely similar to Reishi — glossy, reddish, same shape."
       },
@@ -1496,7 +1496,7 @@
     "lookAlikes": [
       {
         "name": "Bear's Head Tooth (Hericium americanum)",
-        "slug": "hericium-americanum",
+        "slug": null,
         "imageUrl": null,
         "distinction": "Very similar but has branching structure — spines hang from multiple short branches rather than a single compact mass."
       },
@@ -1909,7 +1909,7 @@
     "lookAlikes": [
       {
         "name": "White-pored Chicken of the Woods (Laetiporus cincinnatus)",
-        "slug": "laetiporus-cincinnatus",
+        "slug": null,
         "imageUrl": null,
         "distinction": "Very closely related and also edible."
       },
@@ -1921,7 +1921,7 @@
       },
       {
         "name": "Velvet-top Fungus (Phaeolus schweinitzii)",
-        "slug": "phaeolus-schweinitzii",
+        "slug": null,
         "imageUrl": null,
         "distinction": "Another bracket fungus found on conifers."
       }
