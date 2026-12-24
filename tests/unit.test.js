@@ -761,6 +761,30 @@ test('mushroom-stories.json: no story mentions "unlimited scans" or leaks pro ca
   }
 });
 
+// A safety net for wording only: it cannot tell whether a story is true or
+// complete. A new or changed story still has to be read by someone.
+test('mushroom-stories.json: a story under a scan never says a mushroom is good to eat, easy to recognise or worth testing', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(root, 'mushroom-stories.json'), 'utf8'));
+  const banned = [
+    // eating verdicts
+    /\b(edible|edibles)\b/i,
+    /\bsafest (?!approach)|\bsafe (for|and good)\b|\bnot (dangerously|considered dangerous)|completely harmless/i,
+    // taste and kitchen: the match may be a wild mushroom
+    /\b(tastes?|tasting|tasty|flavou?rs?|flavou?rful|delicious|delicacy|gourmet|culinary|cuisine|umami|seasoning)\b/i,
+    /\b(cooks?|cooked|cooking|grilled|fried|roasted|pickl\w*|salted|soups?|recipes?|kitchen)\b/i,
+    // no feature proves what a mushroom is
+    /foolproof|unmistakable|easy to (identify|recogni[sz]e)|instantly recogni[sz]able|field test|lie detector|your lifeline/i,
+    // orders to cut, press, snap or lick the mushroom
+    /(^|[.!?:;\u2014]\s+)(cut|press|snap|break|scratch|taste|smell|lick|apply|pull|flip|feel|touch|squeeze|turn it|try)\b/i,
+  ];
+  for (const [key, entry] of Object.entries(data)) {
+    for (const pattern of banned) {
+      const found = entry.story.match(pattern);
+      assert.ok(!found, `${key} story: "${found && found[0].trim()}"`);
+    }
+  }
+});
+
 test('mushroom-stories.json: covers common grocery store mushrooms', () => {
   const data = JSON.parse(fs.readFileSync(path.join(root, 'mushroom-stories.json'), 'utf8'));
   const grocery = [
