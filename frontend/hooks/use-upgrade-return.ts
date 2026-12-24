@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getMe, type User } from "@/lib/api";
 import { useAuth } from "@/hooks/use-auth";
-import { trackPurchaseConversion } from "@/lib/gtag";
 
 type Plan = "monthly" | "lifetime";
 interface Started { plan: Plan; userId: number; at: number }
@@ -25,7 +24,8 @@ export function rememberCheckout(plan: Plan, userId: number) {
 function readStarted(): Started | null {
   try {
     const s = JSON.parse(sessionStorage.getItem(KEY) || "null") as Started | null;
-    const ok = s && (s.plan === "monthly" || s.plan === "lifetime") && Date.now() - s.at < MAX_AGE_MS;
+    const age = Date.now() - Number(s?.at);
+    const ok = s && (s.plan === "monthly" || s.plan === "lifetime") && Number.isInteger(s.userId) && age >= 0 && age < MAX_AGE_MS;
     return ok ? s : null;
   } catch {
     return null;
@@ -45,14 +45,15 @@ const hasPlan = (tier: string, plan: Plan) => tier === "pro_lifetime" || (plan =
 
 /**
  * What to say after the payment page sends someone back to /?upgraded=1.
- * That address proves nothing: anybody can open it. We speak up only if this tab really left for the payment page,
- * and say "Welcome to Pro" only when the server says this account has the plan that was picked.
+ * Neither that address nor our own note proves a payment: the note only says this tab left for the payment page.
+ * So nothing is counted as a purchase here (the server's payment records are for that), and we only say what the
+ * server confirms: this account has a Pro membership.
  */
 export function useUpgradeReturn() {
   const { user, loading, refresh } = useAuth();
   const [started, setStarted] = useState<Started | null>(null);
   const [tries, setTries] = useState(0);
-  const [welcome, setWelcome] = useState(false);
+  const [activeFor, setActiveFor] = useState<number | null>(null);
 
   useEffect(() => {
     const back = new URLSearchParams(window.location.search).get("upgraded") === "1";
@@ -62,7 +63,7 @@ export function useUpgradeReturn() {
       setStarted(s);
       return;
     }
-    // Cancelled, opened by hand, or already welcomed: nothing to announce or count.
+    // Cancelled, opened by hand, or already welcomed: nothing to announce.
     forget();
     if (back) clearAddress();
   }, []);
@@ -72,19 +73,18 @@ export function useUpgradeReturn() {
   useEffect(() => {
     if (!started || loading || !user) return;
     if (!mine) {
+      // Somebody else is signed in now: drop the note for good, also if the first person comes back.
       forget();
       clearAddress();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- follows a change of account
+      setStarted(null);
       return;
     }
-    const settle = () => {
+    if (hasPlan(user.tier, started.plan)) {
       forget();
       clearAddress();
       setStarted(null);
-      setWelcome(true);
-      trackPurchaseConversion(started.plan);
-    };
-    if (hasPlan(user.tier, started.plan)) {
-      settle();
+      setActiveFor(started.userId);
       return;
     }
     if (tries >= TRIES) return;
@@ -112,11 +112,13 @@ export function useUpgradeReturn() {
     forget();
     clearAddress();
     setStarted(null);
-    setWelcome(false);
+    setActiveFor(null);
   }, []);
 
-  const state = welcome
-    ? ("welcome" as const)
+  // Tied to the account: it goes away on sign-out, for another person, and if the membership ends.
+  const active = !!user && user.id === activeFor && (user.tier === "pro" || user.tier === "pro_lifetime");
+  const state = active
+    ? ("active" as const)
     : !started
       ? null
       : !loading && !user
