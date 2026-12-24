@@ -173,7 +173,7 @@ export function ProfilePanel({
         )}
 
         {/* Taxonomy */}
-        {match.taxonomy && (
+        {(match.taxonomy.genus || match.taxonomy.family || match.taxonomy.order) && (
           <>
             <Separator className="bg-border/50" />
             <div>

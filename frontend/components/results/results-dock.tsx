@@ -3,7 +3,8 @@
 import { NeverEatNote } from "./never-eat-note";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Microscope, Lock, ArrowLeft, BookOpen, CheckCircle2, Share2 } from "lucide-react";
-import type { Match, UploadGuidance } from "@/lib/api";
+import type { ScanResult } from "@/lib/scan-result";
+import { friendlyConsistencyMessage } from "@/lib/format-utils";
 import { shareMatchCard } from "@/lib/share-card";
 import { matchMargin, hasDeadlyAlternate } from "@/lib/edibility";
 import { ProfilePanel } from "./profile-panel";
@@ -15,11 +16,8 @@ import { Button } from "@/components/ui/button";
 
 interface ResultsDockProps {
   state: "idle" | "loading" | "ready";
-  matches: Match[];
-  uploadGuidance: UploadGuidance | null;
+  scan: ScanResult | null;
   qualityNotice?: string;
-  quotaExceeded?: boolean;
-  quotaTier?: string;
   isSavedScan?: boolean;
   onBackToLibrary?: () => void;
   isLoggedIn?: boolean;
@@ -30,11 +28,8 @@ interface ResultsDockProps {
 
 export function ResultsDock({
   state,
-  matches,
-  uploadGuidance,
+  scan,
   qualityNotice,
-  quotaExceeded,
-  quotaTier,
   isSavedScan,
   onBackToLibrary,
   isLoggedIn,
@@ -57,7 +52,7 @@ export function ResultsDock({
     return null;
   }
 
-  if (state === "loading") {
+  if (state === "loading" || !scan) {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card py-16 text-center">
         <Loader2 className="mb-3 h-8 w-8 animate-spin text-primary" />
@@ -69,7 +64,7 @@ export function ResultsDock({
   }
 
   // Filter: only show matches with >= 30% confidence
-  const viableMatches = matches.filter((m) => m.score >= 30);
+  const viableMatches = scan.matches.filter((m) => m.score >= 30);
 
   if (viableMatches.length === 0) {
     return (
@@ -87,9 +82,12 @@ export function ResultsDock({
         )}
         <div className="flex flex-col items-center justify-center rounded-xl border border-border py-16 text-center">
           <Microscope className="mb-3 h-10 w-10 text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground">
-            No likely matches found. Try uploading clearer photos from multiple angles.
+          <p className="px-4 text-sm text-muted-foreground">
+            {scan.notMushroom
+              ? "We couldn't see a mushroom in these photos. Try one clear photo with the whole mushroom in view."
+              : "No likely matches found. Try uploading clearer photos from multiple angles."}
           </p>
+          {scan.unreadable > 0 && <p className="mt-2 px-4 text-sm text-muted-foreground">One or more possible matches could not be read.</p>}
           <div className="mt-4 px-4"><NeverEatNote tone="strong">No match is not a safe result. Never eat a wild mushroom based on a photo or an app.</NeverEatNote></div>
         </div>
       </div>
@@ -97,7 +95,7 @@ export function ResultsDock({
   }
 
   // Anonymous soft wall — show teaser with blur overlay
-  if (quotaExceeded && quotaTier === "anonymous") {
+  if (scan.quotaExceeded && scan.quota?.tier === "anonymous") {
     const top = viableMatches[0];
     return (
       <div className="space-y-4">
@@ -201,8 +199,17 @@ export function ResultsDock({
         </div>
       )}
 
-      <div className="max-w-lg mx-auto">
-        {(viableMatches[0]?.score ?? 0) < 70 ? (
+      <div className="max-w-lg mx-auto space-y-3">
+        {scan.notMushroom && (
+          <NeverEatNote tone="strong">These photos may not show a mushroom, so the names below may be wrong. Try one clear photo with the whole mushroom in view.</NeverEatNote>
+        )}
+        {scan.consistencyCheck?.likelyMixed && (
+          <NeverEatNote tone="strong">{friendlyConsistencyMessage(scan.consistencyCheck)}</NeverEatNote>
+        )}
+        {scan.unreadable > 0 && (
+          <NeverEatNote tone="strong">One or more possible matches could not be read, so this list is not complete.</NeverEatNote>
+        )}
+        {(viableMatches[0]?.score ?? 0) < 70 && !scan.notMushroom ? (
           <NeverEatNote tone="strong">Tentative result: the model is unsure. Treat these as leads to check against the look-alikes, never as a reason to eat a mushroom.</NeverEatNote>
         ) : (
           <NeverEatNote>Match scores are the model&apos;s estimate. Never eat a wild mushroom based on a photo or an app result.</NeverEatNote>

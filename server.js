@@ -24,6 +24,7 @@ const {
   buildSessionCookie,
   buildClearSessionCookie
 } = require('./src/auth');
+const { firstText, scoreOf, readSuggestions, saysNotMushroom, inferEdible, buildWhyMatch } = require('./src/scan-result');
 const {
   createOAuthState,
   consumeOAuthState,
@@ -195,6 +196,7 @@ const MAX_UPLOAD_IMAGES = 5;
 const IDENTIFY_BODY_MAX_BYTES = Math.ceil((MAX_IMAGE_BYTES * MAX_UPLOAD_IMAGES * 4) / 3) + 1024 * 1024;
 const MIX_CHECK_TRIGGER_TOP_CONFIDENCE = 90;
 const MIX_CHECK_TRIGGER_MARGIN = 15;
+const IDENTIFY_TIMEOUT_MS = Number(process.env.IDENTIFY_TIMEOUT_MS || 60_000);
 
 const ADMIN_EMAILS = new Set((process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean));
 
@@ -611,55 +613,6 @@ function redirect(req, res, location) {
   res.end();
 }
 
-function firstText(value) {
-  if (typeof value === 'string' && value.trim()) return value.trim();
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      if (typeof item === 'string' && item.trim()) return item.trim();
-      if (item && typeof item.name === 'string' && item.name.trim()) return item.name.trim();
-    }
-  }
-  if (value && typeof value === 'object' && typeof value.name === 'string' && value.name.trim()) {
-    return value.name.trim();
-  }
-  return '';
-}
-
-function toPercent(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return 0;
-  if (n <= 1) return Math.round(n * 100);
-  return Math.round(Math.min(100, Math.max(0, n)));
-}
-
-function inferEdible(details = {}) {
-  const edible = details.edibility ?? details.edible ?? details.is_edible;
-  if (typeof edible === 'string') {
-    const normalized = edible.trim().toLowerCase();
-    const labels = {
-      choice: 'Edible (choice)',
-      edible: 'Edible',
-      'edible when cooked': 'Edible when cooked',
-      caution: 'Caution',
-      medicinal: 'Medicinal',
-      inedible: 'Inedible',
-      poisonous: 'Poisonous',
-      deadly: 'Deadly poisonous'
-    };
-    return labels[normalized] || edible;
-  }
-  if (typeof edible === 'boolean') return edible ? 'Edible' : 'Not edible';
-
-  const text = [details.edibility, details.edibility_description, details.toxicity, details.warning]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-
-  if (text.includes('poison') || text.includes('toxic') || text.includes('not edible')) return 'Not edible';
-  if (text.includes('edible')) return 'Edible';
-  return 'Unknown';
-}
-
 function inferPsychedelic(details = {}) {
   const value = details.psychoactive ?? details.psychedelic ?? details.is_psychoactive;
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
@@ -765,35 +718,6 @@ function buildFallbackTraits({ edibility, taxonomy, description, scientificName 
   return traits.slice(0, 4);
 }
 
-function buildWhyMatch({ score, traits, description, edibility, psychoactive, uploadGuidance }) {
-  const reasons = [];
-
-  if (score >= 80) reasons.push(`High confidence prediction (${score}%).`);
-  else if (score >= 55) reasons.push(`Moderate confidence prediction (${score}%).`);
-  else reasons.push(`Low confidence prediction (${score}%). Treat as a hint only.`);
-
-  if (traits.length) {
-    reasons.push(`Key visual traits align: ${traits.slice(0, 2).join('; ')}.`);
-  } else if (description) {
-    reasons.push('The species profile details align with what was visible in your photos.');
-  }
-
-  if (uploadGuidance.missingRecommendedRoles.length === 0) {
-    reasons.push('You provided all core angles (top, gills, stalk, environment), which improves quality.');
-  } else {
-    reasons.push(`Adding photos of the ${uploadGuidance.missingRecommendedRoles.join(', ').replace(/, ([^,]*)$/, ' and $1')} could improve this identification.`);
-  }
-
-  if (String(edibility).toLowerCase().includes('poison') || String(edibility).toLowerCase().includes('deadly')) {
-    reasons.push('Safety signal indicates possible toxicity.');
-  }
-  if (String(psychoactive).toLowerCase().includes('yes')) {
-    reasons.push('This species is known to contain psychoactive compounds.');
-  }
-
-  return reasons.slice(0, 4);
-}
-
 // GBIF keeps old names as synonyms. The identification API sometimes returns a
 // synonym's GBIF key, and a map drawn from that key shows only the records still
 // filed under the old name (e.g. Psathyrella candolleana: 16k of 38k sightings).
@@ -832,22 +756,14 @@ async function resolveAcceptedGbifIds(matches) {
 }
 
 function normalizeMatches(payload, uploadGuidance) {
-  const suggestions =
-    payload?.result?.classification?.suggestions ||
-    payload?.result?.suggestions ||
-    payload?.suggestions ||
-    [];
-
-  return suggestions.slice(0, 3).map((suggestion) => {
+  return readSuggestions(payload).slice(0, 3).map((suggestion) => {
     const details = suggestion.details || suggestion.result || {};
+    const scientificName = firstText(suggestion.name) || firstText(details.scientific_name);
     const commonName =
       firstText(details.common_names) ||
       firstText(details.common_name) ||
       firstText(suggestion.common_names) ||
-      suggestion.name ||
-      'Unknown species';
-
-    const scientificName = suggestion.name || firstText(details.scientific_name) || commonName;
+      scientificName;
     const traits = extractTraits(details);
     const taxonomy = details.taxonomy && typeof details.taxonomy === 'object' ? details.taxonomy : null;
     // Enrich look-alikes with guide data (images, distinction, guide links)
@@ -867,7 +783,7 @@ function normalizeMatches(payload, uploadGuidance) {
     const representativeImage = firstText(details.image);
     const edibility = inferEdible(details);
     const psychoactive = inferPsychedelic(details);
-    const score = toPercent(suggestion.probability ?? suggestion.confidence ?? suggestion.score ?? 0);
+    const score = scoreOf(suggestion);
 
     const caution =
       firstText(details.warning) ||
@@ -899,8 +815,7 @@ function normalizeMatches(payload, uploadGuidance) {
       inaturalistId: details.inaturalist_id ?? null,
       whyMatch: buildWhyMatch({
         score,
-        traits: traits.length ? traits : buildFallbackTraits({ edibility, taxonomy, description, scientificName }),
-        description,
+        traits,
         edibility,
         psychoactive,
         uploadGuidance
@@ -918,6 +833,7 @@ function buildIdentifyUrl(includeDetails = true) {
 
 async function requestIdentification(images, includeDetails = true) {
   let upstreamResponse;
+  let rawText;
   try {
     upstreamResponse = await fetch(buildIdentifyUrl(includeDetails), {
       method: 'POST',
@@ -925,13 +841,14 @@ async function requestIdentification(images, includeDetails = true) {
         'Content-Type': 'application/json',
         'Api-Key': process.env.MUSHROOM_API_KEY
       },
-      body: JSON.stringify({ images, similar_images: true })
+      body: JSON.stringify({ images, similar_images: true }),
+      signal: AbortSignal.timeout(IDENTIFY_TIMEOUT_MS)
     });
+    rawText = await upstreamResponse.text();
   } catch {
     throw new Error('Failed to reach identification API.');
   }
 
-  const rawText = await upstreamResponse.text();
   let parsed = {};
   try {
     parsed = rawText ? JSON.parse(rawText) : {};
@@ -949,13 +866,7 @@ async function requestIdentification(images, includeDetails = true) {
 }
 
 function extractTopPrediction(payload) {
-  const suggestions =
-    payload?.result?.classification?.suggestions ||
-    payload?.result?.suggestions ||
-    payload?.suggestions ||
-    [];
-
-  const top = suggestions[0];
+  const top = readSuggestions(payload)[0];
   if (!top) return null;
 
   const details = top.details || top.result || {};
@@ -963,11 +874,11 @@ function extractTopPrediction(payload) {
     firstText(details.common_names) ||
     firstText(details.common_name) ||
     firstText(top.common_names) ||
-    top.name ||
+    firstText(top.name) ||
     'Unknown species';
 
-  const scientificName = top.name || firstText(details.scientific_name) || commonName;
-  const confidence = toPercent(top.probability ?? top.confidence ?? top.score ?? 0);
+  const scientificName = firstText(top.name) || firstText(details.scientific_name) || commonName;
+  const confidence = scoreOf(top);
   return { commonName, scientificName, confidence };
 }
 
@@ -1947,13 +1858,19 @@ async function handleIdentify(req, res) {
   let kindwiseCalls = 1;
 
   const tIdentified = Date.now();
-  const matches = normalizeMatches(parsed, uploadGuidance);
-  if (!matches.length) {
-    // Paid call was made: the scan stays counted (stops repeat junk uploads).
-    recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
-    sendJson(req, res, 502, { error: 'API returned no suggestions. Try different photos.' }, deviceHeaders);
+  let matches;
+  try {
+    matches = normalizeMatches(parsed, uploadGuidance);
+  } catch (error) {
+    // The answer could not be read. That is not the user's doing, so give the scan back.
+    console.error('[identify] Unreadable answer:', error.message);
+    recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: 0 }).catch(() => {});
+    await releaseReservation();
+    sendJson(req, res, 502, { error: "We couldn't read the result. This scan was not counted. Please try again." }, deviceHeaders);
     return;
   }
+  // No suggestion at all is a real answer ("no match"). A paid call was made, so the scan stays counted.
+  const notMushroom = saysNotMushroom(parsed);
 
   // The steps below are independent, so they run at the same time rather than
   // one after another: map-key lookup, quota bookkeeping and (only when the
@@ -1972,7 +1889,7 @@ async function handleIdentify(req, res) {
       quotaInfo = { tier: 'anonymous', used: updated.used, limit: updated.limit };
     }
   })();
-  const consistencyDone = !auth?.user
+  const consistencyDone = !auth?.user || !matches.length
     ? Promise.resolve(null)
     : shouldRunConsistencyCheck(images, matches)
       ? runConsistencyCheck(images, () => { kindwiseCalls += 1; }).catch(() => null)
@@ -1989,15 +1906,18 @@ async function handleIdentify(req, res) {
 
   let uploadId = null;
   try {
-    uploadId = await createUploadRecord({
-      userId: auth?.user?.id || null,
-      sessionId: auth?.sessionId || null,
-      images,
-      imageMeta,
-      photoRoles,
-      matches,
-      consistencyCheck
-    });
+    // A scan with no match is not saved, as before
+    if (matches.length) {
+      uploadId = await createUploadRecord({
+        userId: auth?.user?.id || null,
+        sessionId: auth?.sessionId || null,
+        images,
+        imageMeta,
+        photoRoles,
+        matches,
+        consistencyCheck
+      });
+    }
   } catch {
     // For logged-in users, fail hard — they expect saved scans
     if (auth?.user?.id) {
@@ -2015,7 +1935,7 @@ async function handleIdentify(req, res) {
     uploadId: uploadId || null
   }, clientIp, req.headers['user-agent'] || null);
 
-  sendJson(req, res, 200, { matches, uploadGuidance, consistencyCheck, uploadId, quota: quotaInfo }, deviceHeaders);
+  sendJson(req, res, 200, { matches, notMushroom, uploadGuidance, consistencyCheck, uploadId, quota: quotaInfo }, deviceHeaders);
 }
 
 function handleDesignTokens(req, res) {

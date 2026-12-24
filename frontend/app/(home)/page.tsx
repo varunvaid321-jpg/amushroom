@@ -22,7 +22,6 @@ import { InSeasonSection } from "@/components/hero/in-season-section";
 
 export default function Home() {
   const [refreshKey, setRefreshKey] = useState(0);
-  const [viewingSavedScan, setViewingSavedScan] = useState(false);
   const [showUpgradeBanner, setShowUpgradeBanner] = useState(false);
 
 
@@ -44,9 +43,9 @@ export default function Home() {
     previews,
     photoCount,
     resultsState,
-    matches,
-    uploadGuidance,
-    consistencyCheck,
+    scan,
+    scanNumber,
+    isSavedScan,
     qualityNotice,
     statusText,
     addFile,
@@ -55,8 +54,6 @@ export default function Home() {
     loadSavedUpload,
     uploadStory,
     saveStory,
-    quotaExceeded,
-    quotaInfo,
   } = uploads;
 
   const quotaBlocked = quota.remaining !== null && quota.remaining <= 0;
@@ -79,14 +76,12 @@ export default function Home() {
   };
 
   const handleLoadUpload = (uploadId: string) => {
-    setViewingSavedScan(true);
     loadSavedUpload(uploadId);
     const target = window.innerWidth < 1024 ? "results" : "upload";
     scrollToId(target);
   };
 
   const handleBackToLibrary = () => {
-    setViewingSavedScan(false);
     clearAll();
     scrollToId("library");
   };
@@ -135,13 +130,11 @@ export default function Home() {
             </div>
             <div id="results" className="scroll-mt-[72px] lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
               <ResultsDock
+                key={scanNumber}
                 state={resultsState}
-                matches={matches}
-                uploadGuidance={uploadGuidance}
+                scan={scan}
                 qualityNotice={qualityNotice}
-                quotaExceeded={quotaExceeded}
-                quotaTier={quotaInfo?.tier}
-                isSavedScan={viewingSavedScan}
+                isSavedScan={isSavedScan}
                 onBackToLibrary={handleBackToLibrary}
                 isLoggedIn={!!user}
                 uploadStory={uploadStory}
