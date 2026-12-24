@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, type ChangeEvent } from "react";
 import { Camera, ImagePlus, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { isNative, pickImageNative } from "@/lib/capacitor-camera";
 
@@ -10,10 +11,13 @@ const SLOT_LABELS = [
   "Bottom / gills",
   "Stalk",
   "Environment",
-  "Extra detail",
+  "Any view",
 ];
 
 export const SLOT_ROLES = ["top", "gills", "stalk", "environment", "extra"];
+
+/** The slot that says nothing about the angle. The first photo on a phone goes here, because we don't ask what it shows. */
+const ANY_VIEW = 4;
 
 interface PhotoSlotsProps {
   files: (File | null)[];
@@ -30,12 +34,30 @@ export function PhotoSlots({
   onRemoveSlot,
   disabled,
 }: PhotoSlotsProps) {
+  // Phones begin with one clear choice. After the first photo they see their photos plus the next empty angles,
+  // four tiles in all (always at least one empty while there is room), so Analyze stays close.
+  // Wider screens show all five from the start.
+  const filled = Array.from({ length: 5 }, (_, i) => !!files[i] || !!previews[i]);
+  const empty = !filled.includes(true);
+  const photos = filled.filter(Boolean).length;
+  const open = filled.flatMap((has, i) => (has ? [] : [i])).slice(0, Math.max(1, 4 - photos));
+
+  // The button just used disappears after adding the first photo or removing one, so hand keyboard and screen
+  // reader focus on: to Analyze when it can be used, otherwise to the photos themselves.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const moveFocus = (toAnalyze: boolean) =>
+    requestAnimationFrame(() => {
+      const analyze = toAnalyze ? (document.getElementById("analyze-photos") as HTMLButtonElement | null) : null;
+      (analyze && !analyze.disabled ? analyze : boxRef.current)?.focus({ preventScroll: true });
+    });
+
   return (
-    <div>
-      <p className="mb-3 text-center text-sm text-muted-foreground">
+    <div ref={boxRef} tabIndex={-1} role="group" aria-label="Your mushroom photos" className="outline-none">
+      {empty && <FirstPhoto onAddFile={(file) => { onAddFile(file, ANY_VIEW); moveFocus(true); }} disabled={disabled} />}
+      <p className={cn("mb-3 text-center text-sm text-muted-foreground", empty && "hidden sm:block")}>
         Start with one photo. Extra angles can help narrow down the matches.
       </p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className={cn("grid-cols-2 gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-5", empty ? "hidden" : "grid")}>
         {Array.from({ length: 5 }, (_, i) => (
           <Slot
             key={i}
@@ -44,11 +66,49 @@ export function PhotoSlots({
             file={files[i]}
             preview={previews[i]}
             onAddFile={onAddFile}
-            onRemove={() => onRemoveSlot(i)}
+            onRemove={() => { onRemoveSlot(i); moveFocus(false); }}
             disabled={disabled}
+            className={cn(filled[i] || open.includes(i) ? "flex" : "hidden sm:flex", i === ANY_VIEW && filled[i] && "order-first sm:order-none")}
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Phones only: the first step, as two full-width buttons. The photo is kept as "any view". */
+function FirstPhoto({ onAddFile, disabled }: { onAddFile: (file: File) => void; disabled?: boolean }) {
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+
+  const add = (file: File | null | undefined) => {
+    if (file) onAddFile(file);
+  };
+  const pick = async (source: "camera" | "gallery") => {
+    if (isNative()) add(await pickImageNative(source));
+    else (source === "camera" ? cameraRef : galleryRef).current?.click();
+  };
+  const onChange = (e: ChangeEvent<HTMLInputElement>) => {
+    add(e.target.files?.[0]);
+    e.target.value = "";
+  };
+
+  return (
+    <div className="rounded-xl border border-border bg-muted/20 p-5 text-center sm:hidden">
+      <h2 className="text-lg font-semibold text-foreground">Add a photo of your mushroom</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Any clear photo will do. The cap is a good start, and you can add other angles next.
+      </p>
+      <Button size="lg" disabled={disabled} onClick={() => pick("camera")} className="mt-4 h-12 w-full bg-primary text-base text-primary-foreground hover:bg-primary/90">
+        <Camera className="mr-2 h-5 w-5" />
+        Take a photo
+      </Button>
+      <Button size="lg" variant="outline" disabled={disabled} onClick={() => pick("gallery")} className="mt-3 h-12 w-full text-base">
+        <ImagePlus className="mr-2 h-5 w-5" />
+        Choose a photo
+      </Button>
+      <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onChange} />
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onChange} />
     </div>
   );
 }
@@ -61,6 +121,7 @@ function Slot({
   onAddFile,
   onRemove,
   disabled,
+  className,
 }: {
   index: number;
   label: string;
@@ -69,6 +130,7 @@ function Slot({
   onAddFile: (file: File, slotIndex: number) => void;
   onRemove: () => void;
   disabled?: boolean;
+  className?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -98,11 +160,12 @@ function Slot({
     <div
       id={`photo-slot-${index}`}
       className={cn(
-        "group relative flex aspect-square scroll-mt-24 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
+        "group relative aspect-square scroll-mt-24 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
         hasImage
           ? "border-primary/30 bg-muted/30"
           : "border-border hover:border-primary/50 hover:bg-muted/20",
         disabled && "pointer-events-none opacity-50",
+        className,
       )}
     >
       {hasImage && displayPreview ? (

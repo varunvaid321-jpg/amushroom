@@ -7,6 +7,7 @@ import { useUpgrade } from "@/hooks/use-upgrade";
 import { SAME_BENEFITS_NOTE } from "@/components/upgrade/checkout-confirm";
 import { useAuth } from "@/hooks/use-auth";
 import { canShowUpgradeCTA } from "@/lib/app-review-policy";
+import { cn } from "@/lib/utils";
 
 interface UploadPanelProps {
   photoCount: number;
@@ -42,10 +43,11 @@ export function UploadPanel({
     <div className="space-y-3">
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
         <Button
+          id="analyze-photos"
           size="lg"
           disabled={isDisabled}
           onClick={onAnalyze}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
+          className={cn("bg-primary text-primary-foreground hover:bg-primary/90", photoCount === 0 && "hidden sm:inline-flex")}
         >
           {analyzing ? (
             <>

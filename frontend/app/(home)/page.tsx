@@ -153,17 +153,21 @@ export default function Home() {
                 onNextPhoto={async (button) => {
                   const n = nextPhoto(photoEvidence(), files.map((f, i) => !!f || !!previews[i]));
                   if (!n) return;
+                  // The tip goes away once there is a new photo, so focus moves on to Analyze.
+                  const toAnalyze = () => requestAnimationFrame(() => document.getElementById("analyze-photos")?.focus());
                   // One deliberate tap opens the existing photo picker for that slot. Nothing is cleared and nothing
                   // is analysed until the user presses Analyze. Cancel leaves the result and returns focus here.
                   if (isNative()) {
                     const f = await pickImageNative("gallery");
-                    if (f) addFile(f, n.slot); else button?.focus();
+                    if (f) { addFile(f, n.slot); toAnalyze(); } else button?.focus();
                     return;
                   }
                   const slot = document.getElementById(`photo-slot-${n.slot}`);
                   const input = slot?.querySelector<HTMLInputElement>("input[type=file]:not([capture])");
                   if (input) {
-                    input.addEventListener("cancel", () => button?.focus(), { once: true });
+                    const done = new AbortController();
+                    input.addEventListener("cancel", () => { done.abort(); button?.focus(); }, { signal: done.signal });
+                    input.addEventListener("change", () => { done.abort(); toAnalyze(); }, { signal: done.signal });
                     input.click();
                     return;
                   }

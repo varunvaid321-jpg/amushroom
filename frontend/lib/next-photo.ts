@@ -36,6 +36,7 @@ export function nextPhoto(evidence: PhotoEvidence | null | undefined, filled: bo
   if (!evidence) return null;
   const photos = evidence.filter((e): e is PhotoViews => !!e);
   if (photos.length === 0) return null;
+  if (filled.some((has, i) => has && !evidence[i])) return null; // a photo nobody has read yet: say nothing
   const certain = (p: PhotoViews) => {
     const best = Math.max(p.cap, p.underside, p.stem, p.context);
     return best >= CERTAIN && p.unknown < UNKNOWN_MAX;

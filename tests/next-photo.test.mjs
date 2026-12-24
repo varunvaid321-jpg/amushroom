@@ -1,15 +1,7 @@
 // Unit tests for the evidence-gated next-photo suggestion (synthetic evidence only).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import ts from "/Users/varunvaid/amushroom/frontend/node_modules/typescript/lib/typescript.js";
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
-const src = readFileSync(new URL("../frontend/lib/next-photo.ts", import.meta.url), "utf8");
-const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
-const dir = mkdtempSync(join(tmpdir(), "np-")); writeFileSync(join(dir, "m.mjs"), out);
-const { nextPhoto } = await import(join(dir, "m.mjs"));
+import { nextPhoto, photoEvidence } from "../frontend/lib/next-photo.ts"; // Node 22.18 or newer reads TypeScript itself
 
 const v = (cap, underside, stem, context, unknown = 0) => ({ cap, underside, stem, context, unknown });
 const filled = (...i) => [0, 1, 2, 3, 4].map((k) => i.includes(k));
@@ -41,4 +33,15 @@ test("role slot taken by a mislabelled photo uses the first empty slot", () => {
 });
 test("no empty slot shows nothing", () => {
   assert.equal(nextPhoto([v(0.95, 0.1, 0.1, 0.1), null, null, null, null], filled(0, 1, 2, 3, 4)), null);
+});
+test("a photo nobody has read yet shows nothing", () => {
+  assert.equal(nextPhoto([v(0.95, 0.05, 0.1, 0.1)], filled(0, 1)), null);
+});
+test("a phone's first photo (Any view, slot 4) is judged by what it shows", () => {
+  assert.equal(nextPhoto([null, null, null, null, v(0.95, 0.05, 0.1, 0.1)], filled(4)).slot, 1);
+  assert.equal(nextPhoto([null, null, null, null, v(0.1, 0.95, 0.1, 0.1)], filled(4)).view, "stem");
+  assert.equal(nextPhoto(null, filled(4)), null);
+});
+test("without the test flag there is never any evidence", () => {
+  assert.equal(photoEvidence(), null);
 });
