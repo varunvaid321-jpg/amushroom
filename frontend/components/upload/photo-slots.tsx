@@ -37,9 +37,18 @@ export function PhotoSlots({
   const empty = !filled.includes(true);
   const nextEmpty = filled.indexOf(false);
 
+  // The button just used disappears after adding the first photo or removing one, so hand keyboard and screen
+  // reader focus on: to Analyze when it can be used, otherwise to the photos themselves.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const moveFocus = (toAnalyze: boolean) =>
+    requestAnimationFrame(() => {
+      const analyze = toAnalyze ? (document.getElementById("analyze-photos") as HTMLButtonElement | null) : null;
+      (analyze && !analyze.disabled ? analyze : boxRef.current)?.focus({ preventScroll: true });
+    });
+
   return (
-    <div>
-      {empty && <FirstPhoto onAddFile={onAddFile} disabled={disabled} />}
+    <div ref={boxRef} tabIndex={-1} role="group" aria-label="Your mushroom photos" className="outline-none">
+      {empty && <FirstPhoto onAddFile={(file) => { onAddFile(file, 0); moveFocus(true); }} disabled={disabled} />}
       <p className={cn("mb-3 text-center text-sm text-muted-foreground", empty && "hidden sm:block")}>
         Start with one photo. Extra angles can help narrow down the matches.
       </p>
@@ -52,7 +61,7 @@ export function PhotoSlots({
             file={files[i]}
             preview={previews[i]}
             onAddFile={onAddFile}
-            onRemove={() => onRemoveSlot(i)}
+            onRemove={() => { onRemoveSlot(i); moveFocus(false); }}
             disabled={disabled}
             className={!filled[i] && i !== nextEmpty ? "hidden sm:flex" : "flex"}
           />
@@ -63,15 +72,12 @@ export function PhotoSlots({
 }
 
 /** Phones only: the first step, as two full-width buttons. The photo goes into the first slot. */
-function FirstPhoto({ onAddFile, disabled }: Pick<PhotoSlotsProps, "onAddFile" | "disabled">) {
+function FirstPhoto({ onAddFile, disabled }: { onAddFile: (file: File) => void; disabled?: boolean }) {
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
 
   const add = (file: File | null | undefined) => {
-    if (!file) return;
-    onAddFile(file, 0);
-    // These buttons disappear now, so hand keyboard and screen reader focus to the next step.
-    requestAnimationFrame(() => document.getElementById("analyze-photos")?.focus({ preventScroll: true }));
+    if (file) onAddFile(file);
   };
   const pick = async (source: "camera" | "gallery") => {
     if (isNative()) add(await pickImageNative(source));
@@ -86,7 +92,7 @@ function FirstPhoto({ onAddFile, disabled }: Pick<PhotoSlotsProps, "onAddFile" |
     <div className="rounded-xl border border-border bg-muted/20 p-5 text-center sm:hidden">
       <h2 className="text-lg font-semibold text-foreground">Add a photo of your mushroom</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Start with one clear photo of the cap. You can add other angles next.
+        Any clear photo will do. The cap is a good start, and you can add other angles next.
       </p>
       <Button size="lg" disabled={disabled} onClick={() => pick("camera")} className="mt-4 h-12 w-full bg-primary text-base text-primary-foreground hover:bg-primary/90">
         <Camera className="mr-2 h-5 w-5" />
