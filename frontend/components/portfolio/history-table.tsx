@@ -6,7 +6,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { confidenceColor } from "@/lib/format-utils";
 import {
   ChevronLeft,
   ChevronRight,
@@ -116,8 +115,15 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
           />
         </div>
 
-        {/* Table */}
-        <div className="overflow-hidden rounded-xl border border-border/50">
+        {/* Phone: one compact card per scan (Varun, Dec 20 2026) */}
+        <ul className="divide-y divide-border/30 overflow-hidden rounded-xl border border-border/50 sm:hidden">
+          {pageUploads.map((u) => (
+            <HistoryCard key={u.id} upload={u} onView={() => { track("button_click", { button: "view_scan" }); onLoadUpload(u.id); }} />
+          ))}
+        </ul>
+
+        {/* Table (tablet and desktop) */}
+        <div className="hidden overflow-hidden rounded-xl border border-border/50 sm:block">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -144,7 +150,7 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
               </thead>
               <tbody>
                 {pageUploads.map((u) => (
-                  <HistoryRow key={u.id} upload={u} onView={() => { track("button_click", { button: "view_scan", uploadId: u.id }); onLoadUpload(u.id); }} />
+                  <HistoryRow key={u.id} upload={u} onView={() => { track("button_click", { button: "view_scan" }); onLoadUpload(u.id); }} />
                 ))}
               </tbody>
             </table>
@@ -230,7 +236,7 @@ function HistoryRow({
       : "Single match";
 
   return (
-    <tr className={`border-b border-border/30 transition-colors hover:bg-muted/20 ${isLowConfidence ? "opacity-60" : ""}`}>
+    <tr className="border-b border-border/30 transition-colors hover:bg-muted/20">
       <td className="px-4 py-3">
         <div className="text-foreground">{date}</div>
         <div className="text-xs text-muted-foreground">{time}</div>
@@ -259,12 +265,12 @@ function HistoryRow({
       </td>
       <td className="px-4 py-3">
         <span
-          className={`font-bold tabular-nums ${confidenceColor(upload.primaryConfidence ?? 0)}`}
+          className="font-bold tabular-nums text-foreground"
         >
           {upload.primaryConfidence ?? 0}%
         </span>
         {upload.mixedSpecies && (
-          <AlertTriangle className="ml-1 inline h-3 w-3 text-yellow-400" />
+          <><AlertTriangle className="ml-1 inline h-3 w-3 text-yellow-400" aria-hidden="true" /><span className="sr-only">Warning: photos may show more than one species</span></>
         )}
       </td>
       <td className="max-w-[200px] px-4 py-3">
@@ -277,7 +283,7 @@ function HistoryRow({
       </td>
       <td className="px-4 py-3 text-right">
         {isLowConfidence ? (
-          <span className="text-xs text-muted-foreground/50">No results</span>
+          <span className="text-xs text-muted-foreground">No results</span>
         ) : (
           <Button
             variant="ghost"
@@ -291,6 +297,56 @@ function HistoryRow({
         )}
       </td>
     </tr>
+  );
+}
+
+
+export function HistoryCard({ upload, onView }: { upload: UploadSummary; onView: () => void }) {
+  const d = new Date(upload.createdAt);
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + (sameYear ? "" : ` '${String(d.getFullYear()).slice(-2)}`);
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const photos = `${upload.imageCount} photo${upload.imageCount !== 1 ? "s" : ""}`;
+  const top = upload.topMatches[0];
+  const low = (upload.primaryConfidence ?? 0) < 30;
+  const name = low ? "No confident match" : top?.commonName || upload.primaryMatch;
+  const sci = low ? "Try clearer photos from several angles" : top?.scientificName || "";
+  const body = (
+    <>
+      {upload.coverImageUrl ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={upload.coverImageUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg bg-black/40 object-cover"
+          onError={(e) => { (e.target as HTMLImageElement).style.visibility = "hidden"; }} />
+      ) : (
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted/30"><ImageIcon className="h-4 w-4 text-muted-foreground" /></div>
+      )}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-2">
+          <p className={`min-w-0 flex-1 text-[15px] font-medium leading-tight ${low ? "italic text-muted-foreground" : "truncate text-foreground"}`}>{name}</p>
+          <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">{upload.primaryConfidence ?? 0}%</span>
+          {upload.mixedSpecies && (<><AlertTriangle className="h-3 w-3 shrink-0 self-center text-yellow-400" aria-hidden="true" /><span className="sr-only">Warning: photos may show more than one species</span></>)}
+        </div>
+        {sci && <p className={`text-xs italic text-muted-foreground ${low ? "" : "truncate"}`}>{sci}</p>}
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs leading-4 text-muted-foreground">
+          <span className="whitespace-nowrap">{date} · {time} ·</span>
+          <span className="inline-flex items-center gap-0.5 whitespace-nowrap" title={photos}>
+            <ImageIcon className="h-3 w-3 shrink-0" aria-hidden="true" />{upload.imageCount}
+            <span className="sr-only">{` ${photos.replace(/^\d+ /, "")}`}</span>
+          </span>
+          {upload.userStory && (<><BookOpen className="h-3 w-3 shrink-0 text-primary/60" aria-hidden="true" /><span className="sr-only">Has journal entry</span></>)}
+        </p>
+      </div>
+      {!low && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+    </>
+  );
+  return (
+    <li>
+      {low ? (
+        <div className="flex items-center gap-3 px-3 py-3">{body}</div>
+      ) : (
+        <button type="button" onClick={onView} className="flex w-full items-center gap-3 px-3 py-3 text-left transition-colors active:bg-muted/30">{body}</button>
+      )}
+    </li>
   );
 }
 
