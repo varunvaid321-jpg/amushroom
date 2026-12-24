@@ -4,9 +4,8 @@ import { NeverEatNote } from "./never-eat-note";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Microscope, Lock, ArrowLeft, BookOpen, CheckCircle2, Share2 } from "lucide-react";
 import type { ScanResult } from "@/lib/scan-result";
-import { friendlyConsistencyMessage } from "@/lib/format-utils";
 import { shareMatchCard } from "@/lib/share-card";
-import { matchMargin, hasDeadlyAlternate } from "@/lib/edibility";
+import { MIN_SHOWN_SCORE, matchMargin, hasDeadlyAlternate, resultNotice } from "@/lib/edibility";
 import { ProfilePanel } from "./profile-panel";
 import { MatchCard } from "./match-card";
 import { useAuth } from "@/hooks/use-auth";
@@ -64,7 +63,12 @@ export function ResultsDock({
   }
 
   // Filter: only show matches with >= 30% confidence
-  const viableMatches = scan.matches.filter((m) => m.score >= 30);
+  const viableMatches = scan.matches.filter((m) => m.score >= MIN_SHOWN_SCORE);
+  const teaser = scan.quotaExceeded && scan.quota?.tier === "anonymous";
+  // The locked teaser shows only a name, so there every dangerous match is named in the notice
+  const notice = resultNotice({ ...scan, mixed: scan.consistencyCheck?.likelyMixed === true }, teaser ? 0 : Math.min(viableMatches.length, 3));
+  // A doubtful result never gets the "clearly ahead" wording
+  const lead = (i: number) => (notice.doubtful ? -1 : matchMargin(viableMatches.map((x) => x.score), i));
 
   if (viableMatches.length === 0) {
     return (
@@ -87,18 +91,18 @@ export function ResultsDock({
               ? "We couldn't see a mushroom in these photos. Try one clear photo with the whole mushroom in view."
               : "No likely matches found. Try uploading clearer photos from multiple angles."}
           </p>
-          {scan.unreadable > 0 && <p className="mt-2 px-4 text-sm text-muted-foreground">One or more possible matches could not be read.</p>}
-          <div className="mt-4 px-4"><NeverEatNote tone="strong">No match is not a safe result. Never eat a wild mushroom based on a photo or an app.</NeverEatNote></div>
+          <div className="mt-4 px-4"><NeverEatNote tone="strong">No match is not a safe result.{notice.danger && ` ${notice.danger}`}{scan.unreadable > 0 && " Part of the answer could not be read."} Never eat a wild mushroom based on a photo or an app.</NeverEatNote></div>
         </div>
       </div>
     );
   }
 
   // Anonymous soft wall — show teaser with blur overlay
-  if (scan.quotaExceeded && scan.quota?.tier === "anonymous") {
+  if (teaser) {
     const top = viableMatches[0];
     return (
       <div className="space-y-4">
+        <NeverEatNote tone={notice.strong ? "strong" : "quiet"}>{notice.text}</NeverEatNote>
         <div className="relative rounded-xl border border-border bg-card overflow-hidden">
           {/* Teaser: name + confidence */}
           <div className="p-5">
@@ -200,20 +204,7 @@ export function ResultsDock({
       )}
 
       <div className="max-w-lg mx-auto space-y-3">
-        {scan.notMushroom && (
-          <NeverEatNote tone="strong">These photos may not show a mushroom, so the names below may be wrong. Try one clear photo with the whole mushroom in view.</NeverEatNote>
-        )}
-        {scan.consistencyCheck?.likelyMixed && (
-          <NeverEatNote tone="strong">{friendlyConsistencyMessage(scan.consistencyCheck)}</NeverEatNote>
-        )}
-        {scan.unreadable > 0 && (
-          <NeverEatNote tone="strong">One or more possible matches could not be read, so this list is not complete.</NeverEatNote>
-        )}
-        {(viableMatches[0]?.score ?? 0) < 70 && !scan.notMushroom ? (
-          <NeverEatNote tone="strong">Tentative result: the model is unsure. Treat these as leads to check against the look-alikes, never as a reason to eat a mushroom.</NeverEatNote>
-        ) : (
-          <NeverEatNote>Match scores are the model&apos;s estimate. Never eat a wild mushroom based on a photo or an app result.</NeverEatNote>
-        )}
+        <NeverEatNote tone={notice.strong ? "strong" : "quiet"}>{notice.text}</NeverEatNote>
       </div>
 
       {/* Cards — single column, panel expands directly below its card */}
@@ -222,12 +213,12 @@ export function ResultsDock({
           const isExpanded = expandedSet.has(i);
           return (
             <div key={i}>
-              <MatchCard match={m} rank={i + 1} margin={matchMargin(viableMatches.map((x) => x.score), i)} alternateDeadly={hasDeadlyAlternate(viableMatches.slice(0, 3).map((x) => x.edible), i)} isExpanded={isExpanded} onToggle={() => {
+              <MatchCard match={m} rank={i + 1} margin={lead(i)} alternateDeadly={hasDeadlyAlternate(viableMatches.slice(0, 3).map((x) => x.edible), i)} isExpanded={isExpanded} onToggle={() => {
                 setExpandedSet(prev => { const next = new Set(prev); if (next.has(i)) next.delete(i); else next.add(i); return next; });
               }} />
               {isExpanded && (
                 <div className="mt-2">
-                  <ProfilePanel match={m} rank={cardCount > 1 ? i + 1 : undefined} margin={matchMargin(viableMatches.map((x) => x.score), i)} alternateDeadly={hasDeadlyAlternate(viableMatches.slice(0, 3).map((x) => x.edible), i)} />
+                  <ProfilePanel match={m} canShare={!notice.doubtful} rank={cardCount > 1 ? i + 1 : undefined} margin={lead(i)} alternateDeadly={hasDeadlyAlternate(viableMatches.slice(0, 3).map((x) => x.edible), i)} />
                 </div>
               )}
             </div>
@@ -236,7 +227,7 @@ export function ResultsDock({
       </div>
 
       {/* Share card — top match + user's photo composed into a branded PNG */}
-      {photoUrl && (
+      {photoUrl && !notice.doubtful && (
         <div className="max-w-lg mx-auto space-y-2">
           <Button
             variant="outline"

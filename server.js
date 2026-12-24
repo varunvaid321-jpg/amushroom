@@ -755,8 +755,8 @@ async function resolveAcceptedGbifIds(matches) {
   return matches;
 }
 
-function normalizeMatches(payload, uploadGuidance) {
-  return readSuggestions(payload).slice(0, 3).map((suggestion) => {
+function normalizeMatches(suggestions, uploadGuidance) {
+  return suggestions.slice(0, 3).map((suggestion) => {
     const details = suggestion.details || suggestion.result || {};
     const scientificName = firstText(suggestion.name) || firstText(details.scientific_name);
     const commonName =
@@ -866,7 +866,7 @@ async function requestIdentification(images, includeDetails = true) {
 }
 
 function extractTopPrediction(payload) {
-  const top = readSuggestions(payload)[0];
+  const top = readSuggestions(payload).suggestions[0];
   if (!top) return null;
 
   const details = top.details || top.result || {};
@@ -1858,9 +1858,11 @@ async function handleIdentify(req, res) {
   let kindwiseCalls = 1;
 
   const tIdentified = Date.now();
-  let matches;
+  let matches, unreadable;
   try {
-    matches = normalizeMatches(parsed, uploadGuidance);
+    const read = readSuggestions(parsed);
+    unreadable = read.unreadable;
+    matches = normalizeMatches(read.suggestions, uploadGuidance);
   } catch (error) {
     // The answer could not be read. That is not the user's doing, so give the scan back.
     console.error('[identify] Unreadable answer:', error.message);
@@ -1915,7 +1917,8 @@ async function handleIdentify(req, res) {
         imageMeta,
         photoRoles,
         matches,
-        consistencyCheck
+        consistencyCheck,
+        scanFlags: { notMushroom, unreadable }
       });
     }
   } catch {
@@ -1935,7 +1938,7 @@ async function handleIdentify(req, res) {
     uploadId: uploadId || null
   }, clientIp, req.headers['user-agent'] || null);
 
-  sendJson(req, res, 200, { matches, notMushroom, uploadGuidance, consistencyCheck, uploadId, quota: quotaInfo }, deviceHeaders);
+  sendJson(req, res, 200, { matches, notMushroom, unreadable, uploadGuidance, consistencyCheck, uploadId, quota: quotaInfo }, deviceHeaders);
 }
 
 function handleDesignTokens(req, res) {

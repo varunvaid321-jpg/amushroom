@@ -17,17 +17,13 @@ function firstText(value) {
   return '';
 }
 
-/** 0 to 100, or null when it is not a usable number. The provider sends 0 to 1. */
-function toPercent(value) {
-  const n = typeof value === 'string' && value.trim() ? Number(value) : value;
-  if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 100) return null;
-  return Math.round(n <= 1 ? n * 100 : n);
+/** 0 to 100, or null when damaged. The provider's contract is `probability`, a number from 0 to 1. Nothing is guessed. */
+function scoreOf({ probability: p }) {
+  return typeof p === 'number' && p >= 0 && p <= 1 ? Math.round(p * 100) : null;
 }
-
-const scoreOf = (s) => toPercent(s.probability ?? s.confidence ?? s.score);
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
-/** The usable suggestions, best first, each species once. */
+/** The usable suggestions, best first, each species once, and how many could not be read (one could be a deadly one). */
 function readSuggestions(payload) {
   const list = payload?.result?.classification?.suggestions ?? payload?.result?.suggestions ?? payload?.suggestions;
   if (!Array.isArray(list)) throw new UnreadableAnswer('No suggestion list in the answer.');
@@ -36,10 +32,11 @@ function readSuggestions(payload) {
     .sort((a, b) => scoreOf(b) - scoreOf(a));
   if (list.length && !usable.length) throw new UnreadableAnswer('No readable suggestion in the answer.');
   const seen = new Set();
-  return usable.filter((s) => {
+  const suggestions = usable.filter((s) => {
     const key = (firstText(s.name) || firstText(s.details?.scientific_name)).toLowerCase();
     return !seen.has(key) && seen.add(key);
   });
+  return { suggestions, unreadable: list.length - usable.length };
 }
 
 /** True only when the provider itself says the photos probably show no mushroom. */
@@ -47,7 +44,28 @@ function saysNotMushroom(payload) {
   return payload?.result?.is_mushroom?.binary === false;
 }
 
+/** A danger named in the free text, or ''. */
+function hazardIn(details) {
+  const text = [details.edibility_description, details.toxicity, details.warning]
+    .map(firstText)
+    .join(' ')
+    .toLowerCase()
+    .replace(/\b(?:non|not|no)[\s-]+(?:known to be |considered )?(?:poisonous|toxic|deadly|lethal|fatal)\b/g, '');
+  if (/deadly|lethal|fatal/.test(text)) return 'Deadly poisonous';
+  if (/poison|toxic/.test(text)) return 'Poisonous';
+  if (/\b(?:not|non)[\s-]+edible\b/.test(text)) return 'Not edible';
+  if (/\binedible\b/.test(text)) return 'Inedible';
+  return '';
+}
+
+/** Free text may only add a warning, never "Edible" ("inedible" contains that word). A danger there outranks a milder label. */
 function inferEdible(details = {}) {
+  const label = labelOf(details), hazard = hazardIn(details);
+  const rank = (l) => (/deadly|lethal|fatal/i.test(l) ? 3 : /poison|toxic/i.test(l) ? 2 : /inedible|not edible/i.test(l) ? 1 : 0);
+  return rank(hazard) > rank(label) ? hazard : label || 'Unknown';
+}
+
+function labelOf(details) {
   const edible = details.edibility ?? details.edible ?? details.is_edible;
   if (typeof edible === 'string' && edible.trim()) {
     const labels = {
@@ -63,18 +81,7 @@ function inferEdible(details = {}) {
     return labels[edible.trim().toLowerCase()] || edible.trim();
   }
   if (typeof edible === 'boolean') return edible ? 'Edible' : 'Not edible';
-
-  // Free text may only add a warning. It never makes something "Edible": "inedible" contains that word.
-  const text = [details.edibility_description, details.toxicity, details.warning]
-    .map(firstText)
-    .join(' ')
-    .toLowerCase()
-    .replace(/\b(?:non|not|no)[\s-]+(?:known to be |considered )?(?:poisonous|toxic|deadly|lethal|fatal)\b/g, '');
-  if (/deadly|lethal|fatal/.test(text)) return 'Deadly poisonous';
-  if (/poison|toxic/.test(text)) return 'Poisonous';
-  if (/\b(?:not|non)[\s-]+edible\b/.test(text)) return 'Not edible';
-  if (/\binedible\b/.test(text)) return 'Inedible';
-  return 'Unknown';
+  return '';
 }
 
 /** Short notes under a match. Nothing here may claim that a trait was seen in the photo: nobody checked that. */
@@ -100,4 +107,4 @@ function buildWhyMatch({ score, traits, edibility, psychoactive, uploadGuidance 
   return reasons;
 }
 
-module.exports = { UnreadableAnswer, firstText, toPercent, scoreOf, readSuggestions, saysNotMushroom, inferEdible, buildWhyMatch };
+module.exports = { UnreadableAnswer, firstText, scoreOf, readSuggestions, saysNotMushroom, inferEdible, buildWhyMatch };

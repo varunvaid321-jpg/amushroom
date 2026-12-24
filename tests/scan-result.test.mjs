@@ -4,25 +4,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readScan, UnreadableScan } from '../frontend/lib/scan-result.ts';
-const { readSuggestions, saysNotMushroom, inferEdible, buildWhyMatch, toPercent, UnreadableAnswer } = createRequire(import.meta.url)('../src/scan-result.js');
+import { resultNotice } from '../frontend/lib/edibility.ts';
+const { readSuggestions, saysNotMushroom, inferEdible, buildWhyMatch, scoreOf, UnreadableAnswer } = createRequire(import.meta.url)('../src/scan-result.js');
 
 const answer = (suggestions, extra = {}) => ({ result: { classification: { suggestions }, ...extra } });
 const names = (list) => list.map((s) => s.name);
 
 test('server: best first, each species once', () => {
-  const s = readSuggestions(answer([{ name: 'B b', probability: 0.2 }, { name: 'A a', probability: 0.7 }, { name: 'a A', probability: 0.1 }]));
+  const { suggestions: s } = readSuggestions(answer([{ name: 'B b', probability: 0.2 }, { name: 'A a', probability: 0.7 }, { name: 'a A', probability: 0.1 }]));
   assert.deepEqual(names(s), ['A a', 'B b']);
 });
 test('server: an empty list is no match, a missing or damaged list is an error', () => {
-  assert.deepEqual(readSuggestions(answer([])), []);
+  assert.deepEqual(readSuggestions(answer([])), { suggestions: [], unreadable: 0 });
   for (const bad of [{}, null, 'x', answer(null), answer({}), answer('x'), answer([null, 3]), answer([{ name: 'A a' }]), answer([{ probability: 0.9 }]), answer([{ name: 'A a', probability: 'high' }])])
     assert.throws(() => readSuggestions(bad), UnreadableAnswer, JSON.stringify(bad));
 });
 test('server: a damaged row does not take the good ones down', () => {
-  assert.deepEqual(names(readSuggestions(answer([null, { name: 7, probability: 0.9 }, { name: 'A a', probability: 0.5 }]))), ['A a']);
+  const r = readSuggestions(answer([null, { name: 7, probability: 0.9 }, { name: 'A a', probability: 0.5 }]));
+  assert.deepEqual([names(r.suggestions), r.unreadable], [['A a'], 2]);
+  // Doof's case: the damaged row was the deadly one, so it has to be counted
+  const d = readSuggestions({ suggestions: [{ name: 'Amanita phalloides', probability: 'broken' }, { name: 'Agaricus campestris', probability: 0.9 }] });
+  assert.deepEqual([names(d.suggestions), d.unreadable], [['Agaricus campestris'], 1]);
 });
 test('server: scores', () => {
-  for (const [v, want] of [[0.934, 93], [1, 100], [0, 0], [87, 87], ['0.5', 50], [-0.1, null], [101, null], [NaN, null], [Infinity, null], [null, null], [undefined, null], ['', null], [true, null]]) assert.equal(toPercent(v), want, String(v));
+  for (const [v, want] of [[0.934, 93], [1, 100], [0, 0], [1.01, null], [87, null], ['0.5', null], [-0.1, null], [NaN, null], [Infinity, null], [null, null], [undefined, null], [true, null]]) assert.equal(scoreOf({ probability: v }), want, String(v));
+  assert.equal(scoreOf({ confidence: 0.9, score: 90 }), null); // not in the provider's contract
 });
 test('server: only a clear "no mushroom" counts', () => {
   assert.equal(saysNotMushroom(answer([], { is_mushroom: { binary: false, probability: 0.02 } })), true);
@@ -34,6 +40,10 @@ test('server: free text never makes a mushroom edible', () => {
     [{ toxicity: 'Poisonous when raw' }, 'Poisonous'], [{ warning: 'Can be fatal' }, 'Deadly poisonous'], [{ toxicity: 'Not poisonous' }, 'Unknown'],
     [{ toxicity: 'not known to be toxic, but fatal cases exist' }, 'Deadly poisonous'], [{}, 'Unknown'], [{ edibility: '' }, 'Unknown'],
     [{ edibility: 'deadly' }, 'Deadly poisonous'], [{ edibility: 'inedible' }, 'Inedible'], [{ edibility: 'choice' }, 'Edible (choice)'], [{ edible: false }, 'Not edible'],
+    // A danger in the text outranks every milder label
+    [{ edibility: 'edible', warning: 'Fatal poison' }, 'Deadly poisonous'], [{ is_edible: true, toxicity: 'Toxic' }, 'Poisonous'], [{ edibility: 'medicinal', warning: 'lethal' }, 'Deadly poisonous'],
+    [{ edibility: 'poisonous', warning: 'Can be fatal' }, 'Deadly poisonous'], [{ edibility: 'deadly', toxicity: 'toxic' }, 'Deadly poisonous'], [{ edibility: 'choice', warning: 'not edible' }, 'Not edible'],
+    [{ edibility: 'edible', toxicity: 'Not poisonous' }, 'Edible'],
   ]) assert.equal(inferEdible(d), want, JSON.stringify(d));
 });
 test('server: notes never claim that a trait was seen in the photo', () => {
@@ -71,4 +81,22 @@ test('page: old saved scans lose the unproven line', () => {
 test('page: flags are only true when they really are', () => {
   const r = readScan({ matches: [row()], notMushroom: 'yes', consistencyCheck: { likelyMixed: 1 }, quota_exceeded: 'x', uploadId: 5 });
   assert.deepEqual([r.notMushroom, r.consistencyCheck.likelyMixed, r.quotaExceeded, r.uploadId], [false, false, false, null]);
+});
+test('page: rows the server left out are counted too', () => {
+  assert.equal(readScan({ matches: [row(), null], unreadable: 2 }).unreadable, 3);
+  for (const bad of ['2', -1, 1.5, null]) assert.equal(readScan({ matches: [row()], unreadable: bad }).unreadable, 0);
+});
+const notice = (matches, o = {}, named = matches.filter((m) => m.score >= 30).length) => resultNotice({ matches: matches.map(([commonName, score, edible]) => ({ commonName, score, edible })), notMushroom: false, mixed: false, unreadable: 0, ...o }, named);
+test('notice: a dangerous match is always named, however low', () => {
+  const n = notice([['Field Mushroom', 95, 'Edible'], ['Death Cap', 29, 'Deadly poisonous'], ['Yellow Stainer', 2, 'Poisonous']]);
+  assert.match(n.text, /Death Cap \(29%, deadly\), Yellow Stainer \(2%, poisonous\)/); assert.ok(n.doubtful && n.strong);
+  assert.match(notice([['Death Cap', 95, 'Deadly poisonous']], {}, 0).text, /Death Cap \(95%, deadly\)/); // locked teaser
+  const calm = notice([['Field Mushroom', 95, 'Edible'], ['Horse Mushroom', 3, 'Edible']]);
+  assert.ok(!calm.doubtful && !calm.strong && !calm.danger);
+});
+test('notice: any problem makes a high score doubtful, and the never-eat line is always there', () => {
+  for (const o of [{ notMushroom: true }, { mixed: true }, { unreadable: 1 }, {}]) {
+    const n = notice([['Field Mushroom', 95, 'Edible'], ['Other', 40, 'Unknown']], o);
+    assert.equal(n.doubtful, Object.keys(o).length > 0); assert.match(n.text, /Never eat a wild mushroom/);
+  }
 });

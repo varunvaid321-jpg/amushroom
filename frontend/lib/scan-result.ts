@@ -86,7 +86,8 @@ export function readScan(data: unknown): ScanResult {
   const guidance = object(row.uploadGuidance), check = object(row.consistencyCheck), quota = object(row.quota);
   return {
     matches,
-    unreadable: row.matches.length - matches.length,
+    // The server may have left some out already
+    unreadable: row.matches.length - matches.length + (Number.isInteger(row.unreadable) && (row.unreadable as number) > 0 ? (row.unreadable as number) : 0),
     notMushroom: row.notMushroom === true,
     uploadGuidance: guidance && { uploadedRoles: texts(guidance.uploadedRoles), missingRecommendedRoles: texts(guidance.missingRecommendedRoles) },
     consistencyCheck: check && { likelyMixed: check.likelyMixed === true, message: text(check.message), perPhoto: [] },

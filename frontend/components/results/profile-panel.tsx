@@ -28,6 +28,8 @@ interface ProfilePanelProps {
   margin?: number | null;
   /** Another displayed candidate is rated deadly. */
   alternateDeadly?: boolean;
+  /** False for a doubtful result: it should not travel without its warnings. */
+  canShare?: boolean;
 }
 
 export function ProfilePanel({
@@ -35,6 +37,7 @@ export function ProfilePanel({
   rank,
   margin = -1,
   alternateDeadly = false,
+  canShare = true,
 }: ProfilePanelProps) {
   const ed = edibilityView(match.edible, { score: match.score, margin, alternateDeadly });
   // Edibility never appears as a trait: it is shown once, through the rule above.
@@ -114,7 +117,7 @@ export function ProfilePanel({
         )}
 
         <div className="flex justify-end">
-          <ShareResult name={match.commonName || match.scientificName} sci={match.scientificName} guideUrl={match.guideUrl} />
+          {canShare && <ShareResult name={match.commonName || match.scientificName} sci={match.scientificName} guideUrl={match.guideUrl} />}
         </div>
 
         {/* Guide Link — prominent CTA when guide page exists */}
