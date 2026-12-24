@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { identify, getUploadDetail, saveStory as apiSaveStory, type Match, type UploadGuidance, type ConsistencyCheck, type ImageMeta, type QuotaInfo } from "@/lib/api";
 import { prepareImageForUpload } from "@/lib/image-utils";
 import { SLOT_ROLES } from "@/components/upload/photo-slots";
@@ -17,6 +17,14 @@ export function useUploads() {
   const [qualityNotice, setQualityNotice] = useState<string>("");
   const [statusText, setStatusText] = useState("");
   const [currentUploadId, setCurrentUploadId] = useState<string | null>(null);
+  // Bumped on every new result or reload, so a late note save never rewrites what is on screen now.
+  const viewGen = useRef(0);
+  // One note save per scan at a time, so an older save can never land after a newer one.
+  const pendingSave = useRef<Map<string, Promise<unknown>>>(new Map());
+  const confirmedStory = useRef<Map<string, string>>(new Map());
+  const [loadedFromLibrary, setLoadedFromLibrary] = useState(false);
+  const activeUploadId = useRef<string | null>(null);
+  useEffect(() => { activeUploadId.current = currentUploadId; }, [currentUploadId]);
   const [uploadStory, setUploadStory] = useState<string | null>(null);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
   const [quotaInfo, setQuotaInfo] = useState<QuotaInfo | null>(null);
@@ -64,8 +72,10 @@ export function useUploads() {
     setConsistencyCheck(null);
     setQualityNotice("");
     setStatusText("");
+    viewGen.current += 1;
     setCurrentUploadId(null);
     setUploadStory(null);
+    setLoadedFromLibrary(false);
     setQuotaExceeded(false);
     setQuotaInfo(null);
     // Clear URL param
@@ -124,6 +134,8 @@ export function useUploads() {
       setUploadGuidance(result.uploadGuidance);
       setConsistencyCheck(result.consistencyCheck);
       setQualityNotice(notice);
+      viewGen.current += 1;
+      setLoadedFromLibrary(false);
       setCurrentUploadId(result.uploadId);
       setQuotaExceeded(result.quota_exceeded || false);
       setQuotaInfo(result.quota || null);
@@ -159,8 +171,11 @@ export function useUploads() {
       setMatches(detail.matches);
       setConsistencyCheck(detail.consistencyCheck || null);
       setUploadGuidance(detail.uploadGuidance || null);
+      viewGen.current += 1;
       setCurrentUploadId(uploadId);
       setUploadStory(detail.userStory ?? null);
+      if (!pendingSave.current.has(uploadId)) confirmedStory.current.set(uploadId, detail.userStory ?? "");
+      setLoadedFromLibrary(true);
       setResultsState("ready");
       setStatusText("");
 
@@ -185,9 +200,24 @@ export function useUploads() {
   }, [loadSavedUpload]);
 
   const saveStory = useCallback(async (story: string) => {
-    if (!currentUploadId) return;
-    await apiSaveStory(currentUploadId, story);
-    setUploadStory(story);
+    if (!currentUploadId) throw new Error("No saved scan to attach this note to.");
+    const id = currentUploadId;
+    const prev = pendingSave.current.get(id);
+    const run = (prev ? prev.catch(() => {}) : Promise.resolve()).then(async () => {
+      await apiSaveStory(id, story);
+      confirmedStory.current.set(id, story); // the server now holds this text
+    });
+    pendingSave.current.set(id, run);
+    try {
+      await run;
+    } finally {
+      if (pendingSave.current.get(id) === run) pendingSave.current.delete(id);
+      // Once this scan's queue is empty, show the newest text the server confirmed, even if this
+      // particular save failed after an earlier one succeeded. The editor keeps unsaved drafts.
+      if (activeUploadId.current === id && !pendingSave.current.has(id) && confirmedStory.current.has(id)) {
+        setUploadStory(confirmedStory.current.get(id) || null);
+      }
+    }
   }, [currentUploadId]);
 
   // Handle popstate
@@ -212,6 +242,7 @@ export function useUploads() {
     qualityNotice,
     statusText,
     currentUploadId,
+    loadedFromLibrary,
     uploadStory,
     quotaExceeded,
     quotaInfo,

@@ -1131,11 +1131,13 @@ async function recordUserScan(userId) {
   }
 }
 
+// Returns true only when the caller's own scan was updated (missing and foreign ids look identical).
 async function updateUploadStory({ uploadId, userId, story }) {
-  await client.execute({
+  const r = await client.execute({
     sql: 'UPDATE upload_batches SET user_story = ? WHERE id = ? AND user_id = ?',
     args: [story || null, uploadId, Number(userId)]
   });
+  return Number(r.rowsAffected || 0) > 0;
 }
 
 async function cleanExpiredAnonQuotas() {
