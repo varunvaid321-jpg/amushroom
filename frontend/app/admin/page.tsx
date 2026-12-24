@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Container } from "@/components/layout/container";
 import { Card, CardContent } from "@/components/ui/card";
@@ -203,6 +203,66 @@ function BarChart({ items, maxItems = 8 }: { items: { label: string; value: numb
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+
+// ── Bots: who the automated visitors are and why (Varun, Dec 20 2026) ─────────
+type BotKind = { kind: string; why: string; events: number; sources: number; top: { name: string; n: number }[] };
+type BotData = { days: number; total: number; botEvents: number; kinds: BotKind[] };
+const BOT_NAMES: Record<string, string> = {
+  googlebot: "Google", "google-inspectiontool": "Google Search Console", bingbot: "Bing", yandex: "Yandex", duckduck: "DuckDuckGo",
+  baiduspider: "Baidu", applebot: "Apple", petalbot: "Huawei Petal", slurp: "Yahoo", gptbot: "OpenAI (training)",
+  "oai-searchbot": "OpenAI search", "chatgpt-user": "ChatGPT user request", claudebot: "Anthropic Claude", "claude-web": "Anthropic Claude",
+  "anthropic-ai": "Anthropic", perplexity: "Perplexity", ccbot: "Common Crawl", bytespider: "TikTok / ByteDance", amazonbot: "Amazon",
+  "meta-externalagent": "Meta AI", ahrefsbot: "Ahrefs", semrushbot: "Semrush", dotbot: "Moz", mj12bot: "Majestic",
+  facebookexternalhit: "Facebook / Instagram", twitterbot: "X (Twitter)", linkedinbot: "LinkedIn", whatsapp: "WhatsApp",
+  slackbot: "Slack", discordbot: "Discord", telegrambot: "Telegram", headlesschrome: "Headless Chrome", "python-requests": "Python script",
+  "go-http-client": "Go script", "curl/": "curl",
+};
+
+function BotBreakdown({ data, days, onDays, error, onRetry }: { data: BotData | null; days: number; onDays: (d: number) => void; error?: boolean; onRetry?: () => void }) {
+  return (
+    <div>
+      <div className="mb-3 flex gap-2">
+        {[7, 30, 90].map((d) => (
+          <button key={d} onClick={() => onDays(d)}
+            aria-pressed={days === d}
+            className={`rounded-full border px-3 py-1 text-xs ${days === d ? "border-primary bg-primary/15 text-primary" : "border-border/40 text-muted-foreground"}`}>
+            {d} days
+          </button>
+        ))}
+      </div>
+      {error ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-red-300">
+          Could not load bot events for the last {days} days.
+          {onRetry && <button onClick={onRetry} className="rounded-full border border-border/40 px-3 py-1 text-xs text-foreground">Try again</button>}
+        </div>
+      ) : !data ? <p className="text-sm text-muted-foreground">Loading…</p> : data.kinds.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No events from known bots in the last {data.days} days ({data.total.toLocaleString()} recorded events in total).</p>
+      ) : (
+        <>
+          <p className="mb-3 text-sm text-foreground/85">
+            {data.botEvents.toLocaleString()} of {data.total.toLocaleString()} recorded events ({data.total ? Math.round((data.botEvents / data.total) * 100) : 0}%) came from bots in the last {data.days} days.
+          </p>
+          <ul className="space-y-3">
+            {data.kinds.map((k) => (
+              <li key={k.kind} className="rounded-lg border border-border/40 p-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="font-medium text-foreground">{k.kind}</p>
+                  <p className="text-xs tabular-nums text-muted-foreground">{k.events.toLocaleString()} events · {k.sources.toLocaleString()} distinct network addresses</p>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{k.why}</p>
+                <p className="mt-1.5 text-xs text-foreground/80">
+                  {k.top.map((t) => `${BOT_NAMES[t.name.toLowerCase()] ?? t.name} (${t.n})`).join(" · ")}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-muted-foreground">Bots are recognised by the name their software sends. Some bots pretend to be normal browsers and cannot be told apart this way.</p>
+        </>
+      )}
     </div>
   );
 }
@@ -425,6 +485,17 @@ export default function AdminPage() {
   const [scanLog, setScanLog] = useState<ScanLogEntry[]>([]);
   const [featureUsage, setFeatureUsage] = useState<FeatureUsage | null>(null);
   const [featureDays, setFeatureDays] = useState(30);
+  const [botDays, setBotDays] = useState(30);
+  const [bots, setBots] = useState<BotData | null>(null);
+  const [botsError, setBotsError] = useState(false);
+  const botReq = useRef(0);
+  const loadBots = useCallback((d: number) => {
+    const n = ++botReq.current; // only the newest period's answer may land
+    setBots(null); setBotsError(false);
+    adminFetch<BotData>(`bots?days=${d}`)
+      .then((r) => { if (n === botReq.current) setBots(r); })
+      .catch(() => { if (n === botReq.current) setBotsError(true); });
+  }, []);
   const [credits, setCredits] = useState<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeKpi, setActiveKpi] = useState<string | null>(null);
@@ -443,6 +514,7 @@ export default function AdminPage() {
       adminFetch<{ feedback: FeedbackRow[] }>("feedback").then((r) => setFeedback(r.feedback)).catch(() => {}),
       adminFetch<{ subscribers: NewsletterSub[]; activeSubscribers: number }>("newsletter").then((r) => { setNewsletterSubs(r.subscribers); setNewsletterCount(r.activeSubscribers); }).catch(() => {}),
       adminFetch<FeatureUsage>("feature-usage?days=30").then(setFeatureUsage).catch(() => {}),
+      Promise.resolve(loadBots(30)),
       adminFetch<{ scans: ScanLogEntry[] }>("scan-log?limit=200").then((r) => setScanLog(r.scans)).catch(() => {}),
       adminFetch<{ anonDailyCap: number; tiers: { tier: string; callsToday: number; scansToday: number; callsMonth: number; scansMonth: number }[] }>("scan-credits").then(setCredits).catch(() => {}),
       fetch("/api/ping").then(r => r.json()).then((d: { ok: boolean; dbReady: boolean; dbError: string | null; uptime: number }) => {
@@ -558,8 +630,8 @@ export default function AdminPage() {
     <div className="min-h-screen py-8">
       <Container className="space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <h1 className="font-[family-name:var(--font-heading)] text-3xl font-bold text-foreground">Admin</h1>
             <Link href="/admin/scans" className="inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/30 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
               <Camera className="h-3.5 w-3.5" />
@@ -777,6 +849,10 @@ export default function AdminPage() {
           {/* Event breakdown — vertical bar chart */}
           <Section title="Activity Breakdown" subtitle="Last 200 events by type">
             <BarChart items={eventBarItems} />
+          </Section>
+
+          <Section title="Bots: who they are and why they visit" subtitle="Automated activity grouped by the name reported by the software.">
+            <BotBreakdown data={bots} days={botDays} error={botsError} onRetry={() => loadBots(botDays)} onDays={(d) => { setBotDays(d); loadBots(d); }} />
           </Section>
 
           {/* Paid identification usage */}
