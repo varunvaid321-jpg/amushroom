@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useUpgrade } from "@/hooks/use-upgrade";
 import { canShowUpgradeCTA } from "@/lib/app-review-policy";
 import { Button } from "@/components/ui/button";
+import type { NextPhoto } from "@/lib/next-photo";
 
 interface ResultsDockProps {
   state: "idle" | "loading" | "ready";
@@ -25,6 +26,8 @@ interface ResultsDockProps {
   uploadStory?: string | null;
   onSaveStory?: (story: string) => Promise<void>;
   photoUrl?: string | null;
+  nextPhoto?: NextPhoto | null;
+  onNextPhoto?: (button: HTMLButtonElement | null) => void;
 }
 
 export function ResultsDock({
@@ -40,6 +43,8 @@ export function ResultsDock({
   uploadStory,
   onSaveStory,
   photoUrl,
+  nextPhoto,
+  onNextPhoto,
 }: ResultsDockProps) {
   const { openAuthModal, user } = useAuth();
   const { openUpgrade } = useUpgrade();
@@ -90,6 +95,16 @@ export function ResultsDock({
             No confident matches found. Try uploading clearer photos from multiple angles.
           </p>
           <div className="mt-4 px-4"><NeverEatNote tone="strong">No match is not a safe result. Never eat a wild mushroom based on a photo or an app.</NeverEatNote></div>
+          {nextPhoto && !isSavedScan && (
+            <div className="mt-5 px-4">
+              <p className="text-sm text-muted-foreground">
+                Field guides usually need {nextPhoto.why} to tell similar mushrooms apart.
+              </p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={(e) => onNextPhoto?.(e.currentTarget)}>
+                {nextPhoto.action}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     );
