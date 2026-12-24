@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, type ChangeEvent } from "react";
 import { Camera, ImagePlus, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { isNative, pickImageNative } from "@/lib/capacitor-camera";
 
@@ -30,12 +31,19 @@ export function PhotoSlots({
   onRemoveSlot,
   disabled,
 }: PhotoSlotsProps) {
+  // Phones begin with one clear choice. After the first photo they see their photos plus the next empty angle,
+  // so Analyze stays close. Wider screens show all five angles from the start.
+  const filled = Array.from({ length: 5 }, (_, i) => !!files[i] || !!previews[i]);
+  const empty = !filled.includes(true);
+  const nextEmpty = filled.indexOf(false);
+
   return (
     <div>
-      <p className="mb-3 text-center text-sm text-muted-foreground">
+      {empty && <FirstPhoto onAddFile={onAddFile} disabled={disabled} />}
+      <p className={cn("mb-3 text-center text-sm text-muted-foreground", empty && "hidden sm:block")}>
         Start with one photo. Extra angles can help narrow down the matches.
       </p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className={cn("grid-cols-2 gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-5", empty ? "hidden" : "grid")}>
         {Array.from({ length: 5 }, (_, i) => (
           <Slot
             key={i}
@@ -46,9 +54,50 @@ export function PhotoSlots({
             onAddFile={onAddFile}
             onRemove={() => onRemoveSlot(i)}
             disabled={disabled}
+            className={!filled[i] && i !== nextEmpty ? "hidden sm:flex" : "flex"}
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Phones only: the first step, as two full-width buttons. The photo goes into the first slot. */
+function FirstPhoto({ onAddFile, disabled }: Pick<PhotoSlotsProps, "onAddFile" | "disabled">) {
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+
+  const add = (file: File | null | undefined) => {
+    if (!file) return;
+    onAddFile(file, 0);
+    // These buttons disappear now, so hand keyboard and screen reader focus to the next step.
+    requestAnimationFrame(() => document.getElementById("analyze-photos")?.focus({ preventScroll: true }));
+  };
+  const pick = async (source: "camera" | "gallery") => {
+    if (isNative()) add(await pickImageNative(source));
+    else (source === "camera" ? cameraRef : galleryRef).current?.click();
+  };
+  const onChange = (e: ChangeEvent<HTMLInputElement>) => {
+    add(e.target.files?.[0]);
+    e.target.value = "";
+  };
+
+  return (
+    <div className="rounded-xl border border-border bg-muted/20 p-5 text-center sm:hidden">
+      <h2 className="text-lg font-semibold text-foreground">Add a photo of your mushroom</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Start with one clear photo of the cap. You can add other angles next.
+      </p>
+      <Button size="lg" disabled={disabled} onClick={() => pick("camera")} className="mt-4 h-12 w-full bg-primary text-base text-primary-foreground hover:bg-primary/90">
+        <Camera className="mr-2 h-5 w-5" />
+        Take a photo
+      </Button>
+      <Button size="lg" variant="outline" disabled={disabled} onClick={() => pick("gallery")} className="mt-3 h-12 w-full text-base">
+        <ImagePlus className="mr-2 h-5 w-5" />
+        Choose a photo
+      </Button>
+      <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onChange} />
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onChange} />
     </div>
   );
 }
@@ -61,6 +110,7 @@ function Slot({
   onAddFile,
   onRemove,
   disabled,
+  className,
 }: {
   index: number;
   label: string;
@@ -69,6 +119,7 @@ function Slot({
   onAddFile: (file: File, slotIndex: number) => void;
   onRemove: () => void;
   disabled?: boolean;
+  className?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -97,11 +148,12 @@ function Slot({
   return (
     <div
       className={cn(
-        "group relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
+        "group relative aspect-square flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
         hasImage
           ? "border-primary/30 bg-muted/30"
           : "border-border hover:border-primary/50 hover:bg-muted/20",
         disabled && "pointer-events-none opacity-50",
+        className,
       )}
     >
       {hasImage && displayPreview ? (
