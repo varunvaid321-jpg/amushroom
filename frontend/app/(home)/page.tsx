@@ -121,6 +121,8 @@ export default function Home() {
                 onRemoveSlot={removeSlot}
                 disabled={resultsState === "loading"}
               />
+              {/* Right under the first-photo buttons, and only while there is no photo or result yet. */}
+              {TRY_SAMPLE_ENABLED && photoCount === 0 && resultsState === "idle" && <TrySample />}
               <UploadPanel
                 photoCount={photoCount}
                 analyzing={resultsState === "loading"}
@@ -133,7 +135,6 @@ export default function Home() {
                 quotaBlocked={quotaBlocked}
                 quotaReason={quota.reason}
               />
-              {TRY_SAMPLE_ENABLED && <TrySample />}
             </div>
             <div id="results" className="scroll-mt-[72px] lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
               <ResultsDock
