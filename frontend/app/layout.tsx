@@ -168,11 +168,6 @@ ${ADS_ID ? `gtag('config','${ADS_ID}');` : ""}
                   },
                   description:
                     "We love mushrooms as much as you do. Identify wild species from photos, learn what's edible and what's deadly, and explore foraging guides — precision-engineered in Canada.",
-                  potentialAction: {
-                    "@type": "SearchAction",
-                    target: "https://orangutany.com/learn?q={search_term_string}",
-                    "query-input": "required name=search_term_string",
-                  },
                 },
               ],
             }),

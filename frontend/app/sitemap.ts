@@ -13,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: "https://orangutany.com/learn",
-      lastModified: new Date("2026-12-19"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -25,13 +25,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: "https://orangutany.com/learn/types-of-mushrooms",
-      lastModified: new Date("2026-12-19"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: "https://orangutany.com/learn/mushroom-anatomy",
-      lastModified: new Date("2026-12-19"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
@@ -49,19 +49,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: "https://orangutany.com/learn/foraging-safety",
-      lastModified: new Date("2026-12-19"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: "https://orangutany.com/learn/deadly-mushrooms",
-      lastModified: new Date("2026-12-19"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: "https://orangutany.com/learn/edible-mushrooms-beginners",
-      lastModified: new Date("2026-12-19"),
+      lastModified: new Date("2026-12-23"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
