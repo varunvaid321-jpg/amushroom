@@ -1,47 +1,87 @@
 'use strict';
 // The ID service sends a description and a photo as small records: { value, citation, license_name, license_url }.
 // This file decides if we may show one, and with which credit. Not used by the scan page yet: wiring it in needs its own review.
-// Rule: no clear author or source, or no licence we know and may use on a site with ads and paid plans, means not shown.
+// It only reads what it is given: it never opens an address. Anything unclear is not shown.
+const { createHash } = require('crypto');
 
 const clean = (v) => (typeof v === 'string' ? v.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
-const webAddress = (v) => { try { const u = new URL(clean(v)); return u.protocol === 'https:' && !u.username && !u.password ? u.href : null; } catch { return null; } };
-
-// Only these: public domain, CC BY and CC BY-SA. NC forbids paid use, ND forbids shortening or resizing.
-function readLicence(name, url) {
-  const n = clean(name).toUpperCase().replace(/^CREATIVE COMMONS\b/, 'CC').replace(/ATTRIBUTION[- ]SHARE ?ALIKE/, 'BY-SA').replace(/ATTRIBUTION/, 'BY');
-  const link = webAddress(url), u = link ? new URL(link) : null, path = u && /^(www\.)?creativecommons\.org$/.test(u.hostname) ? u.pathname.toLowerCase() : null;
-  if (/^(CC0|CC ZERO)( 1\.0)?$/.test(n)) return !link || (path && path.startsWith('/publicdomain/zero/1.0')) ? { name: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/', credit: false } : null;
-  const m = /^CC[ -]BY(-SA)?[ -](1\.0|2\.0|2\.5|3\.0|4\.0)$/.exec(n); if (!m) return null;
-  const kind = m[1] ? 'by-sa' : 'by', home = `/licenses/${kind}/${m[2]}`;
-  // The name and the link must say the same thing
-  if (link && !(path && (path === home || path.startsWith(home + '/')))) return null;
-  return { name: `CC ${kind.toUpperCase()} ${m[2]}`, url: link || `https://creativecommons.org${home}/`, credit: true };
-}
-
+const given = (v) => v != null && !(typeof v === 'string' && v.trim() === '');
 const no = (reason) => ({ show: false, reason });
 const isRecord = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-const EATING = /\b(edib|inedib|eat|eaten|eating|cook|culinary|cuisine|delicac|delicious|tast[ey]|consum|food|safe\b|poison|toxic|deadly|lethal|fatal|psychoactive|hallucin|medicin)/i;
 
-/** { show: true, text, source, licence, aboutEating } or { show: false, reason } */
-function readDescription(v) {
-  if (v == null || v === '') return no('nothing sent');
+// The only photo host we have seen in the service's own published example answer. A new host needs a review first.
+const PHOTO_HOSTS = new Set(['mushroom-id.ams3.cdn.digitaloceanspaces.com']);
+// Text sources whose authors and licence we know how to credit
+const WIKIPEDIA = /^[a-z]{2,3}(-[a-z]+)*\.wikipedia\.org$/;
+
+/** A plain https address without login, port or fragment tricks, else null */
+function webAddress(v) {
+  if (typeof v !== 'string') return null;
+  try { const u = new URL(v.trim()); return u.protocol === 'https:' && !u.username && !u.password && !u.port ? u : null; } catch { return null; }
+}
+
+// "by/4.0", "by-sa/3.0" or "zero/1.0" from a Creative Commons address (http or https), else null
+function licenceFromLink(v) {
+  if (typeof v !== 'string') return null;
+  const m = /^https?:\/\/(?:www\.)?creativecommons\.org\/(?:licenses\/(by|by-sa)\/(1\.0|2\.0|2\.5|3\.0|4\.0)|publicdomain\/(zero)\/(1\.0))(?:\/(?:deed(?:\.[a-z]{2}(?:[-_][a-z]+)?)?|legalcode(?:\.[a-z]{2}(?:[-_][a-z]+)?)?)?)?$/i.exec(v.trim());
+  return m ? `${m[1] || m[3]}/${m[2] || m[4]}`.toLowerCase() : null;
+}
+
+function licenceFromName(v) {
+  const n = clean(v).toUpperCase().replace(/^CREATIVE COMMONS\b/, 'CC').replace(/ATTRIBUTION[- ]SHARE ?ALIKE/, 'BY-SA').replace(/ATTRIBUTION/, 'BY');
+  if (/^(CC0|CC ZERO)( 1\.0)?$/.test(n)) return 'zero/1.0';
+  const m = /^CC[ -]BY(-SA)?[ -](1\.0|2\.0|2\.5|3\.0|4\.0)$/.exec(n);
+  return m ? `${m[1] ? 'by-sa' : 'by'}/${m[2]}` : null;
+}
+
+/**
+ * Only public domain (CC0), CC BY and CC BY-SA. NC forbids paid use, ND forbids shortening or resizing.
+ * The name must be one we know. A link that was sent must be a real Creative Commons address for that same licence.
+ */
+function readLicence(name, url) {
+  const id = licenceFromName(name); if (!id) return null;
+  if (given(url) && licenceFromLink(url) !== id) return null;
+  const [kind, version] = id.split('/');
+  return kind === 'zero'
+    ? { name: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/', credit: false }
+    : { name: `CC ${kind.toUpperCase()} ${version}`, url: `https://creativecommons.org/licenses/${kind}/${version}/`, credit: true };
+}
+
+/** The key of a text in the reviewed list: any change in the text gives another key */
+const textKey = (text) => createHash('sha256').update(clean(text)).digest('hex');
+
+/**
+ * A description is shown only when a person has reviewed that exact text and chosen the part to show.
+ * `reviewed` maps textKey(text) to { excerpt, by, date }. It is empty today, so nothing is shown.
+ * No list of words can tell if a text gives eating or poison advice, so we do not try.
+ */
+function readDescription(v, reviewed = {}) {
+  if (!given(v)) return no('nothing sent');
   if (!isRecord(v)) return no('no source or licence');
   const text = clean(v.value); if (!text) return no('no text');
-  const source = webAddress(v.citation); if (!source) return no('no source');
+  const u = webAddress(v.citation), title = u && WIKIPEDIA.test(u.hostname) && /^\/wiki\/([^/:]+)$/.exec(u.pathname);
+  if (!title) return no('no source we know');
+  let page; try { page = decodeURIComponent(title[1]).replace(/_/g, ' '); } catch { return no('no source we know'); }
   const licence = readLicence(v.license_name, v.license_url); if (!licence) return no('no usable licence');
-  // Our own species record is the only place eating or poison claims may come from. The page must not show a text with this mark as it is.
-  return { show: true, text, source, licence: { name: licence.name, url: licence.url }, aboutEating: EATING.test(text) };
+  const key = textKey(text), ok = Object.hasOwn(reviewed, key) ? reviewed[key] : null;
+  if (!ok) return { ...no('not reviewed'), key };
+  const excerpt = clean(ok.excerpt);
+  if (!excerpt || !text.includes(excerpt) || !clean(ok.by) || !clean(ok.date)) return { ...no('review is not complete'), key };
+  return {
+    show: true, text: excerpt,
+    credit: { title: page, author: 'Wikipedia contributors', source: u.origin + u.pathname, licence: { name: licence.name, url: licence.url }, changes: excerpt === text ? null : 'Shortened by Orangutany' },
+  };
 }
 
 /** One photo. { show: true, src, author, licence } or { show: false, reason } */
 function readPhoto(v) {
-  if (v == null || v === '') return no('nothing sent');
+  if (!given(v)) return no('nothing sent');
   if (!isRecord(v)) return no('no author or licence');
-  const src = webAddress(v.value ?? v.url); if (!src) return no('no secure photo address');
+  const u = webAddress(v.value ?? v.url); if (!u || !PHOTO_HOSTS.has(u.hostname) || !/\.(jpe?g|png|webp)$/i.test(u.pathname)) return no('not a photo address we know');
   const licence = readLicence(v.license_name, v.license_url); if (!licence) return no('no usable licence');
   const author = clean(v.citation);
   if (licence.credit && (!author || /^(unknown|anonymous|n\/?a|none|null|undefined|-)$/i.test(author))) return no('no author');
-  return { show: true, src, author: author || null, licence: { name: licence.name, url: licence.url } };
+  return { show: true, src: u.origin + u.pathname, author: author || null, licence: { name: licence.name, url: licence.url } };
 }
 
 /** Which photo a match gets: ours when we have a guide page, else the service's own if we may show it, else none. */
@@ -50,4 +90,4 @@ function pickPhoto(guidePhoto, servicePhoto) {
   const p = readPhoto(servicePhoto); return p.show ? { from: 'service', ...p } : { from: null, reason: p.reason };
 }
 
-module.exports = { readLicence, readDescription, readPhoto, pickPhoto };
+module.exports = { readLicence, readDescription, readPhoto, pickPhoto, textKey };
