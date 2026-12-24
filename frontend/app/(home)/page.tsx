@@ -5,6 +5,7 @@ import { Hero } from "@/components/hero/hero";
 import { track } from "@/lib/track";
 import { trackPurchaseConversion } from "@/lib/gtag";
 import { PhotoSlots } from "@/components/upload/photo-slots";
+import { TrySample, TRY_SAMPLE_ENABLED } from "@/components/upload/try-sample";
 import { UploadPanel } from "@/components/upload/upload-panel";
 import { ResultsDock } from "@/components/results/results-dock";
 import { HistoryTable } from "@/components/portfolio/history-table";
@@ -120,6 +121,8 @@ export default function Home() {
                 onRemoveSlot={removeSlot}
                 disabled={resultsState === "loading"}
               />
+              {/* Right under the first-photo buttons, and only while there is no photo or result yet. */}
+              {TRY_SAMPLE_ENABLED && photoCount === 0 && resultsState === "idle" && <TrySample />}
               <UploadPanel
                 photoCount={photoCount}
                 analyzing={resultsState === "loading"}
