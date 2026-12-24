@@ -25,7 +25,7 @@ export function PortfolioGrid({ onLoadUpload }: PortfolioGridProps) {
     setLoading(true);
     try {
       const data = await listUploads();
-      setUploads(data);
+      setUploads(data.uploads);
     } catch {
       // silently fail
     } finally {

@@ -1,3 +1,5 @@
+import { readHistory, type HistoryList } from "@/lib/history";
+
 export interface User {
   id: number;
   email: string;
@@ -196,11 +198,15 @@ export async function getQuota(): Promise<QuotaInfo> {
 }
 
 // Uploads
-export async function listUploads(limit = 20): Promise<UploadSummary[]> {
-  const data = await apiFetch<{ uploads: UploadSummary[] }>(
-    `/api/user/uploads?limit=${limit}`,
-  );
-  return data.uploads;
+export async function listUploads(limit = 20): Promise<HistoryList> {
+  // History is an extra: give up after 15 seconds rather than spin forever
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15_000);
+  try {
+    return readHistory(await apiFetch<unknown>(`/api/user/uploads?limit=${limit}`, { signal: stop.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function submitFeedback(message: string, alsoEmail: boolean, email?: string): Promise<void> {

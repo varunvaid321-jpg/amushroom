@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { listUploads, type UploadSummary } from "@/lib/api";
 import { useAuth } from "@/hooks/use-auth";
 import { Container } from "@/components/layout/container";
@@ -26,40 +26,56 @@ interface HistoryTableProps {
   refreshKey?: number;
 }
 
-export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
+export function HistoryTable(props: HistoryTableProps) {
   const { user } = useAuth();
-  const [uploads, setUploads] = useState<UploadSummary[]>([]);
+  // A new key per account: one person's history can never show for the next one
+  return user ? <AccountHistory key={user.id} {...props} /> : null;
+}
+
+function AccountHistory({ onLoadUpload, refreshKey }: HistoryTableProps) {
+  const [uploads, setUploads] = useState<UploadSummary[] | null>(null); // null: not loaded yet
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [missing, setMissing] = useState(0);
   const [page, setPage] = useState(1);
+  const latest = useRef(0);
 
   const fetchUploads = useCallback(async () => {
-    if (!user) {
-      setLoading(false);
-      return;
-    }
+    const mine = ++latest.current;
     setLoading(true);
     try {
       const data = await listUploads(100);
-      setUploads(data);
+      if (mine !== latest.current) return;
+      setUploads(data.uploads);
+      setMissing(data.missing);
+      setFailed(false);
     } catch {
-      // silently fail
-    } finally {
-      setLoading(false);
+      if (mine !== latest.current) return;
+      setFailed(true); // keeps the history that is already on screen
     }
-  }, [user]);
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
     fetchUploads();
+    return () => { latest.current++; };
   }, [fetchUploads, refreshKey]);
 
-  if (!user) return null;
+  if (!uploads && failed) {
+    return (
+      <section className="border-t border-border/50 py-12">
+        <Container>
+          <div role="status" className="flex flex-col items-center py-8 text-center text-muted-foreground">
+            <History className="mb-2 h-8 w-8 text-muted-foreground/40" />
+            <p className="text-sm">Your scan history couldn&apos;t load. You can still scan a mushroom.</p>
+            <RetryButton loading={loading} onClick={fetchUploads} />
+          </div>
+        </Container>
+      </section>
+    );
+  }
 
-  const totalPages = Math.max(1, Math.ceil(uploads.length / PAGE_SIZE));
-  const safeCurrentPage = Math.min(page, totalPages);
-  const startIdx = (safeCurrentPage - 1) * PAGE_SIZE;
-  const pageUploads = uploads.slice(startIdx, startIdx + PAGE_SIZE);
-
-  if (loading) {
+  if (!uploads) {
     return (
       <section className="border-t border-border/50 py-12">
         <Container>
@@ -71,6 +87,11 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
     );
   }
 
+  const totalPages = Math.max(1, Math.ceil(uploads.length / PAGE_SIZE));
+  const safeCurrentPage = Math.min(page, totalPages);
+  const startIdx = (safeCurrentPage - 1) * PAGE_SIZE;
+  const pageUploads = uploads.slice(startIdx, startIdx + PAGE_SIZE);
+
   if (uploads.length === 0) {
     return (
       <section className="border-t border-border/50 py-12">
@@ -78,6 +99,7 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
           <div className="flex flex-col items-center py-8 text-center text-muted-foreground">
             <History className="mb-2 h-8 w-8 text-muted-foreground/40" />
             <p className="text-sm">No identification history yet.</p>
+            {failed && <Stale loading={loading} onRetry={fetchUploads} />}
           </div>
         </Container>
       </section>
@@ -95,6 +117,14 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
             {uploads.length} scan{uploads.length !== 1 ? "s" : ""}
           </span>
         </div>
+
+        {failed ? (
+          <Stale loading={loading} onRetry={fetchUploads} />
+        ) : missing > 0 && (
+          <p role="status" className="mb-4 text-sm text-muted-foreground">
+            {missing === 1 ? "1 scan couldn't be shown." : `${missing} scans couldn't be shown.`} The numbers below leave {missing === 1 ? "it" : "them"} out.
+          </p>
+        )}
 
         {/* Stats row */}
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -189,6 +219,23 @@ export function HistoryTable({ onLoadUpload, refreshKey }: HistoryTableProps) {
         )}
       </Container>
     </section>
+  );
+}
+
+function RetryButton({ loading, onClick }: { loading: boolean; onClick: () => void }) {
+  return (
+    <Button variant="outline" className="mt-3 min-h-11" disabled={loading} onClick={onClick}>
+      {loading ? "Loading..." : "Try again"}
+    </Button>
+  );
+}
+
+function Stale({ loading, onRetry }: { loading: boolean; onRetry: () => void }) {
+  return (
+    <div role="status" className="mb-4 text-sm text-muted-foreground">
+      <p>Your newest scans may be missing here. The list couldn&apos;t update.</p>
+      <RetryButton loading={loading} onClick={onRetry} />
+    </div>
   );
 }
 
