@@ -71,7 +71,13 @@
         "https://www.gbif.org/species/2554536",
         "https://www.gbif.org/species/5249537",
         "https://www.gbif.org/taxon/Z8TV"
-      ]
+      ],
+      "needsNumber": true,
+      "why": "Two authors used this name for two species: Fr. (5249537) and (Schaeff.) Gray (7882280, Craterellus lutescens)"
     }
+  },
+  "otherSpecies": {
+    "7882280": "Cantharellus tubaeformis (Schaeff.) Gray, now Craterellus lutescens",
+    "8871787": "Craterellus lutescens"
   }
 }
