@@ -1,4 +1,5 @@
 import { readHistory, type HistoryList } from "@/lib/history";
+import { readScan, type ScanResult } from "@/lib/scan-result";
 
 export interface User {
   id: number;
@@ -54,15 +55,6 @@ export interface QuotaInfo {
   reason?: string | null;
 }
 
-export interface IdentifyResult {
-  matches: Match[];
-  uploadGuidance: UploadGuidance;
-  consistencyCheck: ConsistencyCheck | null;
-  uploadId: string | null;
-  quota_exceeded?: boolean;
-  quota?: QuotaInfo;
-}
-
 export interface ImageMeta {
   filename: string;
   mimeType: string;
@@ -87,18 +79,9 @@ export interface UploadSummary {
 
 // Matches actual server response from getUserUploadDetail in db.js + server.js wrapper
 export interface UploadDetail {
-  id: string;
-  createdAt: string;
-  imageCount: number;
-  primaryMatch: string;
-  primaryConfidence: number;
-  mixedSpecies: boolean;
-  consistencyMessage: string;
   userStory: string | null;
-  images: { id: number; role: string; filename: string; mimeType: string; bytes: number; createdAt: string; previewUrl: string }[];
-  matches: Match[];
-  uploadGuidance: UploadGuidance;
-  consistencyCheck: ConsistencyCheck;
+  images: { role: string; previewUrl: string }[];
+  scan: ScanResult;
 }
 
 /** Random anonymous id for this browser (backs up the server cookie for the free-scan limit). */
@@ -185,11 +168,11 @@ export async function identify(
   images: string[],
   photoRoles: string[],
   imageMeta: ImageMeta[],
-): Promise<IdentifyResult> {
-  return apiFetch("/api/identify", {
+): Promise<ScanResult> {
+  return readScan(await apiFetch<unknown>("/api/identify", {
     method: "POST",
     body: JSON.stringify({ images, photoRoles, imageMeta }),
-  });
+  }));
 }
 
 // Quota
@@ -226,10 +209,15 @@ export async function saveStory(uploadId: string, story: string): Promise<void> 
 export async function getUploadDetail(
   uploadId: string,
 ): Promise<UploadDetail> {
-  const data = await apiFetch<{ upload: UploadDetail }>(
+  const data = await apiFetch<{ upload?: { userStory?: unknown; images?: unknown } } | null>(
     `/api/user/uploads/${uploadId}`,
   );
-  return data.upload;
+  const scan = readScan(data?.upload), images = data?.upload?.images, story = data?.upload?.userStory;
+  return {
+    scan,
+    userStory: typeof story === "string" && story ? story : null,
+    images: (Array.isArray(images) ? images : []).filter((i) => typeof i?.role === "string" && typeof i?.previewUrl === "string"),
+  };
 }
 
 export async function createCheckoutSession(plan: "monthly" | "lifetime" = "monthly"): Promise<{ url: string }> {

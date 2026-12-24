@@ -53,10 +53,10 @@ export function chipVariant(
   return "outline";
 }
 
-export function confidenceColor(score: number): string {
-  if (score >= 80) return "text-green-400";
-  if (score >= 50) return "text-yellow-400";
-  return "text-red-400";
+// Neutral at every band (Varun option A, Doof #337): a match score measures how sure the
+// identification is, never whether a mushroom is safe, so it gets no traffic-light colour.
+export function confidenceColor(_score: number): string {
+  return "text-foreground";
 }
 
 export function buildConfidenceGuidance(

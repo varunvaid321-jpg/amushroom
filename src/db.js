@@ -224,6 +224,7 @@ const dbReady = (async () => {
     "ALTER TABLE users ADD COLUMN scans_today_date TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE analytics_events ADD COLUMN user_agent TEXT",
     "ALTER TABLE upload_batches ADD COLUMN user_story TEXT",
+    "ALTER TABLE upload_batches ADD COLUMN scan_flags TEXT",
     "ALTER TABLE users ADD COLUMN stripe_customer_id TEXT",
     "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT",
     "ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0",
@@ -386,7 +387,7 @@ async function deleteExpiredSessions() {
   });
 }
 
-async function createUploadRecord({ userId, sessionId, images, imageMeta, photoRoles, matches, consistencyCheck }) {
+async function createUploadRecord({ userId, sessionId, images, imageMeta, photoRoles, matches, consistencyCheck, scanFlags }) {
   const batchId = crypto.randomUUID();
   const now = nowIso();
   const top = matches[0] || null;
@@ -394,8 +395,8 @@ async function createUploadRecord({ userId, sessionId, images, imageMeta, photoR
   const tx = await client.transaction('write');
   try {
     await tx.execute({
-      sql: `INSERT INTO upload_batches (id, user_id, session_id, created_at, image_count, primary_match, primary_confidence, mixed_species, consistency_message)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      sql: `INSERT INTO upload_batches (id, user_id, session_id, created_at, image_count, primary_match, primary_confidence, mixed_species, consistency_message, scan_flags)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         batchId,
         userId ? Number(userId) : null,
@@ -405,7 +406,8 @@ async function createUploadRecord({ userId, sessionId, images, imageMeta, photoR
         top?.scientificName || null,
         Number.isFinite(Number(top?.score)) ? Number(top.score) : null,
         consistencyCheck?.likelyMixed ? 1 : 0,
-        consistencyCheck?.message || null
+        consistencyCheck?.message || null,
+        scanFlags ? JSON.stringify(scanFlags) : null
       ]
     });
 
@@ -514,7 +516,7 @@ async function listUserUploads(userId, limit = 20) {
 
 async function getUserUploadDetail(userId, uploadId) {
   const batchResult = await client.execute({
-    sql: `SELECT id, created_at, image_count, primary_match, primary_confidence, mixed_species, consistency_message, user_story
+    sql: `SELECT id, created_at, image_count, primary_match, primary_confidence, mixed_species, consistency_message, user_story, scan_flags
           FROM upload_batches WHERE id = ? AND user_id = ? LIMIT 1`,
     args: [uploadId, Number(userId)]
   });
@@ -557,6 +559,10 @@ async function getUserUploadDetail(userId, uploadId) {
     };
   });
 
+  // Scans saved before this column have no flags
+  let flags = null;
+  try { flags = JSON.parse(batch.scan_flags); } catch { /* none */ }
+
   return {
     id: batch.id,
     createdAt: batch.created_at,
@@ -566,6 +572,10 @@ async function getUserUploadDetail(userId, uploadId) {
     mixedSpecies: Boolean(batch.mixed_species),
     consistencyMessage: batch.consistency_message,
     userStory: batch.user_story || null,
+    notMushroom: flags?.notMushroom === true,
+    unreadable: Number(flags?.unreadable) || 0,
+    conflicting: flags?.conflicting === true,
+    moreDangers: Array.isArray(flags?.moreDangers) ? flags.moreDangers : [],
     images,
     matches
   };
