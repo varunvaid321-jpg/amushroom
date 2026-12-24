@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getQuota, type QuotaInfo } from "@/lib/api";
+import { useAuth } from "@/hooks/use-auth";
 
 export function useQuota() {
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   const refresh = useCallback(async () => {
     try {
@@ -15,9 +18,10 @@ export function useQuota() {
     }
   }, []);
 
+  // Ask again after signing up, in or out: the scans left belong to the person, not the page.
   useEffect(() => {
     refresh();
-  }, [refresh]);
+  }, [refresh, userId]);
 
   const remaining = quota && quota.limit !== null ? Math.max(0, quota.limit - quota.used) : null;
 
