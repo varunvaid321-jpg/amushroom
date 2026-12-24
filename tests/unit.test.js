@@ -1004,18 +1004,20 @@ test('frontend: profile-panel renders enriched look-alikes with images', () => {
 
 // ─── Frontend: scroll utility ───────────────────────────────────────────────
 
-test('frontend: scrollToId has safety correction timeout', () => {
-  const src = fs.readFileSync(path.join(root, 'frontend/lib/scroll.ts'), 'utf8');
-  assert.ok(src.includes('setTimeout'), 'scrollToId must have safety correction timeout');
-  assert.ok(src.includes('600'), 'Safety correction must fire after 600ms');
-  assert.ok(src.includes('HEADER_HEIGHT'), 'Must reference HEADER_HEIGHT constant');
-});
-
-test('frontend: scrollToId has fallback for browsers without scroll-margin-top', () => {
-  const src = fs.readFileSync(path.join(root, 'frontend/lib/scroll.ts'), 'utf8');
-  assert.ok(src.includes('CSS.supports'), 'Must check CSS.supports for scroll-margin-top');
-  assert.ok(src.includes('scrollIntoView'), 'Must use scrollIntoView when supported');
-  assert.ok(src.includes('window.scrollTo'), 'Must fall back to window.scrollTo');
+test('frontend: scrollToId stops below the real header, checks once more, never scrolls by a relative distance', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const calls = [], header = { h: 110 }, el = { style: {}, top: 0, scrollIntoView: (o) => calls.push([o.behavior, el.style.scrollMarginTop]), getBoundingClientRect: () => ({ top: el.top }) };
+  let calm = false;
+  const old = { document: globalThis.document, window: globalThis.window };
+  globalThis.document = { getElementById: (id) => (id === 'results' ? el : null), querySelector: () => ({ getBoundingClientRect: () => ({ height: header.h }) }) };
+  globalThis.window = { matchMedia: () => ({ matches: calm }), scrollBy: () => assert.fail('relative scroll'), scrollTo: () => assert.fail('relative scroll') };
+  t.after(() => Object.assign(globalThis, old));
+  const { scrollToId } = await import('../frontend/lib/scroll.ts');
+  scrollToId('nothing'); assert.deepEqual(calls, []);
+  scrollToId('results'); assert.deepEqual(calls, [['smooth', '118px']]);
+  header.h = 64; el.top = 72; t.mock.timers.tick(600); assert.equal(calls.length, 1); // in view: left alone
+  calm = true; scrollToId('results'); el.top = 40; t.mock.timers.tick(600); // still behind the header: once more
+  assert.deepEqual(calls.slice(1), [['auto', '72px'], ['auto', '72px']]);
 });
 
 // ─── Admin: countryFlag safety ──────────────────────────────────────────────
