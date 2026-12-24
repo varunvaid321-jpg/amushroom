@@ -11,10 +11,13 @@ const SLOT_LABELS = [
   "Bottom / gills",
   "Stalk",
   "Environment",
-  "Extra detail",
+  "Any view",
 ];
 
 export const SLOT_ROLES = ["top", "gills", "stalk", "environment", "extra"];
+
+/** The slot that says nothing about the angle. The first photo on a phone goes here, because we don't ask what it shows. */
+const ANY_VIEW = 4;
 
 interface PhotoSlotsProps {
   files: (File | null)[];
@@ -31,11 +34,13 @@ export function PhotoSlots({
   onRemoveSlot,
   disabled,
 }: PhotoSlotsProps) {
-  // Phones begin with one clear choice. After the first photo they see their photos plus the next empty angle,
-  // so Analyze stays close. Wider screens show all five angles from the start.
+  // Phones begin with one clear choice. After the first photo they see their photos plus the next empty angles,
+  // four tiles in all (always at least one empty while there is room), so Analyze stays close.
+  // Wider screens show all five from the start.
   const filled = Array.from({ length: 5 }, (_, i) => !!files[i] || !!previews[i]);
   const empty = !filled.includes(true);
-  const nextEmpty = filled.indexOf(false);
+  const photos = filled.filter(Boolean).length;
+  const open = filled.flatMap((has, i) => (has ? [] : [i])).slice(0, Math.max(1, 4 - photos));
 
   // The button just used disappears after adding the first photo or removing one, so hand keyboard and screen
   // reader focus on: to Analyze when it can be used, otherwise to the photos themselves.
@@ -48,7 +53,7 @@ export function PhotoSlots({
 
   return (
     <div ref={boxRef} tabIndex={-1} role="group" aria-label="Your mushroom photos" className="outline-none">
-      {empty && <FirstPhoto onAddFile={(file) => { onAddFile(file, 0); moveFocus(true); }} disabled={disabled} />}
+      {empty && <FirstPhoto onAddFile={(file) => { onAddFile(file, ANY_VIEW); moveFocus(true); }} disabled={disabled} />}
       <p className={cn("mb-3 text-center text-sm text-muted-foreground", empty && "hidden sm:block")}>
         Start with one photo. Extra angles can help narrow down the matches.
       </p>
@@ -63,7 +68,7 @@ export function PhotoSlots({
             onAddFile={onAddFile}
             onRemove={() => { onRemoveSlot(i); moveFocus(false); }}
             disabled={disabled}
-            className={!filled[i] && i !== nextEmpty ? "hidden sm:flex" : "flex"}
+            className={cn(filled[i] || open.includes(i) ? "flex" : "hidden sm:flex", i === ANY_VIEW && filled[i] && "order-first sm:order-none")}
           />
         ))}
       </div>
@@ -71,7 +76,7 @@ export function PhotoSlots({
   );
 }
 
-/** Phones only: the first step, as two full-width buttons. The photo goes into the first slot. */
+/** Phones only: the first step, as two full-width buttons. The photo is kept as "any view". */
 function FirstPhoto({ onAddFile, disabled }: { onAddFile: (file: File) => void; disabled?: boolean }) {
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
