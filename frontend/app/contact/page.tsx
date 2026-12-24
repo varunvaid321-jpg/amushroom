@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
+import { EmergencyBox } from "@/app/learn/emergency-box";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -46,13 +47,8 @@ export default function ContactPage() {
             Safety corrections are fixed first.
           </p>
 
-          <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4">
-            <p className="m-0 font-semibold text-foreground">Mushroom poisoning is an emergency.</p>
-            <p className="m-0">
-              Do not email us. Call your poison centre or emergency number now. United States: 1-800-222-1222.
-              Ontario: 1-800-268-9017. Elsewhere in Canada: your provincial poison centre.
-            </p>
-          </div>
+          <p className="font-semibold text-foreground">Mushroom poisoning is an emergency. Do not email us, call now.</p>
+          <EmergencyBox />
 
           <p>
             You can also read <Link href="/about" className={mail}>about Orangutany</Link>, our{" "}
