@@ -1,0 +1,77 @@
+{
+  "checked": "2026-12-24, GBIF backbone (numbers) and Catalogue of Life (taxon pages)",
+  "aliases": {
+    "inosperma erubescens": {
+      "page": "inocybe erubescens",
+      "gbifIds": [
+        2527939,
+        10776858
+      ],
+      "sources": [
+        "https://www.gbif.org/species/2527939",
+        "https://www.gbif.org/species/10776858",
+        "https://www.gbif.org/taxon/3PS9K"
+      ]
+    },
+    "trichoderma cornu-damae": {
+      "page": "podostroma cornu-damae",
+      "gbifIds": [
+        3449173,
+        9698565
+      ],
+      "sources": [
+        "https://www.gbif.org/species/3449173",
+        "https://www.gbif.org/species/9698565",
+        "https://www.gbif.org/taxon/4KRVK"
+      ]
+    },
+    "lepista personata": {
+      "page": "lepista saeva",
+      "gbifIds": [
+        5242076,
+        5242070
+      ],
+      "sources": [
+        "https://www.gbif.org/species/5242076",
+        "https://www.gbif.org/species/5242070",
+        "https://www.gbif.org/taxon/3TFTP"
+      ]
+    },
+    "apioperdon pyriforme": {
+      "page": "lycoperdon pyriforme",
+      "gbifIds": [
+        5243232,
+        10852503
+      ],
+      "sources": [
+        "https://www.gbif.org/species/5243232",
+        "https://www.gbif.org/species/10852503",
+        "https://www.gbif.org/taxon/3WLLC"
+      ]
+    },
+    "candolleomyces candolleanus": {
+      "page": "psathyrella candolleana",
+      "gbifIds": [
+        9201176,
+        12008655
+      ],
+      "sources": [
+        "https://www.gbif.org/species/9201176",
+        "https://www.gbif.org/species/12008655",
+        "https://www.gbif.org/taxon/4NDVN"
+      ]
+    },
+    "cantharellus tubaeformis": {
+      "page": "craterellus tubaeformis",
+      "gbifIds": [
+        2554536,
+        5249537
+      ],
+      "sources": [
+        "https://www.gbif.org/species/2554536",
+        "https://www.gbif.org/species/5249537",
+        "https://www.gbif.org/taxon/Z8TV"
+      ]
+    }
+  }
+}

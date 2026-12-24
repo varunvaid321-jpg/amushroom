@@ -119,14 +119,8 @@ const {
 const { sendWelcomeEmail, sendPasswordResetEmail, sendTestEmail, sendFeedbackNotification, sendUpgradeEmail, sendLifetimeUpgradeEmail, sendCancellationEmail, sendPaymentFailedEmail, sendAbuseAlertEmail, sendNewsletterWelcomeEmail } = require('./src/email');
 const { runOnePost, listPosted } = require('./src/instagram');
 
-// Guide species lookup for enriching scan results with look-alike images & guide links
-const SPECIES_LOOKUP = (() => {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(__dirname, 'species-lookup.json'), 'utf8'));
-  } catch {
-    return {};
-  }
-})();
+// Guide pages for scan results: look-alikes, photo and link
+const { guideEntryFor } = require('./src/guide-lookup');
 
 // Mushroom stories — curated fun facts for scan results
 const MUSHROOM_STORIES = (() => {
@@ -775,7 +769,7 @@ function normalizeMatches(suggestions, uploadGuidance) {
           .filter(Boolean)
           .slice(0, 5)
       : [];
-    const guideEntry = SPECIES_LOOKUP[scientificName.toLowerCase()];
+    const guideEntry = guideEntryFor(scientificName, details.gbif_id);
     const guideLookAlikes = guideEntry?.lookAlikes || [];
     const lookAlikes = rawLookAlikes.length > 0 || guideLookAlikes.length > 0
       ? (guideLookAlikes.length > 0 ? guideLookAlikes : rawLookAlikes).slice(0, 5)
@@ -1426,10 +1420,10 @@ async function handleUserUploadDetail(req, res, url) {
     return;
   }
 
-  // Re-enrich look-alikes from current species-lookup.json (stored raw_json may have stale imageUrls)
+  // Re-enrich look-alikes from the current guide pages (stored raw_json may have stale imageUrls)
   if (Array.isArray(upload.matches)) {
     for (const match of upload.matches) {
-      const guideEntry = SPECIES_LOOKUP[match.scientificName?.toLowerCase()];
+      const guideEntry = guideEntryFor(match.scientificName, match.gbifId);
       if (guideEntry?.lookAlikes?.length > 0) {
         match.lookAlikes = guideEntry.lookAlikes.slice(0, 5);
       }
