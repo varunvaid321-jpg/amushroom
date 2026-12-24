@@ -19,6 +19,8 @@ cd "$GUIDE_DIR"
 npx tsx -e "
 import { allSpecies } from './data/species';
 
+const slugSet = new Set(allSpecies.map(s => s.slug));
+
 // Build slug -> hero image URL lookup
 const slugHero: Record<string, string> = {};
 allSpecies.forEach(s => {
@@ -37,7 +39,8 @@ allSpecies.forEach(s => {
     heroImage: heroFile ? 'https://guide.orangutany.com/images/species/' + s.slug + '/' + heroFile : null,
     lookAlikes: (s.lookAlikes || []).slice(0, 3).map(la => ({
       name: la.name,
-      slug: la.slug || null,
+      // Only link look-alikes that have a guide page; otherwise the app shows the name as plain text.
+      slug: la.slug && slugSet.has(la.slug) ? la.slug : null,
       imageUrl: la.slug && slugHero[la.slug] ? slugHero[la.slug] : null,
       distinction: la.distinction ? la.distinction.split('.')[0] + '.' : null,
     }))

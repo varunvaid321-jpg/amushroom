@@ -33,7 +33,7 @@ export function PhotoSlots({
   return (
     <div>
       <p className="mb-3 text-center text-sm text-muted-foreground">
-        One photo is enough — more angles improve confidence.
+        Start with one photo. Extra angles can help narrow down the matches.
       </p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {Array.from({ length: 5 }, (_, i) => (

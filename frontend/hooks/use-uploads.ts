@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { identify, getUploadDetail, saveStory as apiSaveStory, type Match, type UploadGuidance, type ConsistencyCheck, type ImageMeta, type QuotaInfo } from "@/lib/api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { identify, getUploadDetail, saveStory as apiSaveStory, type ImageMeta } from "@/lib/api";
+import type { ScanResult } from "@/lib/scan-result";
 import { prepareImageForUpload } from "@/lib/image-utils";
 import { SLOT_ROLES } from "@/components/upload/photo-slots";
 
@@ -11,15 +12,35 @@ export function useUploads() {
   const [files, setFiles] = useState<(File | null)[]>(Array(5).fill(null));
   const [previews, setPreviews] = useState<(string | null)[]>(Array(5).fill(null));
   const [resultsState, setResultsState] = useState<ResultsState>("idle");
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [uploadGuidance, setUploadGuidance] = useState<UploadGuidance | null>(null);
-  const [consistencyCheck, setConsistencyCheck] = useState<ConsistencyCheck | null>(null);
+  // One scan is one object, so a part of an older scan can never stay next to a newer one
+  const [scan, setScan] = useState<ScanResult | null>(null);
+  const [isSavedScan, setIsSavedScan] = useState(false);
   const [qualityNotice, setQualityNotice] = useState<string>("");
   const [statusText, setStatusText] = useState("");
   const [currentUploadId, setCurrentUploadId] = useState<string | null>(null);
   const [uploadStory, setUploadStory] = useState<string | null>(null);
-  const [quotaExceeded, setQuotaExceeded] = useState(false);
-  const [quotaInfo, setQuotaInfo] = useState<QuotaInfo | null>(null);
+  // Goes up whenever the photos or the scan change. An answer to an older number is thrown away.
+  const [scanNumber, setScanNumber] = useState(0);
+  const latest = useRef(0);
+
+  /** Empties the results and makes every answer still on its way out of date. */
+  const startOver = useCallback((keepAddress = false) => {
+    latest.current += 1;
+    setScanNumber(latest.current);
+    setResultsState("idle");
+    setScan(null);
+    setIsSavedScan(false);
+    setQualityNotice("");
+    setStatusText("");
+    setCurrentUploadId(null);
+    setUploadStory(null);
+    const url = new URL(window.location.href);
+    if (!keepAddress && url.searchParams.has("uploadId")) {
+      url.searchParams.delete("uploadId");
+      window.history.replaceState({}, "", url.toString());
+    }
+    return latest.current;
+  }, []);
 
   const photoCount = files.reduce((count, file, i) => count + (file || previews[i] ? 1 : 0), 0);
 
@@ -34,11 +55,8 @@ export function useUploads() {
       next[slotIndex] = URL.createObjectURL(file);
       return next;
     });
-    // Clear results when new photos added
-    setResultsState("idle");
-    setMatches([]);
-    setStatusText("");
-  }, []);
+    startOver();
+  }, [startOver]);
 
   const removeSlot = useCallback((index: number) => {
     setFiles((prev) => {
@@ -52,27 +70,15 @@ export function useUploads() {
       next[index] = null;
       return next;
     });
-  }, []);
+    startOver(); // the old result belonged to the old set of photos
+  }, [startOver]);
 
   const clearAll = useCallback(() => {
     previews.forEach((p) => p && URL.revokeObjectURL(p));
     setFiles(Array(5).fill(null));
     setPreviews(Array(5).fill(null));
-    setResultsState("idle");
-    setMatches([]);
-    setUploadGuidance(null);
-    setConsistencyCheck(null);
-    setQualityNotice("");
-    setStatusText("");
-    setCurrentUploadId(null);
-    setUploadStory(null);
-    setQuotaExceeded(false);
-    setQuotaInfo(null);
-    // Clear URL param
-    const url = new URL(window.location.href);
-    url.searchParams.delete("uploadId");
-    window.history.replaceState({}, "", url.toString());
-  }, [previews]);
+    startOver();
+  }, [previews, startOver]);
 
   const analyze = useCallback(async () => {
     const slotEntries = files
@@ -81,6 +87,7 @@ export function useUploads() {
 
     if (slotEntries.length === 0) return;
 
+    const mine = startOver();
     setResultsState("loading");
     setStatusText("Preparing images...");
 
@@ -117,16 +124,14 @@ export function useUploads() {
         notice = `${lowDetailCount} photo(s) are low detail — clearer images may improve results.`;
       }
 
+      if (latest.current !== mine) return;
       setStatusText("Identifying...");
       const result = await identify(images, photoRoles, imageMeta);
+      if (latest.current !== mine) return;
 
-      setMatches(result.matches);
-      setUploadGuidance(result.uploadGuidance);
-      setConsistencyCheck(result.consistencyCheck);
+      setScan(result);
       setQualityNotice(notice);
       setCurrentUploadId(result.uploadId);
-      setQuotaExceeded(result.quota_exceeded || false);
-      setQuotaInfo(result.quota || null);
       setResultsState("ready");
       setStatusText("");
 
@@ -137,16 +142,20 @@ export function useUploads() {
         window.history.replaceState({}, "", url.toString());
       }
     } catch (err) {
+      if (latest.current !== mine) return;
       setResultsState("idle");
       setStatusText(err instanceof Error ? err.message : "Identification failed.");
     }
-  }, [files]);
+  }, [files, startOver]);
 
   const loadSavedUpload = useCallback(async (uploadId: string) => {
+    const mine = startOver(true); // the address keeps the scan's id, so a reload tries again
+    setIsSavedScan(true);
     setResultsState("loading");
     setStatusText("Loading saved scan...");
     try {
       const detail = await getUploadDetail(uploadId);
+      if (latest.current !== mine) return;
       // Show saved images as previews
       const newPreviews: (string | null)[] = Array(5).fill(null);
       detail.images.forEach((img) => {
@@ -156,11 +165,9 @@ export function useUploads() {
       setPreviews(newPreviews);
       setFiles(Array(5).fill(null)); // No File objects for saved uploads
 
-      setMatches(detail.matches);
-      setConsistencyCheck(detail.consistencyCheck || null);
-      setUploadGuidance(detail.uploadGuidance || null);
+      setScan(detail.scan);
       setCurrentUploadId(uploadId);
-      setUploadStory(detail.userStory ?? null);
+      setUploadStory(detail.userStory);
       setResultsState("ready");
       setStatusText("");
 
@@ -168,10 +175,12 @@ export function useUploads() {
       url.searchParams.set("uploadId", uploadId);
       window.history.replaceState({}, "", url.toString());
     } catch {
+      if (latest.current !== mine) return;
       setResultsState("idle");
+      setIsSavedScan(false);
       setStatusText("Failed to load saved scan.");
     }
-  }, []);
+  }, [startOver]);
 
   // Load from URL on mount
   useEffect(() => {
@@ -186,8 +195,9 @@ export function useUploads() {
 
   const saveStory = useCallback(async (story: string) => {
     if (!currentUploadId) return;
+    const mine = latest.current;
     await apiSaveStory(currentUploadId, story);
-    setUploadStory(story);
+    if (latest.current === mine) setUploadStory(story);
   }, [currentUploadId]);
 
   // Handle popstate
@@ -206,15 +216,13 @@ export function useUploads() {
     previews,
     photoCount,
     resultsState,
-    matches,
-    uploadGuidance,
-    consistencyCheck,
+    scan,
+    scanNumber,
+    isSavedScan,
     qualityNotice,
     statusText,
     currentUploadId,
     uploadStory,
-    quotaExceeded,
-    quotaInfo,
     addFile,
     removeSlot,
     clearAll,

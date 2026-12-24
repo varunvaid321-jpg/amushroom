@@ -224,6 +224,7 @@ const dbReady = (async () => {
     "ALTER TABLE users ADD COLUMN scans_today_date TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE analytics_events ADD COLUMN user_agent TEXT",
     "ALTER TABLE upload_batches ADD COLUMN user_story TEXT",
+    "ALTER TABLE upload_batches ADD COLUMN scan_flags TEXT",
     "ALTER TABLE users ADD COLUMN stripe_customer_id TEXT",
     "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT",
     "ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0",
@@ -386,7 +387,7 @@ async function deleteExpiredSessions() {
   });
 }
 
-async function createUploadRecord({ userId, sessionId, images, imageMeta, photoRoles, matches, consistencyCheck }) {
+async function createUploadRecord({ userId, sessionId, images, imageMeta, photoRoles, matches, consistencyCheck, scanFlags }) {
   const batchId = crypto.randomUUID();
   const now = nowIso();
   const top = matches[0] || null;
@@ -394,8 +395,8 @@ async function createUploadRecord({ userId, sessionId, images, imageMeta, photoR
   const tx = await client.transaction('write');
   try {
     await tx.execute({
-      sql: `INSERT INTO upload_batches (id, user_id, session_id, created_at, image_count, primary_match, primary_confidence, mixed_species, consistency_message)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      sql: `INSERT INTO upload_batches (id, user_id, session_id, created_at, image_count, primary_match, primary_confidence, mixed_species, consistency_message, scan_flags)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         batchId,
         userId ? Number(userId) : null,
@@ -405,7 +406,8 @@ async function createUploadRecord({ userId, sessionId, images, imageMeta, photoR
         top?.scientificName || null,
         Number.isFinite(Number(top?.score)) ? Number(top.score) : null,
         consistencyCheck?.likelyMixed ? 1 : 0,
-        consistencyCheck?.message || null
+        consistencyCheck?.message || null,
+        scanFlags ? JSON.stringify(scanFlags) : null
       ]
     });
 
@@ -514,7 +516,7 @@ async function listUserUploads(userId, limit = 20) {
 
 async function getUserUploadDetail(userId, uploadId) {
   const batchResult = await client.execute({
-    sql: `SELECT id, created_at, image_count, primary_match, primary_confidence, mixed_species, consistency_message, user_story
+    sql: `SELECT id, created_at, image_count, primary_match, primary_confidence, mixed_species, consistency_message, user_story, scan_flags
           FROM upload_batches WHERE id = ? AND user_id = ? LIMIT 1`,
     args: [uploadId, Number(userId)]
   });
@@ -557,6 +559,10 @@ async function getUserUploadDetail(userId, uploadId) {
     };
   });
 
+  // Scans saved before this column have no flags
+  let flags = null;
+  try { flags = JSON.parse(batch.scan_flags); } catch { /* none */ }
+
   return {
     id: batch.id,
     createdAt: batch.created_at,
@@ -566,6 +572,10 @@ async function getUserUploadDetail(userId, uploadId) {
     mixedSpecies: Boolean(batch.mixed_species),
     consistencyMessage: batch.consistency_message,
     userStory: batch.user_story || null,
+    notMushroom: flags?.notMushroom === true,
+    unreadable: Number(flags?.unreadable) || 0,
+    conflicting: flags?.conflicting === true,
+    moreDangers: Array.isArray(flags?.moreDangers) ? flags.moreDangers : [],
     images,
     matches
   };
@@ -1558,7 +1568,53 @@ async function deleteUserAccount(userId) {
   }
 }
 
+
+// Bot breakdown for the admin page (Varun, Dec 20 2026): who the automated visitors are and why they come.
+const BOT_KINDS = [
+  { kind: 'Search engines', why: 'Read your pages so they can appear in Google, Bing and other search results. Good for you: this is how people find the site.',
+    pats: [/googlebot/i, /google-inspectiontool/i, /bingbot/i, /yandex/i, /duckduck/i, /baiduspider/i, /applebot/i, /petalbot/i, /slurp/i] },
+  { kind: 'AI crawlers', why: 'AI companies (ChatGPT, Claude, Perplexity, TikTok and others) reading pages to train models or answer questions that quote your site.',
+    pats: [/gptbot/i, /oai-searchbot/i, /chatgpt-user/i, /claudebot/i, /claude-web/i, /anthropic-ai/i, /perplexity/i, /ccbot/i, /bytespider/i, /amazonbot/i, /meta-externalagent/i] },
+  { kind: 'SEO tools', why: 'Marketing tools (Ahrefs, Semrush and similar) building link and ranking databases that site owners pay to search.',
+    pats: [/ahrefsbot/i, /semrushbot/i, /dotbot/i, /mj12bot/i, /dataprovider/i, /serpstat/i, /seznam/i, /blexbot/i] },
+  { kind: 'Link previews', why: 'A chat or social app fetching the page to draw a preview when someone shares an Orangutany link. Usually means a real person shared it.',
+    pats: [/facebookexternalhit/i, /twitterbot/i, /linkedinbot/i, /whatsapp/i, /slackbot/i, /discordbot/i, /telegrambot/i, /skypeuripreview/i, /pinterest/i] },
+  { kind: 'Automated browsers', why: 'Scripted browsers, including our own layout tests and uptime checks. Doof and Daffy test runs are marked internal and left out of your visitor counts.',
+    pats: [/headlesschrome/i, /playwright/i, /puppeteer/i, /lighthouse/i, /uptime/i, /pingdom/i] },
+  { kind: 'Scripts and scanners', why: 'Simple programs fetching pages directly, such as command-line tools, code libraries and automated security scanners.',
+    pats: [/python-requests/i, /go-http-client/i, /curl\//i, /wget\//i, /axios\//i, /node-fetch/i, /java\//i, /okhttp/i, /libwww/i, /scrapy/i, /httpclient/i, /zgrab/i, /masscan/i] },
+];
+function botKind(ua) {
+  if (!ua) return null;
+  for (const k of BOT_KINDS) { const m = k.pats.find(p => p.test(ua)); if (m) return [k.kind, m.source.replace(/\\/g, '').replace(/\/$/, '')]; }
+  if (BOT_PATTERNS.some(p => p.test(ua))) return ['Other bots', (ua.match(/[A-Za-z-]*(bot|crawl|spider)[A-Za-z-]*/i) || ['unnamed'])[0]];
+  return null;
+}
+async function getBotBreakdown(days = 30) {
+  const d = Math.min(Math.max(Number(days) || 30, 1), 365);
+  const rows = (await client.execute({
+    sql: `SELECT ip, user_agent FROM analytics_events WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ? || ' days')`,
+    args: [String(-d)]
+  })).rows;
+  const agg = new Map(); let total = 0, botEvents = 0;
+  for (const r of rows) {
+    total++;
+    const k = botKind(String(r.user_agent || ''));
+    if (!k) continue;
+    botEvents++;
+    if (!agg.has(k[0])) agg.set(k[0], { kind: k[0], events: 0, sources: new Set(), names: new Map() });
+    const a = agg.get(k[0]); a.events++; if (r.ip) a.sources.add(r.ip);
+    a.names.set(k[1], (a.names.get(k[1]) || 0) + 1);
+  }
+  const why = Object.fromEntries(BOT_KINDS.map(k => [k.kind, k.why]));
+  why['Other bots'] = 'Automated visitors that name themselves as bots but are not in the groups above.';
+  const kinds = [...agg.values()].map(a => ({ kind: a.kind, why: why[a.kind], events: a.events, sources: a.sources.size,
+    top: [...a.names.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4).map(([name, n]) => ({ name, n })) })).sort((x, y) => y.events - x.events);
+  return { days: d, total, botEvents, kinds };
+}
+
 module.exports = {
+  getBotBreakdown,
   isInternalEmail,
   refreshInternal,
   dbReady,
