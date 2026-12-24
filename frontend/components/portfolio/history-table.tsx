@@ -36,6 +36,7 @@ function AccountHistory({ onLoadUpload, refreshKey }: HistoryTableProps) {
   const [uploads, setUploads] = useState<UploadSummary[] | null>(null); // null: not loaded yet
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [missing, setMissing] = useState(0);
   const [page, setPage] = useState(1);
   const latest = useRef(0);
 
@@ -45,7 +46,8 @@ function AccountHistory({ onLoadUpload, refreshKey }: HistoryTableProps) {
     try {
       const data = await listUploads(100);
       if (mine !== latest.current) return;
-      setUploads(data);
+      setUploads(data.uploads);
+      setMissing(data.missing);
       setFailed(false);
     } catch {
       if (mine !== latest.current) return;
@@ -116,7 +118,13 @@ function AccountHistory({ onLoadUpload, refreshKey }: HistoryTableProps) {
           </span>
         </div>
 
-        {failed && <Stale loading={loading} onRetry={fetchUploads} />}
+        {failed ? (
+          <Stale loading={loading} onRetry={fetchUploads} />
+        ) : missing > 0 && (
+          <p role="status" className="mb-4 text-sm text-muted-foreground">
+            {missing === 1 ? "1 scan couldn't be shown." : `${missing} scans couldn't be shown.`} The numbers below leave {missing === 1 ? "it" : "them"} out.
+          </p>
+        )}
 
         {/* Stats row */}
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

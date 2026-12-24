@@ -1,4 +1,4 @@
-import { readHistory } from "@/lib/history";
+import { readHistory, type HistoryList } from "@/lib/history";
 
 export interface User {
   id: number;
@@ -198,7 +198,7 @@ export async function getQuota(): Promise<QuotaInfo> {
 }
 
 // Uploads
-export async function listUploads(limit = 20): Promise<UploadSummary[]> {
+export async function listUploads(limit = 20): Promise<HistoryList> {
   // History is an extra: give up after 15 seconds rather than spin forever
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 15_000);
