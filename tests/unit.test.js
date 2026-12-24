@@ -778,10 +778,11 @@ test('mushroom-stories.json: covers common grocery store mushrooms', () => {
 
 // ─── Scan enrichment logic in server.js ──────────────────────────────────────
 
-test('server: SPECIES_LOOKUP loaded from species-lookup.json', () => {
+test('server: guide pages come only from src/guide-lookup.js', () => {
   const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.ok(src.includes('species-lookup.json'), 'server.js must load species-lookup.json');
-  assert.ok(src.includes('SPECIES_LOOKUP'), 'server.js must define SPECIES_LOOKUP');
+assert.ok(src.includes('findGuide(scientificName, details.gbif_id)'), 'new scans');
+  assert.ok(src.includes('upload.matches.forEach(refreshGuide)'), 'saved scans');
+  assert.ok(!src.includes('species-lookup.json'), 'no second way around the checked names');
 });
 
 test('server: MUSHROOM_STORIES loaded from mushroom-stories.json', () => {
@@ -792,10 +793,14 @@ test('server: MUSHROOM_STORIES loaded from mushroom-stories.json', () => {
 
 test('server: enrichment gracefully handles missing lookup files', () => {
   const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  // Both loaders must have try/catch with empty object fallback
-  const lookupLoader = src.slice(src.indexOf('SPECIES_LOOKUP'), src.indexOf('SPECIES_LOOKUP') + 200);
-  assert.ok(lookupLoader.includes('catch'), 'SPECIES_LOOKUP loader must have catch block');
-  assert.ok(lookupLoader.includes('{}'), 'SPECIES_LOOKUP must fall back to empty object');
+  // The guide lookup really runs in a folder without its two files
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'no-lookup-'));
+  fs.mkdirSync(path.join(dir, 'src'));
+  fs.copyFileSync(path.join(root, 'src/guide-lookup.js'), path.join(dir, 'src/guide-lookup.js'));
+  const bare = require(path.join(dir, 'src/guide-lookup.js'));
+  assert.equal(bare.findGuide('Amanita phalloides').page, null);
+  assert.equal(bare.findGuide('Inosperma erubescens', 1).page, null);
+  fs.rmSync(dir, { recursive: true });
   const storyLoader = src.slice(src.indexOf('MUSHROOM_STORIES'), src.indexOf('MUSHROOM_STORIES') + 200);
   assert.ok(storyLoader.includes('catch'), 'MUSHROOM_STORIES loader must have catch block');
   assert.ok(storyLoader.includes('{}'), 'MUSHROOM_STORIES must fall back to empty object');
@@ -808,8 +813,9 @@ test('server: match response includes guideUrl and story fields', () => {
 });
 
 test('server: guideUrl uses guide.orangutany.com domain', () => {
-  const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.ok(src.includes('guide.orangutany.com/mushrooms/'), 'guideUrl must point to guide.orangutany.com');
+  const { findGuide, guideUrl } = require('../src/guide-lookup');
+  assert.equal(guideUrl(findGuide('Amanita phalloides').page), 'https://guide.orangutany.com/mushrooms/amanita-phalloides');
+  assert.equal(guideUrl(null), null);
 });
 
 test('server: look-alike enrichment prefers guide data over raw API data', () => {
@@ -832,9 +838,8 @@ test('server: story lookup is case-insensitive', () => {
 });
 
 test('server: species lookup is case-insensitive', () => {
-  const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.ok(src.includes("SPECIES_LOOKUP[scientificName.toLowerCase()]"),
-    'Species lookup must lowercase the scientific name for case-insensitive matching');
+  const { findGuide } = require('../src/guide-lookup');
+  assert.equal(findGuide('AMANITA Phalloides').page.slug, 'amanita-phalloides');
 });
 
 // ─── Geo / lat-lon storage ──────────────────────────────────────────────────
