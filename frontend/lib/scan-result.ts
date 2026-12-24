@@ -9,6 +9,10 @@ export interface ScanResult {
   unreadable: number;
   /** The identification service itself says these photos probably show no mushroom. */
   notMushroom: boolean;
+  /** The answer says both "edible" and "dangerous" about one species. */
+  conflicting: boolean;
+  /** Dangerous species further down the answer. They get no card, only a place in the notice. */
+  moreDangers: { commonName: string; score: number; edible: string }[];
   uploadGuidance: UploadGuidance | null;
   consistencyCheck: ConsistencyCheck | null;
   uploadId: string | null;
@@ -89,6 +93,8 @@ export function readScan(data: unknown): ScanResult {
     // The server may have left some out already
     unreadable: row.matches.length - matches.length + (Number.isInteger(row.unreadable) && (row.unreadable as number) > 0 ? (row.unreadable as number) : 0),
     notMushroom: row.notMushroom === true,
+    conflicting: row.conflicting === true,
+    moreDangers: (Array.isArray(row.moreDangers) ? row.moreDangers : []).map(readMatch).filter((m) => m !== null),
     uploadGuidance: guidance && { uploadedRoles: texts(guidance.uploadedRoles), missingRecommendedRoles: texts(guidance.missingRecommendedRoles) },
     consistencyCheck: check && { likelyMixed: check.likelyMixed === true, message: text(check.message), perPhoto: [] },
     uploadId: text(row.uploadId) || null,

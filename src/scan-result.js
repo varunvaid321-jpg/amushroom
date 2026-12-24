@@ -31,11 +31,14 @@ function readSuggestions(payload) {
     .filter((s) => isObject(s) && scoreOf(s) !== null && (firstText(s.name) || firstText(s.details?.scientific_name)))
     .sort((a, b) => scoreOf(b) - scoreOf(a));
   if (list.length && !usable.length) throw new UnreadableAnswer('No readable suggestion in the answer.');
-  const seen = new Set();
-  const suggestions = usable.filter((s) => {
+  const byName = new Map();
+  for (const s of usable) {
     const key = (firstText(s.name) || firstText(s.details?.scientific_name)).toLowerCase();
-    return !seen.has(key) && seen.add(key);
-  });
+    // The same species again: shown once, but whatever the repeat says about danger still counts
+    if (byName.has(key)) byName.get(key).repeats.push(s);
+    else byName.set(key, { ...s, repeats: [] });
+  }
+  const suggestions = [...byName.values()];
   return { suggestions, unreadable: list.length - usable.length };
 }
 
@@ -44,11 +47,25 @@ function saysNotMushroom(payload) {
   return payload?.result?.is_mushroom?.binary === false;
 }
 
-/** A danger named in the free text, or ''. */
-function hazardIn(details) {
+const LABELS = {
+  choice: 'Edible (choice)',
+  edible: 'Edible',
+  'edible when cooked': 'Edible when cooked',
+  caution: 'Caution',
+  medicinal: 'Medicinal',
+  inedible: 'Inedible',
+  poisonous: 'Poisonous',
+  deadly: 'Deadly poisonous'
+};
+const allTexts = (v) => (Array.isArray(v) ? v.flatMap(allTexts) : [firstText(v)]).filter(Boolean);
+const danger = (label) => (/deadly|lethal|fatal/i.test(label) ? 3 : /poison|toxic/i.test(label) ? 2 : /inedible|not edible/i.test(label) ? 1 : 0);
+const FAVOURABLE = /^(edible|medicinal)/i;
+
+/** What the free text warns about, or ''. Text never makes anything "Edible": "inedible" contains that word. */
+function warningIn(details) {
   const text = [details.edibility_description, details.toxicity, details.warning]
-    .map(firstText)
-    .join(' ')
+    .flatMap(allTexts)
+    .join('. ')
     .toLowerCase()
     .replace(/\b(?:non|not|no)[\s-]+(?:known to be |considered )?(?:poisonous|toxic|deadly|lethal|fatal)\b/g, '');
   if (/deadly|lethal|fatal/.test(text)) return 'Deadly poisonous';
@@ -58,30 +75,28 @@ function hazardIn(details) {
   return '';
 }
 
-/** Free text may only add a warning, never "Edible" ("inedible" contains that word). A danger there outranks a milder label. */
-function inferEdible(details = {}) {
-  const label = labelOf(details), hazard = hazardIn(details);
-  const rank = (l) => (/deadly|lethal|fatal/i.test(l) ? 3 : /poison|toxic/i.test(l) ? 2 : /inedible|not edible/i.test(l) ? 1 : 0);
-  return rank(hazard) > rank(label) ? hazard : label || 'Unknown';
+function claimsIn(details) {
+  const labels = [details.edibility, details.edible, details.is_edible]
+    .flatMap((v) => (typeof v === 'boolean' ? [v ? 'Edible' : 'Not edible'] : allTexts(v)))
+    .map((l) => LABELS[l.toLowerCase()] || l);
+  return [...labels, warningIn(details)].filter(Boolean);
 }
 
-function labelOf(details) {
-  const edible = details.edibility ?? details.edible ?? details.is_edible;
-  if (typeof edible === 'string' && edible.trim()) {
-    const labels = {
-      choice: 'Edible (choice)',
-      edible: 'Edible',
-      'edible when cooked': 'Edible when cooked',
-      caution: 'Caution',
-      medicinal: 'Medicinal',
-      inedible: 'Inedible',
-      poisonous: 'Poisonous',
-      deadly: 'Deadly poisonous'
-    };
-    return labels[edible.trim().toLowerCase()] || edible.trim();
-  }
-  if (typeof edible === 'boolean') return edible ? 'Edible' : 'Not edible';
-  return '';
+/** Everything the answer says about eating one species, repeats included. The most dangerous claim wins; a clash is reported. */
+function safetyOf(suggestion) {
+  const claims = [suggestion, ...(suggestion.repeats || [])].flatMap((s) => claimsIn(s.details || s.result || {}));
+  const edible = claims.reduce((worst, c) => (danger(c) > danger(worst) ? c : worst), claims[0] || 'Unknown');
+  return { edible, conflicting: danger(edible) > 0 && claims.some((c) => FAVOURABLE.test(c)) };
+}
+
+/** What the page must warn about whatever it shows: dangerous species below the shown ones, and clashing claims. */
+function scanWarnings(suggestions, shown) {
+  return {
+    conflicting: suggestions.some((s) => safetyOf(s).conflicting),
+    moreDangers: suggestions.slice(shown)
+      .map((s) => ({ commonName: firstText(s.details?.common_names) || firstText(s.name), score: scoreOf(s), edible: safetyOf(s).edible }))
+      .filter((m) => danger(m.edible) >= 2 && m.score >= 1)
+  };
 }
 
 /** Short notes under a match. Nothing here may claim that a trait was seen in the photo: nobody checked that. */
@@ -107,4 +122,4 @@ function buildWhyMatch({ score, traits, edibility, psychoactive, uploadGuidance 
   return reasons;
 }
 
-module.exports = { UnreadableAnswer, firstText, scoreOf, readSuggestions, saysNotMushroom, inferEdible, buildWhyMatch };
+module.exports = { UnreadableAnswer, firstText, scoreOf, readSuggestions, saysNotMushroom, safetyOf, scanWarnings, allTexts, buildWhyMatch };

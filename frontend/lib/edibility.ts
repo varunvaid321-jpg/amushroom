@@ -61,6 +61,8 @@ export function isUncertain(score: number, margin: number | null): boolean {
 /** Matches below this score are not shown as cards. A dangerous one is still named in the notice. */
 export const MIN_SHOWN_SCORE = 30;
 
+type Named = { commonName: string; score: number; edible: string };
+
 export interface ResultNotice {
   text: string;
   /** The sentence naming dangerous matches, or "". */
@@ -75,27 +77,30 @@ export interface ResultNotice {
  * Every dangerous match that is not shown in full is named here, however low its score.
  */
 export function resultNotice(
-  scan: { matches: { commonName: string; score: number; edible: string }[]; notMushroom: boolean; mixed: boolean; unreadable: number },
+  scan: { matches: Named[]; moreDangers: Named[]; notMushroom: boolean; mixed: boolean; unreadable: number; conflicting: boolean },
   named: number,
 ): ResultNotice {
-  const list = scan.matches.slice(named).filter((m) => m.score >= 1 && ["deadly", "toxic"].includes(classify(m.edible)))
+  const list = [...scan.matches.slice(named), ...scan.moreDangers].filter((m) => m.score >= 1 && ["deadly", "toxic"].includes(classify(m.edible)))
     .map((m) => `${m.commonName} (${m.score}%, ${classify(m.edible) === "deadly" ? "deadly" : "poisonous"})`);
-  const danger = list.length ? `Dangerous possible match${list.length > 1 ? "es" : ""}: ${list.join(", ")}.` : "";
+  const danger = list.length ? `Dangerous possible match${list.length > 1 ? "es" : ""}: ${list.slice(0, 3).join(", ")}${list.length > 3 ? ` and ${list.length - 3} more` : ""}.` : "";
   const unsure = (scan.matches[0]?.score ?? 0) < 70;
+  const doubtful = scan.notMushroom || scan.mixed || scan.unreadable > 0 || scan.conflicting || !!danger;
   const reason = scan.notMushroom
     ? "These photos may not show a mushroom. Try one clear photo with the whole mushroom in view."
     : scan.mixed
       ? "These photos may show more than one kind of mushroom. Scan each one on its own."
       : scan.unreadable > 0
         ? "Part of the answer could not be read, so a match may be missing. Try the scan again."
+        : scan.conflicting
+          ? "The answer disagrees with itself about whether a match is dangerous. Treat it as dangerous."
         : unsure
           ? "The match is unsure. Compare it with the look-alikes."
           : danger ? "" : "A match is an estimate, not proof.";
   return {
     text: [reason, danger, "Never eat a wild mushroom based on a photo or an app."].filter(Boolean).join(" "),
     danger,
-    doubtful: scan.notMushroom || scan.mixed || scan.unreadable > 0 || !!danger,
-    strong: scan.notMushroom || scan.mixed || scan.unreadable > 0 || !!danger || unsure,
+    doubtful,
+    strong: doubtful || unsure,
   };
 }
 

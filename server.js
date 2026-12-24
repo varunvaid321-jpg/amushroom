@@ -24,7 +24,7 @@ const {
   buildSessionCookie,
   buildClearSessionCookie
 } = require('./src/auth');
-const { firstText, scoreOf, readSuggestions, saysNotMushroom, inferEdible, buildWhyMatch } = require('./src/scan-result');
+const { firstText, scoreOf, readSuggestions, saysNotMushroom, safetyOf, scanWarnings, allTexts, buildWhyMatch } = require('./src/scan-result');
 const {
   createOAuthState,
   consumeOAuthState,
@@ -755,8 +755,10 @@ async function resolveAcceptedGbifIds(matches) {
   return matches;
 }
 
+const SHOWN_MATCHES = 3;
+
 function normalizeMatches(suggestions, uploadGuidance) {
-  return suggestions.slice(0, 3).map((suggestion) => {
+  return suggestions.slice(0, SHOWN_MATCHES).map((suggestion) => {
     const details = suggestion.details || suggestion.result || {};
     const scientificName = firstText(suggestion.name) || firstText(details.scientific_name);
     const commonName =
@@ -781,13 +783,13 @@ function normalizeMatches(suggestions, uploadGuidance) {
     const wikiUrl = firstText(details.url);
     const description = firstText(details.description) || firstText(details.wiki_description);
     const representativeImage = firstText(details.image);
-    const edibility = inferEdible(details);
+    const edibility = safetyOf(suggestion).edible;
     const psychoactive = inferPsychedelic(details);
     const score = scoreOf(suggestion);
 
     const caution =
-      firstText(details.warning) ||
-      firstText(details.toxicity) ||
+      allTexts(details.warning).join(' ') ||
+      allTexts(details.toxicity).join(' ') ||
       (edibility.toLowerCase().includes('deadly') || edibility.toLowerCase().includes('poison')
         ? 'Potentially dangerous if consumed.'
         : '') ||
@@ -1858,10 +1860,11 @@ async function handleIdentify(req, res) {
   let kindwiseCalls = 1;
 
   const tIdentified = Date.now();
-  let matches, unreadable;
+  let matches, unreadable, warnings;
   try {
     const read = readSuggestions(parsed);
     unreadable = read.unreadable;
+    warnings = scanWarnings(read.suggestions, SHOWN_MATCHES);
     matches = normalizeMatches(read.suggestions, uploadGuidance);
   } catch (error) {
     // The answer could not be read. That is not the user's doing, so give the scan back.
@@ -1918,7 +1921,7 @@ async function handleIdentify(req, res) {
         photoRoles,
         matches,
         consistencyCheck,
-        scanFlags: { notMushroom, unreadable }
+        scanFlags: { notMushroom, unreadable, ...warnings }
       });
     }
   } catch {
@@ -1938,7 +1941,7 @@ async function handleIdentify(req, res) {
     uploadId: uploadId || null
   }, clientIp, req.headers['user-agent'] || null);
 
-  sendJson(req, res, 200, { matches, notMushroom, unreadable, uploadGuidance, consistencyCheck, uploadId, quota: quotaInfo }, deviceHeaders);
+  sendJson(req, res, 200, { matches, notMushroom, unreadable, ...warnings, uploadGuidance, consistencyCheck, uploadId, quota: quotaInfo }, deviceHeaders);
 }
 
 function handleDesignTokens(req, res) {

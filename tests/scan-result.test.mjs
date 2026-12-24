@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readScan, UnreadableScan } from '../frontend/lib/scan-result.ts';
 import { resultNotice } from '../frontend/lib/edibility.ts';
-const { readSuggestions, saysNotMushroom, inferEdible, buildWhyMatch, scoreOf, UnreadableAnswer } = createRequire(import.meta.url)('../src/scan-result.js');
+const { readSuggestions, saysNotMushroom, safetyOf, scanWarnings, buildWhyMatch, scoreOf, UnreadableAnswer } = createRequire(import.meta.url)('../src/scan-result.js');
 
 const answer = (suggestions, extra = {}) => ({ result: { classification: { suggestions }, ...extra } });
+const inferEdible = (details) => safetyOf({ details }).edible;
 const names = (list) => list.map((s) => s.name);
 
 test('server: best first, each species once', () => {
@@ -86,7 +87,7 @@ test('page: rows the server left out are counted too', () => {
   assert.equal(readScan({ matches: [row(), null], unreadable: 2 }).unreadable, 3);
   for (const bad of ['2', -1, 1.5, null]) assert.equal(readScan({ matches: [row()], unreadable: bad }).unreadable, 0);
 });
-const notice = (matches, o = {}, named = matches.filter((m) => m.score >= 30).length) => resultNotice({ matches: matches.map(([commonName, score, edible]) => ({ commonName, score, edible })), notMushroom: false, mixed: false, unreadable: 0, ...o }, named);
+const notice = (matches, o = {}, named = matches.filter((m) => m.score >= 30).length) => resultNotice({ matches: matches.map(([commonName, score, edible]) => ({ commonName, score, edible })), moreDangers: [], notMushroom: false, mixed: false, unreadable: 0, conflicting: false, ...o }, named);
 test('notice: a dangerous match is always named, however low', () => {
   const n = notice([['Field Mushroom', 95, 'Edible'], ['Death Cap', 29, 'Deadly poisonous'], ['Yellow Stainer', 2, 'Poisonous']]);
   assert.match(n.text, /Death Cap \(29%, deadly\), Yellow Stainer \(2%, poisonous\)/); assert.ok(n.doubtful && n.strong);
@@ -95,8 +96,31 @@ test('notice: a dangerous match is always named, however low', () => {
   assert.ok(!calm.doubtful && !calm.strong && !calm.danger);
 });
 test('notice: any problem makes a high score doubtful, and the never-eat line is always there', () => {
-  for (const o of [{ notMushroom: true }, { mixed: true }, { unreadable: 1 }, {}]) {
+  for (const o of [{ notMushroom: true }, { mixed: true }, { unreadable: 1 }, { conflicting: true }, {}]) {
     const n = notice([['Field Mushroom', 95, 'Edible'], ['Other', 40, 'Unknown']], o);
     assert.equal(n.doubtful, Object.keys(o).length > 0); assert.match(n.text, /Never eat a wild mushroom/);
   }
+});
+test('server: the most dangerous claim about a species wins, wherever it stands', () => {
+  for (const [d, want, clash] of [
+    [{ edibility: 'edible', edible: false, is_edible: false }, 'Not edible', true], [{ edibility: 'edible', warning: ['Mild smell', 'Fatal poisoning'] }, 'Deadly poisonous', true],
+    [{ edibility: ['edible', 'poisonous'] }, 'Poisonous', true], [{ is_edible: true, edibility: 'deadly' }, 'Deadly poisonous', true],
+    [{ edibility: 'poisonous', warning: 'Toxic' }, 'Poisonous', false], [{ edibility: 'edible', is_edible: true }, 'Edible', false], [{ edibility: 'caution', warning: 'Toxic raw' }, 'Poisonous', false], [{}, 'Unknown', false],
+  ]) assert.deepEqual(safetyOf({ details: d }), { edible: want, conflicting: clash }, JSON.stringify(d));
+});
+test('server: a repeat of a species is shown once but its danger is kept', () => {
+  const { suggestions, unreadable } = readSuggestions(answer([{ name: 'A a', probability: 0.93, details: { edibility: 'edible' } }, { name: 'a A', probability: 0.5, details: { edibility: 'deadly' } }]));
+  assert.deepEqual([suggestions.length, unreadable, scoreOf(suggestions[0]), safetyOf(suggestions[0])], [1, 0, 93, { edible: 'Deadly poisonous', conflicting: true }]);
+});
+test('server: dangerous species below the shown ones are reported', () => {
+  const s = (name, probability, edibility) => ({ name, probability, details: { edibility, common_names: [name + '!'] } });
+  const { suggestions } = readSuggestions(answer([s('A', 0.5, 'edible'), s('B', 0.2, 'choice'), s('C', 0.1, 'edible'), s('D', 0.09, 'deadly'), s('E', 0.05, 'edible'), s('F', 0.04, 'poisonous'), s('G', 0.001, 'deadly')]));
+  assert.deepEqual(scanWarnings(suggestions, 3), { conflicting: false, moreDangers: [{ commonName: 'D!', score: 9, edible: 'Deadly poisonous' }, { commonName: 'F!', score: 4, edible: 'Poisonous' }] });
+});
+test('page: dangers without a card reach the notice, at most three by name', () => {
+  const more = ['D', 'E', 'F', 'G'].map((commonName) => ({ commonName, score: 5, edible: 'Deadly poisonous' }));
+  const r = readScan({ matches: [row({ commonName: 'Field', edible: 'Edible', score: 95 })], moreDangers: [...more, null, 'x'], conflicting: 'yes' });
+  assert.equal(r.moreDangers.length, 4); assert.equal(r.conflicting, false);
+  assert.match(resultNotice({ ...r, mixed: false }, 1).text, /D \(5%, deadly\), E \(5%, deadly\), F \(5%, deadly\) and 1 more\./);
+  assert.deepEqual(readScan({ matches: [row()] }).moreDangers, []);
 });

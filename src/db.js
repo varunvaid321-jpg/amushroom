@@ -574,6 +574,8 @@ async function getUserUploadDetail(userId, uploadId) {
     userStory: batch.user_story || null,
     notMushroom: flags?.notMushroom === true,
     unreadable: Number(flags?.unreadable) || 0,
+    conflicting: flags?.conflicting === true,
+    moreDangers: Array.isArray(flags?.moreDangers) ? flags.moreDangers : [],
     images,
     matches
   };
