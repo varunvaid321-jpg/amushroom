@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from "react";
+import { rememberCheckout } from "@/hooks/use-upgrade-return";
 import { useAuth } from "@/hooks/use-auth";
 import { createCheckoutSession } from "@/lib/api";
 import { track } from "@/lib/track";
@@ -40,6 +41,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
   // Plan the visitor tapped; a confirmation is shown before anything goes to Stripe.
   const [confirmPlan, setConfirmPlan] = useState<"monthly" | "lifetime" | null>(null);
   const { user, openAuthModal } = useAuth();
+  const userId = user?.id;
 
   // Restore pending plan from sessionStorage (survives Google OAuth redirect)
   // Stored as "plan|timestamp"; only resumed within 30 minutes so nobody is surprised by a
@@ -73,6 +75,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
     setCheckoutLoading(true);
     createCheckoutSession(plan)
       .then(({ url }) => {
+        if (userId) rememberCheckout(plan, userId);
         window.location.href = url;
       })
       .catch(() => {
@@ -80,7 +83,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
         setRedirectMessage("Something went wrong starting checkout. Please try again.");
         setTimeout(() => setRedirectMessage(null), 5000);
       });
-  }, []);
+  }, [userId]);
 
   // Tapping a price never jumps straight to payment: it opens the confirmation first.
   const startCheckout = useCallback((plan: "monthly" | "lifetime") => {
