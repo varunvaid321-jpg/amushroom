@@ -1,29 +1,25 @@
-const HEADER_HEIGHT = 72; // h-16 (64px) + 8px buffer
+const GAP = 8;
 
-/**
- * Scroll to an element by ID, offsetting for the sticky header.
- * Uses scrollIntoView with scroll-margin-top where supported,
- * with manual fallback for browsers that ignore scroll-margin-top.
- */
+/** Height of the sticky site header right now. It has a second row for signed-in people on phones, so it is measured. */
+function headerOffset() {
+  const header = document.querySelector("header");
+  return (header ? header.getBoundingClientRect().height : 64) + GAP;
+}
+
+/** Scroll to an element by ID so that its top is just below the sticky header. */
 export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
+  const go = () => {
+    el.style.scrollMarginTop = `${headerOffset()}px`;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  };
 
-  // Try native scrollIntoView (works when scroll-margin-top is set in CSS)
-  if (CSS.supports("scroll-margin-top", "1px")) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  } else {
-    // Manual fallback
-    const top = el.getBoundingClientRect().top + window.scrollY - HEADER_HEIGHT;
-    window.scrollTo({ top, behavior: "smooth" });
-  }
-
-  // Safety check: after scroll completes, verify position and correct if needed
+  go();
+  // The header or the page can change height during the scroll: go again if the top is still hidden behind the header.
+  // Never by a relative distance: Safari adds that to a scroll that is still running and ends in the wrong place.
   setTimeout(() => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < HEADER_HEIGHT - 4) {
-      // Element is hidden behind header — nudge down
-      window.scrollBy({ top: rect.top - HEADER_HEIGHT, behavior: "smooth" });
-    }
+    if (el.getBoundingClientRect().top < headerOffset() - 4) go();
   }, 600);
 }
