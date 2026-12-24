@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Hero } from "@/components/hero/hero";
 import { track } from "@/lib/track";
-import { trackPurchaseConversion } from "@/lib/gtag";
 import { PhotoSlots } from "@/components/upload/photo-slots";
 import { UploadPanel } from "@/components/upload/upload-panel";
 import { ResultsDock } from "@/components/results/results-dock";
 import { HistoryTable } from "@/components/portfolio/history-table";
 import { Container } from "@/components/layout/container";
 import { useUploads } from "@/hooks/use-uploads";
+import { useUpgradeReturn } from "@/hooks/use-upgrade-return";
 import { useQuota } from "@/hooks/use-quota";
 import { useAuth } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/api";
@@ -23,19 +23,7 @@ import { InSeasonSection } from "@/components/hero/in-season-section";
 export default function Home() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [viewingSavedScan, setViewingSavedScan] = useState(false);
-  const [showUpgradeBanner, setShowUpgradeBanner] = useState(false);
-
-
-  // Show success banner when returning from Stripe checkout
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("upgraded") === "1") {
-      setShowUpgradeBanner(true);
-      trackPurchaseConversion(params.get("plan"));
-      window.history.replaceState({}, "", "/");
-    }
-  }, []);
-
+  const upgrade = useUpgradeReturn();
   const uploads = useUploads();
   const quota = useQuota();
   const { user } = useAuth();
@@ -94,15 +82,27 @@ export default function Home() {
   return (
     <>
       <Hero />
-      {showUpgradeBanner && (
+      {upgrade.state && (
         <div className="border-b border-primary/20 bg-primary/10">
           <Container>
             <div className="flex items-center justify-between gap-3 py-3">
-              <div className="flex items-center gap-2 text-sm font-medium text-primary">
-                <Sparkles className="h-4 w-4" />
-                Welcome to Pro! A confirmation email is on its way.
-              </div>
-              <button onClick={() => setShowUpgradeBanner(false)} className="text-primary/60 hover:text-primary">
+              <p role="status" className="flex items-center gap-2 text-sm font-medium text-primary">
+                <Sparkles className="h-4 w-4 shrink-0" />
+                <span>
+                  {upgrade.state === "welcome" && "Welcome to Pro! Your membership is on."}
+                  {upgrade.state === "checking" && "Checking your membership..."}
+                  {upgrade.state === "signed-out" && "Sign in to see your membership."}
+                  {upgrade.state === "not-yet" && (
+                    <>
+                      Your membership isn&apos;t showing yet. If you paid, it can take a few minutes. Please don&apos;t pay twice.{" "}
+                      <button onClick={upgrade.checkAgain} className="underline underline-offset-4">Check again</button>
+                      {" or "}
+                      <a href="/contact" className="underline underline-offset-4">contact us</a>.
+                    </>
+                  )}
+                </span>
+              </p>
+              <button onClick={upgrade.dismiss} aria-label="Close this message" className="shrink-0 p-2 text-primary/60 hover:text-primary">
                 <X className="h-4 w-4" />
               </button>
             </div>
