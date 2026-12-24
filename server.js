@@ -583,7 +583,7 @@ async function getAuthContext(req) {
   if (!session) return null;
 
   const expiresAt = new Date(session.expires_at).getTime();
-  if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) {
+  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
     await deleteSession(sessionId);
     return null;
   }
