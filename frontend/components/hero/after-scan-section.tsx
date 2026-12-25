@@ -23,7 +23,7 @@ const cards = [
 
 export function AfterScanSection() {
   return (
-    <section className="border-t border-border/30 py-12">
+    <section className="@container border-t border-border/30 py-12">
       <Container>
         <h2 className="mb-2 text-center font-[family-name:var(--font-heading)] text-xl font-semibold text-foreground sm:text-2xl">
           What you see after a scan
@@ -31,7 +31,7 @@ export function AfterScanSection() {
         <p className="mb-8 text-center text-sm text-muted-foreground">
           Every result gives you possible matches and the context to compare them. It is not a safety decision.
         </p>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3 tight:grid-cols-1">
           {cards.map((c) => (
             <div
               key={c.title}

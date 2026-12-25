@@ -104,7 +104,7 @@ export default function Home() {
           </Container>
         </div>
       )}
-      <section id="upload" className="scroll-mt-[72px] pt-4 pb-12">
+      <section id="upload" className="@container scroll-mt-[4.5rem] pt-4 pb-12">
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr,420px]">
             <div className="space-y-6">
@@ -130,7 +130,7 @@ export default function Home() {
                 quotaReason={quota.reason}
               />
             </div>
-            <div id="results" className="scroll-mt-[72px] lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+            <div id="results" className="scroll-mt-[4.5rem] lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
               <ResultsDock
                 key={scanNumber}
                 state={resultsState}
@@ -177,7 +177,7 @@ export default function Home() {
       <InSeasonSection />
       <ConfusionsSection />
       <LearnSection />
-      <div id="library" className="scroll-mt-[72px]">
+      <div id="library" className="scroll-mt-[4.5rem]">
         <HistoryTable onLoadUpload={handleLoadUpload} refreshKey={refreshKey} />
       </div>
     </>

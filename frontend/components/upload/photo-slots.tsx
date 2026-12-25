@@ -57,7 +57,7 @@ export function PhotoSlots({
       <p className={cn("mb-3 text-center text-sm text-muted-foreground", empty && "hidden sm:block")}>
         Start with one photo. Extra angles can help narrow down the matches.
       </p>
-      <div className={cn("grid-cols-2 gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-5", empty ? "hidden" : "grid")}>
+      <div className={cn("grid-cols-2 gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-5 tight:grid-cols-[repeat(auto-fill,minmax(min(100%,7.5rem),1fr))]", empty ? "hidden" : "grid")}>
         {Array.from({ length: 5 }, (_, i) => (
           <Slot
             key={i}
@@ -160,10 +160,10 @@ function Slot({
     <div
       id={`photo-slot-${index}`}
       className={cn(
-        "group relative aspect-square scroll-mt-24 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
+        "group relative aspect-square min-w-0 scroll-mt-24 flex-col items-center justify-center rounded-xl border-2 border-dashed transition-colors",
         hasImage
-          ? "border-primary/30 bg-muted/30"
-          : "border-border hover:border-primary/50 hover:bg-muted/20",
+          ? "overflow-hidden border-primary/30 bg-muted/30"
+          : "border-border tight:aspect-auto hover:border-primary/50 hover:bg-muted/20",
         disabled && "pointer-events-none opacity-50",
         className,
       )}
@@ -188,9 +188,9 @@ function Slot({
           </div>
         </>
       ) : (
-        <div className="flex flex-col items-center gap-3 p-3 text-center">
-          <span className="text-sm font-medium text-muted-foreground">{label}</span>
-          <div className="flex gap-3">
+        <div className="flex flex-col items-center gap-3 px-1 py-3 text-center">
+          <span className="max-w-full text-sm font-medium text-muted-foreground [overflow-wrap:break-word]">{label}</span>
+          <div className="flex flex-wrap justify-center gap-3">
             <button
               onClick={handleGallery}
               data-slot-add={index}

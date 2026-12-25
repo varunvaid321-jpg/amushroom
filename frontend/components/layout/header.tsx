@@ -53,7 +53,7 @@ export function Header() {
               {isPro && (
                 <Link
                   href="/account/billing"
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors ${
                     u.tier === "pro_lifetime"
                       ? "bg-purple-500/15 text-purple-400 hover:bg-purple-500/25"
                       : "bg-green-500/15 text-green-400 hover:bg-green-500/25"
@@ -66,7 +66,7 @@ export function Header() {
               {showUpgrade && (
                 <button
                   onClick={openUpgrade}
-                  className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/25 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[0.6875rem] font-semibold text-primary hover:bg-primary/25 transition-colors"
                 >
                   <Sparkles className="h-3 w-3" />
                   <span>Upgrade</span>
@@ -91,8 +91,10 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/50 bg-background pt-[env(safe-area-inset-top)]">
-      <Container className="flex h-16 items-center justify-between">
+    // Pinned to the top up to 125% text. Above that it scrolls away, or it would cover much of a phone screen.
+    <header className="sticky top-[min(0px,1250px-62.5rem)] z-50 border-b border-border/50 bg-background pt-[env(safe-area-inset-top)]">
+      <div className="@container">
+      <Container className="flex h-16 items-center justify-between tight:h-auto tight:min-h-16 tight:flex-wrap tight:gap-x-3 tight:gap-y-1 tight:py-2">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={() => setMenuOpen(!menuOpen)}
@@ -101,38 +103,38 @@ export function Header() {
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <Link href="/" className="flex min-w-0 items-end gap-1 min-[400px]:gap-1.5 sm:gap-3" aria-label="Orangutany Mushroom ID home">
+          <Link href="/" className="flex min-w-0 items-end gap-1 min-[400px]:gap-1.5 sm:gap-3 tight:flex-col tight:items-start tight:gap-1" aria-label="Orangutany Mushroom ID home">
             <Image
               src="/images/logo.png"
               alt="Orangutany"
               width={160}
               height={40}
-              className="h-6 w-auto min-[400px]:h-8 sm:h-10"
+              className="h-6 w-auto min-[400px]:h-8 sm:h-10 tight:h-6 tight:shrink-0"
               priority
             />
-            <span className={`${wordmark.className} whitespace-nowrap pb-[2px] text-[12px] min-[400px]:text-[15px] font-semibold leading-none text-[#f3ead6] sm:pb-[3px] sm:text-[24px]`}>
+            <span className={`${wordmark.className} whitespace-nowrap pb-[2px] text-[0.75rem] min-[400px]:text-[0.9375rem] font-semibold leading-none text-[#f3ead6] sm:pb-[3px] sm:text-[1.5rem] tight:text-[0.75rem]`}>
               Mushroom ID
             </span>
           </Link>
           {!isHome && (
             <Link
               href="/"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="hidden md:inline-flex tight:hidden items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               Back to Identify
             </Link>
           )}
           <a
             href="https://guide.orangutany.com/mushrooms"
-            className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            className="hidden md:inline-flex tight:hidden items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           >
             <BookOpen className="h-3.5 w-3.5" />
             Learn About Mushrooms
           </a>
         </div>
-        <nav className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <nav className="flex shrink-0 items-center gap-2 sm:gap-3 tight:ml-auto">
           {loading ? null : user ? (
-            <div className="hidden lg:flex">{accountItems(user, false)}</div>
+            <div className="hidden lg:flex tight:hidden">{accountItems(user, false)}</div>
           ) : (
             <>
               <button onClick={() => openAuthModal("login")} className="hidden min-[440px]:inline text-sm text-muted-foreground hover:text-foreground">
@@ -146,10 +148,11 @@ export function Header() {
         </nav>
       </Container>
       {!loading && user && (
-        <div className="lg:hidden border-t border-border/30">
+        <div className="lg:hidden tight:block border-t border-border/30">
           <Container className="flex justify-end py-1.5">{accountItems(user, true)}</Container>
         </div>
       )}
+      </div>
 
       {/* Slide-down menu */}
       {menuOpen && (
