@@ -40,6 +40,8 @@ export function InSeasonSection() {
           >
             {data.regions.map((x) => <option key={x.slug} value={x.slug}>{x.region}, {x.country}</option>)}
           </select>
+          {/* The closed list cuts long names at large text, so the whole name also stands below it. */}
+          <span aria-hidden="true" data-region-name className="mt-1 hidden text-foreground tight:block">{r.region}, {r.country}</span>
         </label>
       </div>
       <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 tight:grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))]">

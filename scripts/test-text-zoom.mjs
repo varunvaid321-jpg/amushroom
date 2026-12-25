@@ -86,9 +86,26 @@ async function measure(base, width, zoom, state) {
     // What people see: text, controls, pictures and tiles. Plain wrappers without a look of their own are left out.
     const boxes = [...document.querySelectorAll("header *, section *, footer *")].filter((e) => !e.closest("svg") || e.tagName === "svg")
       .filter((e) => /^(BUTTON|A|SELECT|IMG|svg|INPUT)$/.test(e.tagName) || e.matches(".border-dashed") || [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()))
+      .filter((e) => e.getClientRects().length)
       .map((e) => { const r = e.getBoundingClientRect(); return [name(e), ...[r.x, r.y + scrollY, r.width, r.height].map(Math.round)].join(","); });
     return { scroll: document.documentElement.scrollWidth, vw, past, cut, text: [...new Set(text)], boxes };
   });
+  // Every region: its whole name must be readable, in the closed list or in the line below it.
+  if (state === "empty") {
+    const list = page.locator("#in-season select");
+    for (const slug of await list.locator("option").evaluateAll((o) => o.map((x) => x.value))) {
+      await list.selectOption(slug);
+      const fault = await list.evaluate((s) => {
+        const c = getComputedStyle(s), pen = document.createElement("canvas").getContext("2d"), want = s.selectedOptions[0].text;
+        pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+        const room = s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+        const line = document.querySelector("[data-region-name]"), r = line?.getBoundingClientRect();
+        const below = !!r && r.width > 1 && line.textContent === want && r.left >= 0 && r.right <= document.documentElement.clientWidth && line.scrollWidth <= line.clientWidth + 1;
+        return pen.measureText(want).width > room + 1 && !below ? `region name cut "${want}"` : "";
+      });
+      if (fault) m.text.push(fault);
+    }
+  }
   // The header stays on screen at 100%; at 200% it must scroll away and not cover the upload area.
   const top = await page.evaluate(async () => { scrollTo(0, 1500); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 100))); const b = document.querySelector("header").getBoundingClientRect().bottom; scrollTo(0, 0); return b; });
   if (zoom === 100 ? top < 60 : top > 0) errors.push(`header bottom at ${top} after scrolling`);
