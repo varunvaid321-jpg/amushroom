@@ -86,6 +86,12 @@ function findPossibleBots(visitors, findBursts) {
   return out;
 }
 
+// Where a person was and what they used, read only from the visits given: a visit made after a finished day never relabels that day.
+// The newest located visit gives the place, the newest visit gives the device.
+const placeOf = (r) => (r?.country ? { country: r.country, city: r.city || null, lat: r.lat == null ? null : Number(r.lat), lon: r.lon == null ? null : Number(r.lon) } : null);
+const NOWHERE = { country: null, city: null, lat: null, lon: null };
+function newestPlace(events) { for (let i = events.length - 1; i >= 0; i--) { const p = placeOf(events[i].raw); if (p) return p; } return null; }
+
 const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))).slice(0, n);
 const bump = (map, k, n = 1) => map.set(k, (map.get(k) || 0) + n);
 
@@ -109,10 +115,8 @@ function buildAudience(rows, { tools, days, today, byMonth = false }) {
     if (!signedIn && !tools.isBrowser(r.user_agent || '')) { if (inDays.has(e.day)) unknown++; continue; }
     const address = tools.who(r.ip) || 'unknown';
     const id = signedIn ? 'u' + Number(r.user_id) : address + '|' + String(r.user_agent || '').replace(/[\d._]+/g, '');
-    if (!visitors.has(id)) visitors.set(id, { id, address, ua: r.user_agent, events: [], userId: signedIn ? Number(r.user_id) : null, country: null, city: null, lat: null, lon: null });
-    const v = visitors.get(id);
-    v.events.push(e);
-    if (r.country && !v.country) Object.assign(v, { country: r.country, city: r.city, lat: r.lat == null ? null : Number(r.lat), lon: r.lon == null ? null : Number(r.lon) });
+    if (!visitors.has(id)) visitors.set(id, { id, address, ua: r.user_agent, events: [], userId: signedIn ? Number(r.user_id) : null });
+    visitors.get(id).events.push(e);
   }
   const possible = findPossibleBots([...visitors.values()], tools.findBursts);
   const people = new Map();
@@ -120,7 +124,7 @@ function buildAudience(rows, { tools, days, today, byMonth = false }) {
     const keep = [];
     for (const e of v.events) {
       const why = possible.get(e.id);
-      if (why) bots.push({ ...e, kind: 'Possible bots', name: why, address: v.address, country: v.country, city: v.city }); else keep.push(e);
+      if (why) bots.push({ ...e, kind: 'Possible bots', name: why, address: v.address, country: e.raw.country, city: e.raw.city }); else keep.push(e);
     }
     if (keep.length) people.set(v.id, { ...v, events: keep });
   }
@@ -140,10 +144,11 @@ function buildAudience(rows, { tools, days, today, byMonth = false }) {
     if (!mine.length) continue;
     now++;
     if (new Set(p.events.filter(e => e.day <= days.at(-1)).map(e => e.day)).size > 1) returning++;
-    bump(devices, deviceOf(p.ua));
-    const place = JSON.stringify([p.country || null, p.city || null]);
-    if (!places.has(place)) places.set(place, { country: p.country || null, city: p.city || null, lat: p.lat, lon: p.lon, people: 0 });
-    const pl = places.get(place); pl.people++; if (pl.lat === null) { pl.lat = p.lat; pl.lon = p.lon; }
+    bump(devices, deviceOf(mine.at(-1).raw.user_agent));
+    const home = newestPlace(mine) || newestPlace(p.events.filter(e => e.day <= days.at(-1))) || NOWHERE; // this period first, then an earlier visit, never a later one
+    const place = JSON.stringify([home.country, home.city]);
+    if (!places.has(place)) places.set(place, { ...home, people: 0 });
+    const pl = places.get(place); pl.people++; if (pl.lat === null) { pl.lat = home.lat; pl.lon = home.lon; }
     const daysHere = new Set(), scanDays = new Set();
     let scans = 0;
     for (const e of mine) {
@@ -153,15 +158,15 @@ function buildAudience(rows, { tools, days, today, byMonth = false }) {
         touch(kinds, d.kind, p.id); touch(pages, d.kind + '|' + d.title, p.id, d);
         if (e.meta.ref) { const s = sourceName(e.meta.ref); if (s) { touch(sources, s, p.id); touch(sourceDays, slot(e.day) + '|' + s, p.id, { day: slot(e.day), name: s }); } }
       } else { const a = describeAction(e.event, e.meta); if (a) touch(actions, a, p.id); }
-      if (e.event === 'scan') { scans++; scanDays.add(slot(e.day)); scan.list.push({ at: new Date(e.t).toISOString(), who: nameOf(p), country: p.country, city: p.city, ...scanResult(e.meta) }); }
+      if (e.event === 'scan') { scans++; scanDays.add(slot(e.day)); scan.list.push({ at: new Date(e.t).toISOString(), who: nameOf(p), country: (placeOf(e.raw) || home).country, city: (placeOf(e.raw) || home).city, ...scanResult(e.meta) }); }
     }
-    for (const d of daysHere) { perDay.get(d).people++; touch(countryDays, d + '|' + (p.country || '?'), p.id, { day: d, name: p.country || '?' }); }
+    for (const d of daysHere) { perDay.get(d).people++; touch(countryDays, d + '|' + (home.country || '?'), p.id, { day: d, name: home.country || '?' }); }
     for (const d of scanDays) perDay.get(d).scanners++;
     if (scans) { scan.scans += scans; scan.people++; scan[p.userId ? 'signedIn' : 'anonymous']++; }
     let cur = null;
     for (const e of mine) {
-      if (!cur || e.t - cur.end > VISIT_GAP) { cur = { start: e.t, end: e.t, steps: [], source: null, scans: 0 }; visits.push({ p, v: cur }); }
-      cur.end = e.t;
+      if (!cur || e.t - cur.end > VISIT_GAP) { cur = { start: e.t, end: e.t, steps: [], source: null, scans: 0, place: home, ua: null }; visits.push({ p, v: cur }); }
+      cur.end = e.t; cur.ua = e.raw.user_agent; cur.place = placeOf(e.raw) || cur.place;
       if (e.event === 'scan') cur.scans++;
       if (!cur.source && e.meta.ref) cur.source = sourceName(e.meta.ref);
       const d = VIEWS.has(e.event) ? describePage(e.event, e.meta) : { kind: 'Action', title: e.event === 'scan' && e.meta.species ? `Scanned ${scanResult(e.meta).species}` : describeAction(e.event, e.meta) };
@@ -190,7 +195,7 @@ function buildAudience(rows, { tools, days, today, byMonth = false }) {
     sources: named(sources), sourceDays: list(sourceDays), countryDays: list(countryDays),
     devices: top(devices, 8).map(([name, n]) => ({ name, people: n })),
     visits: visits.sort((a, b) => b.v.end - a.v.end).slice(0, 40).map(({ p, v }) => ({
-      at: new Date(v.end).toISOString(), minutes: Math.round((v.end - v.start) / 60000), country: p.country, city: p.city, device: deviceOf(p.ua),
+      at: new Date(v.end).toISOString(), minutes: Math.round((v.end - v.start) / 60000), country: v.place.country, city: v.place.city, device: deviceOf(v.ua),
       who: nameOf(p), source: v.source, scans: v.scans, steps: v.steps.slice(0, 12), more: Math.max(0, v.steps.length - 12) })),
     unknown,
     bots: {

@@ -134,3 +134,37 @@ test('today changes no total, comparison or list of a week or month; empty finis
   // A visit that arrives late still lands on its own finished day
   await add({ ip: '6.7.7.7', at: '2026-12-20T15:00:00.000Z' }); assert.equal((await db.getAudience(7, NEXT)).days.find(d => d.day === '2026-12-20').people, 1);
 });
+
+test('a visit today never relabels a finished day: place, device, visits and scans stay as they were', async () => {
+  await fresh();
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  await c.execute("INSERT OR IGNORE INTO users (id,name,email,password_hash,created_at) VALUES (901,'Secret Name','one@example.org','x','2026-01-01')");
+  await add({ user: 901, ua: MAC, city: 'Toronto', country: 'CA', at: '2026-12-22T15:00:00.000Z' });
+  await add({ user: 901, ua: MAC, city: 'Toronto', country: 'CA', event: 'scan', meta: { species: 'Boletus edulis' }, at: '2026-12-22T15:01:00.000Z' });
+  const strip = (a) => ({ ...a, people: { ...a.people, today: 0 } }), was = {}; for (const n of [7, 30]) was[n] = strip(await db.getAudience(n, NEXT));
+  await add({ user: 901, ua: IPHONE, city: 'Buffalo', country: 'US', at: '2026-12-23T15:00:00.000Z' });
+  for (const n of [7, 30]) { const a = await db.getAudience(n, NEXT); assert.equal(a.people.today, 1); assert.deepEqual(strip(a), was[n]); assert.equal(a.places[0].city, 'Toronto'); assert.equal(a.devices[0].name, 'Mac'); assert.equal(a.countryDays[0].name, 'CA'); }
+  const one = await db.getAudience(1, NEXT); assert.deepEqual([one.places[0].city, one.devices[0].name, one.visits.length, one.visits[0].city, one.visits[0].device], ['Buffalo', 'iPhone', 1, 'Buffalo', 'iPhone']);
+  // The next day both are finished: one person, at their newest place, and each visit keeps its own place and device
+  const next = await db.getAudience(7, new Date('2026-12-24T17:00:00Z')); assert.equal(next.people.now, 1); assert.deepEqual(next.places.map(p => [p.city, p.people]), [['Buffalo', 1]]);
+  assert.deepEqual(next.visits.map(v => [v.city, v.device]), [['Buffalo', 'iPhone'], ['Toronto', 'Mac']]); assert.deepEqual([next.scan.list[0].city, next.scan.list[0].country], ['Toronto', 'CA']);
+});
+test('a place missing in this period comes from an earlier visit, never from a later one', async () => {
+  await fresh();
+  const none = (at) => c.execute({ sql: 'INSERT INTO analytics_events (event,metadata,ip,user_agent,created_at) VALUES (?,?,?,?,?)', args: ['guide_view', '{}', '9.9.9.9', PHONE, at] });
+  await none('2026-12-22T15:00:00.000Z'); await add({ city: 'Buffalo', country: 'US', at: '2026-12-23T15:00:00.000Z' });
+  let a = await db.getAudience(7, NEXT); assert.deepEqual([a.places[0].country, a.visits[0].country], [null, null]);
+  await add({ city: 'Toronto', country: 'CA', at: '2026-12-10T15:00:00.000Z' });
+  a = await db.getAudience(7, NEXT); assert.deepEqual([a.places[0].city, a.visits[0].city], ['Toronto', 'Toronto']);
+});
+test('bots over midnight: both sides are marked, once, and later visits change nothing', async () => {
+  await fresh();
+  const mid = Date.parse('2026-12-23T05:00:00Z'), t = (s) => new Date(mid + s * 1000).toISOString();
+  for (let i = 0; i < 16; i++) await add({ ip: '5.5.5.5', at: t(-24 + i * 3), meta: { page: '/mushrooms/m-' + i } }); // speed: 8 pages before midnight, 8 after
+  for (let i = 0; i < 6; i++) await add({ ua: MAC, ip: `43.9.${i}.1`, city: 'Singapore', country: 'SG', at: t(-120 + i * 45) }); // burst: 3 before, 3 after
+  await add({ ip: '6.6.6.6', at: t(-60) }); await add({ ip: '6.6.6.6', at: t(60) }); // a person who stayed up late
+  const wk = await db.getAudience(7, NEXT), day = await db.getAudience(1, NEXT);
+  assert.equal(wk.bots.events, 11); assert.equal(day.bots.events, 11); assert.deepEqual([wk.people.now, day.people.now, wk.people.today], [1, 1, 1]); assert.equal(wk.days.at(-1).bots, 11);
+  await add({ ip: '5.5.5.5', at: t(3600) }); await add({ ua: MAC, ip: '43.9.1.1', at: t(7200) });
+  const later = await db.getAudience(7, NEXT); assert.equal(later.people.today, 3); assert.deepEqual({ ...later, people: { ...later.people, today: 1 } }, wk);
+});

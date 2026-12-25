@@ -188,6 +188,9 @@ function group(items: { day: string; name: string; people: number }[], totals: {
   return totals.slice(0, 6).map(({ name, total }) => ({ name: label(name), total, at: new Map(items.filter((i) => i.name === name).map((i) => [i.day, i.people])) }));
 }
 
+const torontoToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+const LOOK_EVERY = 15000, STALE = 5 * 60000, LONGEST_WAIT = 30 * 60000;
+
 export function AudiencePanel({ children }: { children: React.ReactNode }) {
   const [days, setDays] = useState(7);
   const [data, setData] = useState<Audience | null>(null);
@@ -197,12 +200,30 @@ export function AudiencePanel({ children }: { children: React.ReactNode }) {
   const [allPlaces, setAllPlaces] = useState(false);
   const [allVisits, setAllVisits] = useState(false);
   const request = useRef(0);
-  const load = useCallback((d: number) => {
+  const shown = useRef({ days: 7, today: "", at: 0, busy: false, wait: 60000 });
+  // quiet: the numbers on screen stay until the new ones are here, and stay if the new ones fail
+  const load = useCallback((d: number, quiet = false) => {
     const n = ++request.current; // only the newest choice may land
+    const s = shown.current; s.days = d; s.busy = true; s.at = Date.now();
+    const done = () => { if (n === request.current) s.busy = false; };
     const get = (x: number) => fetch(`/api/admin/audience?days=${x}`, { credentials: "include" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Audience>; });
-    Promise.all([get(d), d === 1 ? get(7) : null]).then(([a, w]) => { if (n === request.current) { setFailed(false); setData(a); setWeek(w); } }).catch(() => { if (n === request.current) { setData(null); setFailed(true); } });
+    Promise.all([get(d), d === 1 ? get(7) : null]).then(([a, w]) => { if (n === request.current) { s.wait = a.today === torontoToday() ? 60000 : Math.min(LONGEST_WAIT, s.wait * 2); s.today = a.today; setFailed(false); setData(a); setWeek(w); } })
+      .catch(() => { if (n === request.current) { if (quiet) s.wait = Math.min(LONGEST_WAIT, s.wait * 2); else { s.today = ""; setData(null); setFailed(true); } } }).finally(done);
   }, []);
   useEffect(() => { load(7); }, [load]);
+  // A page left open moves on by itself at midnight in Toronto, and catches up when someone comes back to it.
+  // A new day asks at once, then waits longer after each try that did not help (a wrong clock, no connection).
+  useEffect(() => {
+    let askedFor = "";
+    const look = (back: boolean) => {
+      const s = shown.current, age = Date.now() - s.at, day = torontoToday();
+      if (document.hidden || s.busy || !s.today) return;
+      if (day !== s.today ? askedFor !== day || age >= s.wait : back && age >= STALE) { askedFor = day; load(s.days, true); }
+    };
+    const timer = setInterval(() => look(false), LOOK_EVERY), onBack = () => look(true);
+    document.addEventListener("visibilitychange", onBack); window.addEventListener("focus", onBack);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", onBack); window.removeEventListener("focus", onBack); };
+  }, [load]);
 
   const period = PERIODS.find((p) => p.days === (data?.span ?? days)) ?? PERIODS[1];
   const picker = <Pills label="Period" options={PERIODS.map((p) => ({ value: p.days, label: p.label }))} value={days} onPick={(d) => { setDays(d); setKind("all"); setAllPlaces(false); setAllVisits(false); load(d); }} />;
