@@ -1,0 +1,477 @@
+{
+"agaricus arvensis": [
+5243403
+],
+"agaricus bisporus": [
+5243447
+],
+"agaricus campestris": [
+5243458
+],
+"agaricus xanthodermus": [
+5243412
+],
+"agrocybe pediades": [
+9050242
+],
+"agrocybe praecox": [
+8997022
+],
+"amanita caesarea": [
+5240269
+],
+"amanita citrina": [
+3328320
+],
+"amanita fulva": [
+7765582
+],
+"amanita gemmata": [
+5240292
+],
+"amanita jacksonii": [
+5452395
+],
+"amanita muscaria": [
+8168319
+],
+"amanita novinupta": [
+5452054
+],
+"amanita pantherina": [
+8961574
+],
+"amanita phalloides": [
+5240325
+],
+"amanita rubescens": [
+7496350
+],
+"amanita virosa": [
+5240323
+],
+"armillaria mellea": [
+2536891
+],
+"artomyces pyxidatus": [
+2550493
+],
+"auricularia auricula-judae": [
+5249271
+],
+"bolbitius titubans": [
+9127230
+],
+"boletus edulis": [
+5954958
+],
+"boletus pinophilus": [
+5954949
+],
+"boletus reticulatus": [
+5954691
+],
+"calocybe gambosa": [
+8936224
+],
+"calvatia gigantea": [
+2536058
+],
+"cantharellus cibarius": [
+5249504
+],
+"cantharellus cinnabarinus": [
+5249599
+],
+"cantharellus formosus": [
+5466954
+],
+"cerioporus squamosus": [
+2547092
+],
+"chlorociboria aeruginascens": [
+8411734
+],
+"chlorophyllum molybdites": [
+5243168
+],
+"chlorophyllum rhacodes": [
+5955395
+],
+"clathrus ruber": [
+5239476
+],
+"clitocybe dealbata": [
+2531052,
+2531056
+],
+"clitocybe nebularis": [
+2531072
+],
+"conocybe filaris": [
+2529789
+],
+"coprinellus micaceus": [
+2534578
+],
+"coprinopsis atramentaria": [
+5242740
+],
+"coprinopsis picacea": [
+5242777
+],
+"coprinus comatus": [
+7987658
+],
+"cordyceps militaris": [
+7567077
+],
+"cortinarius orellanus": [
+2528684
+],
+"cortinarius rubellus": [
+2528663
+],
+"cortinarius vanduzerensis": [
+3349103
+],
+"craterellus cornucopioides": [
+2554662
+],
+"craterellus tubaeformis": [
+2554536
+],
+"cyclocybe aegerita": [
+7941167
+],
+"daldinia concentrica": [
+2576893
+],
+"entoloma sinuatum": [
+2539308
+],
+"fistulina hepatica": [
+2531012
+],
+"flammulina velutipes": [
+3341441
+],
+"fomes fomentarius": [
+8068867
+],
+"fomitopsis betulina": [
+9819973
+],
+"fomitopsis mounceae": [
+10825597
+],
+"galerina marginata": [
+8118872
+],
+"ganoderma applanatum": [
+2549834
+],
+"ganoderma lucidum": [
+2549730
+],
+"gliophorus chromolimoneus": [
+2538850,
+2538851
+],
+"grifola frondosa": [
+2540800
+],
+"gymnopilus junonius": [
+2533674
+],
+"gymnopilus luteofolius": [
+3343100
+],
+"gymnopilus viridans": [
+3343088
+],
+"gyromitra esculenta": [
+5258510
+],
+"hericium coralloides": [
+5248532
+],
+"hericium erinaceus": [
+5248508
+],
+"hydnellum peckii": [
+2522210
+],
+"hydnum repandum": [
+2554716
+],
+"hygrocybe coccinea": [
+2538445
+],
+"hygrophoropsis aurantiaca": [
+2525710
+],
+"hypholoma fasciculare": [
+3293632
+],
+"hypholoma lateritium": [
+2533424
+],
+"hypomyces lactifluorum": [
+2561802
+],
+"imleria badia": [
+7832732
+],
+"inocybe aeruginascens": [
+3331845
+],
+"inocybe erubescens": [
+2527939,
+10776858
+],
+"inonotus obliquus": [
+2521089
+],
+"kuehneromyces mutabilis": [
+2533962
+],
+"laccaria amethystina": [
+2530983
+],
+"laccaria laccata": [
+2530926
+],
+"lactarius deliciosus": [
+5248629
+],
+"lactarius indigo": [
+7240044
+],
+"lactarius torminosus": [
+8122710
+],
+"laetiporus sulphureus": [
+9072021
+],
+"leccinum aurantiacum": [
+2524513
+],
+"leccinum scabrum": [
+9141390
+],
+"lentinula edodes": [
+2537743
+],
+"lepiota brunneoincarnata": [
+2535390
+],
+"lepiota cristata": [
+2535471
+],
+"lepista nuda": [
+5242048
+],
+"lepista saeva": [
+5242070,
+5242076
+],
+"leucocoprinus birnbaumii": [
+2535598
+],
+"lycoperdon perlatum": [
+5243258
+],
+"lycoperdon pyriforme": [
+5243232,
+10852503
+],
+"macrolepiota dolichaula": [
+2536755
+],
+"macrolepiota procera": [
+8914748
+],
+"marasmius oreades": [
+2537250
+],
+"morchella elata": [
+2594626
+],
+"morchella esculenta": [
+2594602
+],
+"mutinus caninus": [
+5239473
+],
+"mycena galericulata": [
+2526880
+],
+"mycena haematopus": [
+2526942
+],
+"omphalotus olearius": [
+2538088
+],
+"ophiocordyceps sinensis": [
+2560562
+],
+"panaeolus cyanescens": [
+2526769
+],
+"paxillus involutus": [
+5240002
+],
+"phallus hadriani": [
+2524103
+],
+"phallus impudicus": [
+3314876
+],
+"phlebia tremellosa": [
+2544300
+],
+"phyllotopsis nidulans": [
+2531625
+],
+"pisolithus arhizus": [
+2525455
+],
+"pleurotus ostreatus": [
+2526530
+],
+"pleurotus pulmonarius": [
+2526548
+],
+"pluteus salicinus": [
+5241274
+],
+"podostroma cornu-damae": [
+3449173,
+9698565
+],
+"psathyrella candolleana": [
+9201176,
+12008655
+],
+"psilocybe allenii": [
+8351552
+],
+"psilocybe azurescens": [
+5242469
+],
+"psilocybe caerulescens": [
+5242497
+],
+"psilocybe cubensis": [
+5242510
+],
+"psilocybe cyanescens": [
+5242465
+],
+"psilocybe mexicana": [
+5242538
+],
+"psilocybe semilanceata": [
+5242507
+],
+"psilocybe stuntzii": [
+5242543
+],
+"psilocybe tampanensis": [
+5242500
+],
+"ramaria botrytis": [
+7486196
+],
+"rubroboletus satanas": [
+7722553
+],
+"russula brevipes": [
+7240188
+],
+"russula cyanoxantha": [
+2551542
+],
+"russula emetica": [
+2551213
+],
+"russula virescens": [
+2551423
+],
+"sarcomyxa serotina": [
+11011338
+],
+"schizophyllum commune": [
+5241128
+],
+"scleroderma citrinum": [
+5239982
+],
+"sparassis crispa": [
+2550247
+],
+"stereum hirsutum": [
+2553128
+],
+"stropharia rugosoannulata": [
+2533347
+],
+"suillus granulatus": [
+8146046
+],
+"suillus luteus": [
+7777157
+],
+"trametes gibbosa": [
+9208081
+],
+"trametes versicolor": [
+2548311
+],
+"tremella fuciformis": [
+5237434
+],
+"tremella mesenterica": [
+11945016
+],
+"trichaptum biforme": [
+5247228
+],
+"tricholoma equestre": [
+3324883
+],
+"tricholoma matsutake": [
+5241820
+],
+"tuber aestivum": [
+7364443
+],
+"tuber borchii": [
+5258463
+],
+"tuber magnatum": [
+5258456
+],
+"tuber melanosporum": [
+5258468
+],
+"tylopilus felleus": [
+2524910
+],
+"verpa bohemica": [
+5259057
+],
+"volvariella volvacea": [
+5241445
+],
+"xerocomellus chrysenteron": [
+2519413
+],
+"xeromphalina campanella": [
+2527302
+],
+"xylaria polymorpha": [
+8956209
+]
+}

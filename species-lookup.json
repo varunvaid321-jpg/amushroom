@@ -675,31 +675,6 @@
       }
     ]
   },
-  "cantharellus tubaeformis": {
-    "slug": "cantharellus-tubaeformis",
-    "commonName": "Yellowfoot Chanterelle",
-    "heroImage": "https://guide.orangutany.com/images/species/cantharellus-tubaeformis/01-habitat.jpg",
-    "lookAlikes": [
-      {
-        "name": "Craterellus tubaeformis (Trumpet Chanterelle)",
-        "slug": "craterellus-tubaeformis",
-        "imageUrl": "https://guide.orangutany.com/images/species/craterellus-tubaeformis/01-field.jpg",
-        "distinction": "Taxonomists have moved some populations into Craterellus."
-      },
-      {
-        "name": "Hygrophoropsis aurantiaca (False Chanterelle)",
-        "slug": "hygrophoropsis-aurantiaca",
-        "imageUrl": "https://guide.orangutany.com/images/species/hygrophoropsis-aurantiaca/01-classic.jpg",
-        "distinction": "Has true, thin, blade-like gills rather than blunt ridges."
-      },
-      {
-        "name": "Omphalotus olearius (Jack O'Lantern)",
-        "slug": "omphalotus-olearius",
-        "imageUrl": "https://guide.orangutany.com/images/species/omphalotus-olearius/01-cluster.jpg",
-        "distinction": "Much larger, deeper orange, and grows in dense clusters on wood or buried roots."
-      }
-    ]
-  },
   "cerioporus squamosus": {
     "slug": "cerioporus-squamosus",
     "commonName": "Dryad's Saddle",
@@ -1119,16 +1094,16 @@
     "heroImage": "https://guide.orangutany.com/images/species/craterellus-tubaeformis/01-field.jpg",
     "lookAlikes": [
       {
-        "name": "Cantharellus tubaeformis (Yellowfoot Chanterelle)",
-        "slug": "cantharellus-tubaeformis",
-        "imageUrl": "https://guide.orangutany.com/images/species/cantharellus-tubaeformis/01-habitat.jpg",
-        "distinction": "Essentially the same species under the old classification."
-      },
-      {
         "name": "Hygrophoropsis aurantiaca (False Chanterelle)",
         "slug": "hygrophoropsis-aurantiaca",
         "imageUrl": "https://guide.orangutany.com/images/species/hygrophoropsis-aurantiaca/01-classic.jpg",
         "distinction": "Has true, thin, blade-like gills rather than blunt ridges."
+      },
+      {
+        "name": "Omphalotus olearius (Jack O'Lantern)",
+        "slug": "omphalotus-olearius",
+        "imageUrl": "https://guide.orangutany.com/images/species/omphalotus-olearius/01-cluster.jpg",
+        "distinction": "Much larger, deeper orange, and grows in dense clusters on wood or buried roots."
       }
     ]
   },
