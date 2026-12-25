@@ -11,7 +11,7 @@ export function Footer() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   return (
-    <footer className="border-t border-border/50 py-8">
+    <footer className="@container border-t border-border/50 py-8">
       <Container className="flex flex-col items-center gap-4 text-sm text-muted-foreground sm:flex-row sm:justify-between">
         <Image
           src="/images/logo.png"
@@ -41,7 +41,7 @@ export function Footer() {
             Refunds
           </Link>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex max-w-full items-center gap-4 @max-[19rem]:flex-wrap @max-[19rem]:justify-center sm:@max-[39rem]:flex-wrap">
           <button
             onClick={() => setFeedbackOpen(true)}
             className="hover:text-foreground transition-colors"
@@ -50,7 +50,7 @@ export function Footer() {
           </button>
           <a
             href="mailto:support@orangutany.com"
-            className="hover:text-foreground transition-colors"
+            className="@max-[19rem]:[overflow-wrap:anywhere] sm:@max-[39rem]:[overflow-wrap:anywhere] hover:text-foreground transition-colors"
           >
             support@orangutany.com
           </a>

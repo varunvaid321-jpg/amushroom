@@ -31,12 +31,12 @@ export function InSeasonSection() {
             {list.now ? `Peaking in ${r.region} in ${month}, by public sighting records.` : `Most-recorded in ${r.region}. Few species peak in ${month}.`}
           </p>
         </div>
-        <label className="text-sm text-muted-foreground">
+        <label className="min-w-0 max-w-full text-sm text-muted-foreground">
           Region{" "}
           <select
             value={region}
             onChange={(e) => { setRegion(e.target.value); localStorage.setItem(KEY, e.target.value); track("button_click", { button: "in_season_region", region: e.target.value }); }}
-            className="ml-1 min-h-[44px] rounded-lg border border-border bg-card px-3 text-foreground"
+            className="ml-1 min-h-[44px] max-w-[calc(100%-0.25rem)] rounded-lg border border-border bg-card px-3 text-foreground"
           >
             {data.regions.map((x) => <option key={x.slug} value={x.slug}>{x.region}, {x.country}</option>)}
           </select>

@@ -97,9 +97,9 @@ function Slot({
   return (
     <div
       className={cn(
-        "group relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
+        "group relative flex aspect-square min-w-0 flex-col items-center justify-center rounded-xl border-2 border-dashed transition-colors",
         hasImage
-          ? "border-primary/30 bg-muted/30"
+          ? "overflow-hidden border-primary/30 bg-muted/30"
           : "border-border hover:border-primary/50 hover:bg-muted/20",
         disabled && "pointer-events-none opacity-50",
       )}
@@ -124,9 +124,9 @@ function Slot({
           </div>
         </>
       ) : (
-        <div className="flex flex-col items-center gap-3 p-3 text-center">
-          <span className="text-sm font-medium text-muted-foreground">{label}</span>
-          <div className="flex gap-3">
+        <div className="flex flex-col items-center gap-3 px-1 py-3 text-center">
+          <span className="max-w-full text-sm font-medium text-muted-foreground [overflow-wrap:anywhere]">{label}</span>
+          <div className="flex flex-wrap justify-center gap-3">
             <button
               onClick={handleGallery}
               className="rounded-xl bg-muted/50 p-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
