@@ -92,7 +92,7 @@ const bump = (map, k, n = 1) => map.set(k, (map.get(k) || 0) + n);
 /**
  * rows: analytics_events, oldest or newest first, internal visits already left out, from the start of the period before this one.
  * tools: { botKind(ua) -> [kind, name] | null, isBrowser(ua), findBursts(rows) -> Set of ids, who(ip) -> address key, dayOf(ms) -> 'YYYY-MM-DD' }
- * days: list of calendar days in this period, oldest first. byMonth: count the trend per month.
+ * days: list of calendar days in this period, oldest first. When it ends before `today`, today is only counted in people.today. byMonth: count the trend per month.
  */
 function buildAudience(rows, { tools, days, today, byMonth = false }) {
   const inDays = new Set(days);
@@ -135,18 +135,19 @@ function buildAudience(rows, { tools, days, today, byMonth = false }) {
   for (const p of people.values()) {
     p.events.sort((a, b) => a.t - b.t || a.id - b.id);
     const mine = p.events.filter(e => inDays.has(e.day));
+    if (p.events.some(e => e.day === today)) todayCount++;
     if (p.events.some(e => e.day < days[0])) before++;
     if (!mine.length) continue;
     now++;
-    if (new Set(p.events.map(e => e.day)).size > 1) returning++;
+    if (new Set(p.events.filter(e => e.day <= days.at(-1)).map(e => e.day)).size > 1) returning++;
     bump(devices, deviceOf(p.ua));
     const place = JSON.stringify([p.country || null, p.city || null]);
     if (!places.has(place)) places.set(place, { country: p.country || null, city: p.city || null, lat: p.lat, lon: p.lon, people: 0 });
     const pl = places.get(place); pl.people++; if (pl.lat === null) { pl.lat = p.lat; pl.lon = p.lon; }
     const daysHere = new Set(), scanDays = new Set();
-    let scans = 0, seenToday = false;
+    let scans = 0;
     for (const e of mine) {
-      daysHere.add(slot(e.day)); if (e.day === today) seenToday = true;
+      daysHere.add(slot(e.day));
       if (VIEWS.has(e.event)) {
         const d = describePage(e.event, e.meta); pageViews++;
         touch(kinds, d.kind, p.id); touch(pages, d.kind + '|' + d.title, p.id, d);
@@ -155,7 +156,6 @@ function buildAudience(rows, { tools, days, today, byMonth = false }) {
       if (e.event === 'scan') { scans++; scanDays.add(slot(e.day)); scan.list.push({ at: new Date(e.t).toISOString(), who: nameOf(p), country: p.country, city: p.city, ...scanResult(e.meta) }); }
     }
     for (const d of daysHere) { perDay.get(d).people++; touch(countryDays, d + '|' + (p.country || '?'), p.id, { day: d, name: p.country || '?' }); }
-    if (seenToday) todayCount++;
     for (const d of scanDays) perDay.get(d).scanners++;
     if (scans) { scan.scans += scans; scan.people++; scan[p.userId ? 'signedIn' : 'anonymous']++; }
     let cur = null;

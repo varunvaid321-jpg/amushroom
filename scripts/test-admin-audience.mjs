@@ -32,13 +32,16 @@ async function run(name, eng) {
       ok(`${label} order ${r.order}`, r.order === "trend,map,countries,sources,touched,scans,visits,bots");
       ok(`${label} spots ${r.spots}`, r.spots === f.places.filter((x) => x.lat !== null).length); ok(`${label} small buttons ${r.small}`, !r.small);
       ok(`${label} bots only at the end`, !/Gallatin|Meta/.test(r.text.split("Bots:")[0])); ok(`${label} visits`, r.visits === Math.min(8, f.visits.length));
+      { const t = d === 1 ? FX[7] : f, bars = await p.locator("svg[data-chart=people]").getAttribute("aria-label"), note = await p.locator("[data-panel=trend]").innerText(), last = t.days.at(-1).day, shown = new Date(last + "T12:00:00Z").toLocaleDateString("en-CA", { timeZone: "UTC", month: "short", day: "numeric" });
+        if (d !== 365) { ok(`${label} trend has only finished days`, last < t.today && bars.split(", ").length === t.days.length && !/Today/.test(bars)); ok(`${label} today is apart: ${note.slice(0, 160)}`, note.includes(`Today is still counting: ${t.people.today} `) && note.includes(`through ${shown}`)); }
+        else ok("Year marks the unfinished month", /so far: \d+$/.test(bars)); if (d === 1) ok("Today claims no change", !/% (more|fewer)/.test(r.text)); }
       if (out && (name === "webkit") && (w === 390 || w === 1280) && d !== 1) await p.screenshot({ path: `${out}/adm-${w}-${label}.png`, fullPage: true });
     }
     await p.getByRole("button", { name: "Europe" }).click(); ok("map zooms", (await p.locator("[data-map]").getAttribute("viewBox")) === "640 85 260 146");
     if (out && name === "webkit" && w === 390) await p.locator("[data-panel=map]").screenshot({ path: `${out}/adm-europe.png` });
     await p.getByRole("button", { name: "World", exact: true }).click(); await p.locator("[data-map]").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await p.waitForTimeout(250); await p.locator("[data-spot]").first()[w < 768 ? "tap" : "click"]({ force: true }); await p.waitForTimeout(150); { const said = await p.locator("[data-panel=map] p[aria-live]").textContent(); ok("touching a spot names it: " + said, /\d+ (person|people)/.test(said)); }
     await p.getByRole("button", { name: "Look-alike page" }).click(); ok("page filter", (await p.locator("[data-pages] li").count()) === 2);
-    mode = "empty"; await p.getByRole("button", { name: "Week" }).click(); await p.waitForTimeout(300); const e = await look(); ok("empty week " + e.head, e.head === "0 people visited in the last 7 days" && e.over <= 0);
+    mode = "empty"; await p.getByRole("button", { name: "Week" }).click(); await p.waitForTimeout(300); const e = await look(); ok("empty week " + e.head, e.head === "0 people visited in the last 7 full days" && e.over <= 0);
     ok("no warning when complete", !(await p.locator("[data-incomplete]").count()));
     mode = "partial"; await p.getByRole("button", { name: "Month" }).click(); await p.waitForTimeout(300); ok("says when incomplete", /not complete/.test(await p.locator("[data-incomplete]").innerText()) && (await look()).over <= 0);
     if (out && name === "webkit" && w !== 768) await p.screenshot({ path: `${out}/adm-${w}-incomplete.png` });

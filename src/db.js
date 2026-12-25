@@ -1710,12 +1710,15 @@ async function getBotBreakdown(days = 30) {
   return { days: d, total, botEvents, kinds };
 }
 
-// Everything the top of the admin page shows, for the last 1 to 366 Toronto days (today included).
+// Everything the top of the admin page shows, for the last 1 to 366 Toronto days.
+// Periods of 2 to 92 days hold finished days only, through yesterday: a day that is still counting would look like a drop.
+// One day means today so far. Longer periods are counted per month and end today; the page marks that month "so far".
 async function getAudience(days = 30, now = new Date(), maxRows = 50000) {
   await refreshInternal();
   const span = Math.min(Math.max(Math.round(Number(days)) || 30, 1), 366);
   const today = torontoDay(now.toISOString());
-  const first = addCalendarDays(today, -(span - 1));
+  const end = span > 1 && span <= 92 ? addCalendarDays(today, -1) : today;
+  const first = addCalendarDays(end, -(span - 1));
   const from = addCalendarDays(first, -span);
   // Newest first in small pages, up to a fixed limit. If the limit is reached the report says so.
   const rows = []; let last = null, more = true;
@@ -1731,7 +1734,7 @@ async function getAudience(days = 30, now = new Date(), maxRows = 50000) {
   const oldest = await client.execute('SELECT MIN(created_at) AS t FROM analytics_events');
   const readFrom = more && last ? torontoDay(last.created_at) : null; // the day where reading stopped, if it stopped early
   const list = [];
-  for (let d = first; d <= today; d = addCalendarDays(d, 1)) list.push(d);
+  for (let d = first; d <= end; d = addCalendarDays(d, 1)) list.push(d);
   const result = buildAudience(rows.filter(r => torontoDay(r.created_at) >= from), {
     days: list, today, byMonth: span > 92,
     tools: { botKind, isBrowser: ua => classifyUA(ua) === 'browser', findBursts, who: ip => ipParts(ip)?.who, dayOf: ms => torontoDay(new Date(ms).toISOString()) }

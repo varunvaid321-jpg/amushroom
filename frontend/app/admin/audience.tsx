@@ -20,7 +20,7 @@ interface Audience {
   bots: { events: number; addresses: number; kinds: { kind: string; events: number; addresses: number; top: { name: string; n: number }[] }[]; places: { country: string; city: string | null; events: number }[]; pages: { kind: string; title: string; events: number }[] };
 }
 
-const PERIODS = [{ days: 1, label: "Today", words: "today" }, { days: 7, label: "Week", words: "in the last 7 days" }, { days: 30, label: "Month", words: "in the last 30 days" }, { days: 365, label: "Year", words: "in the last 12 months" }];
+const PERIODS = [{ days: 1, label: "Today", words: "today" }, { days: 7, label: "Week", words: "in the last 7 full days" }, { days: 30, label: "Month", words: "in the last 30 full days" }, { days: 365, label: "Year", words: "in the last 12 months" }];
 const num = (n: number) => n.toLocaleString("en-CA");
 const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 const regions = new Intl.DisplayNames(["en"], { type: "region" });
@@ -86,8 +86,8 @@ function Bars({ items, unit, bot }: { items: { name: string; value: number; note
   );
 }
 
-// One column per day or month. Drawn at real pixel size and always fits the screen.
-function Columns({ slots, field, step, today, words, bot }: { slots: Slot[]; field: "people" | "bots"; step: "day" | "month"; today: string; words: [string, string]; bot?: boolean }) {
+// One column per finished day, or per month (the last month is still counting and is drawn lighter). Drawn at real pixel size and always fits the screen.
+function Columns({ slots, field, step, words, bot }: { slots: Slot[]; field: "people" | "bots"; step: "day" | "month"; words: [string, string]; bot?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(320);
   const [pick, setPick] = useState<number | null>(null);
@@ -101,10 +101,10 @@ function Columns({ slots, field, step, today, words, bot }: { slots: Slot[]; fie
   const slotW = w / slots.length, barW = Math.min(28, Math.max(3, slotW - 3));
   const biggest = slots.findIndex((s) => s[field] === max);
   const everyNumber = slotW >= String(max).length * 7 + 8;
-  const labelEvery = Math.max(1, Math.ceil(52 / slotW));
+  const labelEvery = Math.max(1, Math.ceil(68 / slotW)); // the last date is kept inside the edge, so it can sit left of its bar
   const now = slots.length - 1;
   const chosen = pick === null ? null : slots[pick];
-  const name = (s: Slot, i: number) => (i === now ? (step === "day" ? `Today, ${slotLabel(today, "day")}` : `${slotLabel(s.day, step)} so far`) : slotLabel(s.day, step));
+  const name = (s: Slot, i: number) => (i === now && step === "month" ? `${slotLabel(s.day, step)} so far` : slotLabel(s.day, step));
   const move = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); setPick(Math.min(now, Math.max(0, Math.floor((e.clientX - r.left) / slotW)))); };
   return (
     <div ref={box}>
@@ -119,9 +119,9 @@ function Columns({ slots, field, step, today, words, bot }: { slots: Slot[]; fie
           const atEnd = i === now, showDay = (now - i) % labelEvery === 0 && (atEnd || i * slotW + slotW / 2 > 26);
           return (
             <g key={s.day}>
-              {h > 0 && <path d={`M${x},${base} v${-(h - r)} q0,${-r} ${r},${-r} h${barW - 2 * r} q${r},0 ${r},${r} v${h - r} Z`} className={`${bot ? "fill-zinc-400" : "fill-primary"} ${pick === null || pick === i ? "" : "opacity-40"} ${atEnd && pick === null ? "opacity-60" : ""}`} />}
+              {h > 0 && <path d={`M${x},${base} v${-(h - r)} q0,${-r} ${r},${-r} h${barW - 2 * r} q${r},0 ${r},${r} v${h - r} Z`} className={`${bot ? "fill-zinc-400" : "fill-primary"} ${pick === null || pick === i ? "" : "opacity-40"} ${atEnd && step === "month" && pick === null ? "opacity-60" : ""}`} />}
               {h > 0 && (everyNumber || i === biggest || atEnd) && <text data-count={s[field]} x={Math.min(w - 5 - num(s[field]).length * 4, Math.max(5 + num(s[field]).length * 4, x + barW / 2))} y={base - h - 7} textAnchor="middle" className="fill-foreground text-[12px]">{num(s[field])}</text>}
-              {showDay && <text x={atEnd ? w - 5 : i * slotW + slotW / 2} y={H - 4} textAnchor={atEnd ? "end" : "middle"} className="fill-muted-foreground text-[11px]">{atEnd && step === "day" ? "Today" : slotLabel(s.day, step)}</text>}
+              {showDay && <text x={Math.min(w - 28, i * slotW + slotW / 2)} y={H - 4} textAnchor="middle" className="fill-muted-foreground text-[11px]">{slotLabel(s.day, step)}</text>}
             </g>
           );
         })}
@@ -144,7 +144,7 @@ function RowsOverTime({ slots, rows, step }: { slots: Slot[]; rows: { name: stri
           <span className="text-right text-sm tabular-nums text-foreground">{num(r.total)}</span>
         </div>
       ))}
-      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)_2.5rem] gap-3 text-[11px] text-muted-foreground sm:grid-cols-[10rem_minmax(0,1fr)_3rem]"><span /><span className="flex justify-between"><span>{slotLabel(slots[0].day, step)}</span><span>{step === "day" ? "Today" : "This month"}</span></span><span className="text-right">People</span></div>
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)_2.5rem] gap-3 text-[11px] text-muted-foreground sm:grid-cols-[10rem_minmax(0,1fr)_3rem]"><span /><span className="flex justify-between"><span>{slotLabel(slots[0].day, step)}</span><span>{step === "day" ? slotLabel(slots[slots.length - 1].day, step) : "This month"}</span></span><span className="text-right">People</span></div>
     </div>
   );
 }
@@ -216,8 +216,8 @@ export function AudiencePanel({ children }: { children: React.ReactNode }) {
 
   const { people, scan, bots } = data;
   const trend = week ?? data;
-  const change = data.comparable && people.before > 0 ? Math.round(((people.now - people.before) / people.before) * 100) : null;
-  const before = { 1: "yesterday", 7: "the 7 days before", 30: "the 30 days before", 365: "the year before" }[data.span] ?? "the period before";
+  const change = data.span > 1 && data.comparable && people.before > 0 ? Math.round(((people.now - people.before) / people.before) * 100) : null;
+  const before = { 7: "the 7 days before", 30: "the 30 days before", 365: "the year before" }[data.span] ?? "the period before";
   const countryTotals = [...trend.places.reduce((m, p) => m.set(p.country ?? "?", (m.get(p.country ?? "?") ?? 0) + p.people), new Map<string, number>())].map(([name, total]) => ({ name, total })).sort((a, b) => b.total - a.total);
   const kinds = data.kinds.map((k) => k.name);
   const pages = data.pages.filter((p) => kind === "all" || p.kind === kind).slice(0, 10);
@@ -248,8 +248,8 @@ export function AudiencePanel({ children }: { children: React.ReactNode }) {
           <Stat label="Came back" value={people.returning} note="Visited on more than one day" />
         </div>
 
-        <Panel id="trend" title={data.span === 365 ? "People by month" : "People by day"} note={data.span === 1 ? "The last 7 days, so today has something to compare with." : undefined}>
-          <Columns slots={trend.days} field="people" step={trend.step} today={trend.today} words={["person", "people"]} />
+        <Panel id="trend" title={data.span === 365 ? "People by month" : "People by day"} note={trend.step === "day" ? `Full days only, midnight to midnight in Toronto, through ${slotLabel(trend.days[trend.days.length - 1].day, "day")}. Today is still counting: ${plural(trend.people.today, "person", "people")} so far.` : undefined}>
+          <Columns slots={trend.days} field="people" step={trend.step} words={["person", "people"]} />
           {data.firstRecorded && data.firstRecorded > trend.days[0].day && <p className="mt-3 text-xs text-muted-foreground">Nothing was recorded before {slotLabel(data.firstRecorded, "day")}. Full tracking of every page started Dec 19, 2026.</p>}
         </Panel>
 
@@ -315,7 +315,7 @@ export function AudiencePanel({ children }: { children: React.ReactNode }) {
         <Panel id="bots" title={`Bots: ${plural(bots.events, "visit", "visits")} ${period.words}`} note={`From ${plural(bots.addresses, "address", "addresses")}. None of these are counted above. Most give their name. Possible bots look like normal browsers but arrived in a burst or opened pages too fast; only those visits are marked, and a few may be wrong.${data.unknown ? ` Another ${plural(data.unknown, "visit", "visits")} gave no browser name and ${data.unknown === 1 ? "is" : "are"} counted nowhere.` : ""}`}>
           {bots.events ? (
             <div className="space-y-8">
-              <Columns slots={trend.days} field="bots" step={trend.step} today={trend.today} words={["bot visit", "bot visits"]} bot />
+              <Columns slots={trend.days} field="bots" step={trend.step} words={["bot visit", "bot visits"]} bot />
               <div className="grid gap-8 lg:grid-cols-3">
                 <div><h4 className="mb-3 text-sm font-medium text-foreground">Who they are</h4><Bars bot unit={["visit", "visits"]} items={bots.kinds.map((k) => ({ name: k.kind, value: k.events, note: k.top.map((t) => `${BOT_NAMES[t.name] ?? t.name} ${num(t.n)}`).join(" · ") }))} /></div>
                 <div><h4 className="mb-3 text-sm font-medium text-foreground">Where they come from</h4><Bars bot unit={["visit", "visits"]} items={bots.places.slice(0, 10).map((p) => ({ name: placeName(p), value: p.events }))} /></div>
