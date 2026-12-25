@@ -78,7 +78,8 @@ function readMatch(v: unknown): Match | null {
     representativeImage: link(row.representativeImage),
     whyMatch: texts(row.whyMatch).filter((w) => !UNPROVEN.test(w)),
     caution: text(row.caution) || "Do not consume without local expert verification.",
-    gbifId: Number.isInteger(row.gbifId) && (row.gbifId as number) > 0 ? (row.gbifId as number) : null,
+    // A number that belongs to another species than the name would draw that species' map
+    gbifId: row.numberConflict !== true && Number.isInteger(row.gbifId) && (row.gbifId as number) > 0 ? (row.gbifId as number) : null,
   };
 }
 

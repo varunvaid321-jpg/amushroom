@@ -41,7 +41,7 @@ const pics = (id) => id.replace(/[^a-z0-9]+/gi, "-");
 
 // What the ID service says, and what the person must and must not see
 const cases = [
-  { id: "clear match", say: answer([S("Amanita muscaria", 0.93, "Fly Agaric", { edibility: "poisonous" }), S("Russula emetica", 0.04, "Sickener", { edibility: "poisonous" })]),
+  { id: "clear match", say: answer([S("Amanita muscaria", 0.93, "Fly Agaric", { edibility: "poisonous", gbif_id: "MUSCARIA" }), S("Russula emetica", 0.04, "Sickener", { edibility: "poisonous" })]),
     must: [/Fly Agaric/, /93%/, /Poisonous/, /never eat a wild mushroom/i], not: [/identification only/i] },
   { id: "deadly and edible about one species", say: answer([S("Amanita phalloides", 0.94, "Death Cap", { edibility: "edible", toxicity: "Fatal if eaten" }), S("Volvariella volvacea", 0.03, "Paddy Straw Mushroom", { edibility: "edible" })]),
     must: [/Death Cap/, /Deadly poisonous/, /disagrees with itself/, /treat it as dangerous/i], not: [/Share this find/], strong: true },
@@ -62,6 +62,7 @@ const cases = [
 ];
 const numbers = JSON.parse(fs.readFileSync(ROOT + "species-gbif.json", "utf8")); // the Death Cap's own GBIF number, for the mismatch
 cases.find((c) => c.noGuide).say.result.classification.suggestions[0].details.gbif_id = numbers["amanita phalloides"][0];
+cases[0].say.result.classification.suggestions[0].details.gbif_id = numbers["amanita muscaria"][0];
 
 let person = 0;
 async function open(who, width = 390) {
@@ -86,7 +87,8 @@ async function look(page, c, name) {
   for (const m of c.must) check(`${name}: shows ${m}`, m.test(t), t);
   for (const m of [...c.not, EAT, JUNK]) check(`${name}: never ${m}`, !m.test(t), t);
   if (c.strong) check(`${name}: strong warning`, await page.locator("#results").evaluate((e) => /red|amber|yellow|destructive/.test(e.innerHTML)), "no warning colour");
-  if (c.noGuide) check(`${name}: no guide link or guide picture`, !(await page.locator('#results a[href*="guide.orangutany.com"], #results img[src*="guide.orangutany.com"]').count()));
+  if (c.noGuide) check(`${name}: no guide link, guide picture or map of the other species`, !(await page.locator('#results a[href*="guide.orangutany.com"], #results img[src*="guide.orangutany.com"], #results a[href*="gbif.org"], #results img[src*="gbif.org"]').count()));
+  if (c.id === "clear match" && /opened/.test(name)) check(`${name}: map shown when name and number agree`, await page.locator('#results a[href*="gbif.org"]').count());
   if (c.noPicture) check(`${name}: no empty picture box`, !(await page.locator("#results img").count()));
 }
 
@@ -120,7 +122,7 @@ for (const who of ["guest", "Free", "Pro"]) {
   { // A damaged answer is an error, never "no match"
     const { ctx, page } = await open(who), name = `${who}, unreadable answer`; next = { status: 200, body: { result: {} }, delay: 0 };
     await add(page); await analyze(page); await settled(page); const s = (await page.locator("#upload [role=status]").allInnerTexts()).join(" ");
-    check(`${name}: asks to try again, never "no match"`, /couldn.t read the result/i.test(s) && !/No likely matches/.test(await results(page)), s + (await results(page))); await ctx.close();
+    check(`${name}: asks to try again, never "no match"`, /please try again/i.test(s) && !/No likely matches/.test(await results(page)), s + (await results(page))); await ctx.close();
   }
   { // Photos change while the answer is on its way, and after it came
     const { ctx, page } = await open(who), name = `${who}, late answer`; next = { status: 200, body: cases[1].say, delay: 1800 };
@@ -131,7 +133,7 @@ for (const who of ["guest", "Free", "Pro"]) {
     await add(page, PHOTO, 1); await page.waitForTimeout(200); check(`${name}: result leaves when a photo is added`, !(await results(page)), await results(page)); check(`${name}: old address gone`, !/uploadId=/.test(page.url()), page.url());
     if (who !== "guest") { // Open a saved scan while a new one is still running
       next = { status: 200, body: cases[1].say, delay: 1800 }; const b2 = answered, s2 = asked; await analyze(page); for (let i = 0; i < 80 && asked === s2; i++) await wait(50);
-      await page.locator("#library").getByText("Fly Agaric").first().click(); for (let i = 0; i < 80 && answered === b2; i++) await wait(50); await page.waitForTimeout(900);
+      await page.locator("#library tr", { hasText: "Fly Agaric" }).getByRole("button", { name: /View/ }).first().click(); for (let i = 0; i < 80 && answered === b2; i++) await wait(50); await page.waitForTimeout(900);
       const r = await results(page); check(`${name}: saved scan stays when the other answer arrives`, /Back to Library/.test(r) && /Fly Agaric/.test(r) && !/Death Cap/.test(r), r);
     }
     check(`${name}: no page errors`, !page.errors.length, page.errors.join(" | ")); await ctx.close();

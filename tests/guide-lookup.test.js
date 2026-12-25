@@ -48,14 +48,14 @@ test('saved match: a page that no longer fits is taken off, everything about dan
   for (const [name, id] of [['Inocybe erubescens', 5240325], ['Craterellus tubaeformis', 7882280], ['Cantharellus tubaeformis', null], ['Inosperma erubescens', 1]]) {
     const m = refreshGuide(saved(name, id));
     assert.deepEqual([m.guideUrl, m.guideHeroImage, m.lookAlikes, m.story, m.regional], [null, null, ['Plain name'], null, null], name);
-    assert.deepEqual(rest(m), rest(saved(name, id)));
+    assert.deepEqual(rest(m), { ...rest(saved(name, id)), numberConflict: true }); // the page draws no map from this number
   }
   const gone = refreshGuide(saved('Unlisted species', null)); // no page, but no contradiction either
   assert.deepEqual([gone.guideUrl, gone.lookAlikes, gone.story], [null, ['Plain name'], 'Old story']);
   const good = refreshGuide(saved('Inosperma erubescens', '10776858'));
   assert.equal(good.guideUrl, 'https://guide.orangutany.com/mushrooms/inocybe-erubescens');
   assert.ok(good.lookAlikes.length > 0 && good.lookAlikes.every((l) => l.slug !== 'old'));
-  assert.deepEqual(rest(good), rest(saved('Inosperma erubescens', '10776858')));
+  assert.deepEqual(rest(good), { ...rest(saved('Inosperma erubescens', '10776858')), numberConflict: false });
 });
 
 test('damaged saved rows do not crash', () => {

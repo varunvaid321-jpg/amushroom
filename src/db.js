@@ -18,6 +18,26 @@ const HOURLY_SCAN_LIMIT = Number(process.env.HOURLY_SCAN_LIMIT || 15);
 const IP_DAILY_SCAN_LIMIT = Number(process.env.IP_DAILY_SCAN_LIMIT || 60);
 const ABUSE_FLAG_THRESHOLD = Number(process.env.ABUSE_FLAG_THRESHOLD || 30);
 
+async function hasColumn(table, column) {
+  const info = await client.execute(`PRAGMA table_info(${table})`);
+  return info.rows.some((row) => row.name === column);
+}
+
+/**
+ * Add a column if the table does not have it yet. Any failure that leaves the column missing is
+ * thrown, so startup reports it. Names are constants from this file, never user input.
+ */
+async function ensureColumn(table, column, definition) {
+  if (await hasColumn(table, column)) return;
+  try {
+    await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  } catch (error) {
+    // Another instance starting at the same moment may have added it first.
+    if (await hasColumn(table, column).catch(() => false)) return;
+    throw new Error(`Database migration failed: could not add ${table}.${column} (${error.message})`, { cause: error });
+  }
+}
+
 // Schema + migration — run once at startup
 const dbReady = (async () => {
   const isFile = TURSO_URL.startsWith('file:');
@@ -130,6 +150,8 @@ const dbReady = (async () => {
     calls INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (day, tier)
   )`);
+  // Calls the provider answered with an unusable reply: may be billed, not confirmed.
+  await ensureColumn('kindwise_usage', 'unconfirmed_calls', 'INTEGER NOT NULL DEFAULT 0');
 
   await client.execute(`CREATE TABLE IF NOT EXISTS feedback (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1071,12 +1093,17 @@ async function releaseUserScan(userId, reservation) {
   });
 }
 
-/** Count paid identification requests (and completed scans for signed-in tiers). */
-async function recordKindwiseUsage(tier, { calls = 0, scans = 0 } = {}) {
+/**
+ * Count identification requests: "calls" are requests the provider answered usably (our estimate of
+ * paid calls); "unconfirmedCalls" are 200 replies we could not use (may be billed, not confirmed);
+ * "scans" are completed scans for signed-in tiers. Actual cost is only confirmed by the provider's bill.
+ */
+async function recordKindwiseUsage(tier, { calls = 0, scans = 0, unconfirmedCalls = 0 } = {}) {
   await client.execute({
-    sql: `INSERT INTO kindwise_usage (day, tier, scans, calls) VALUES (?, ?, ?, ?)
-          ON CONFLICT(day, tier) DO UPDATE SET scans = scans + excluded.scans, calls = calls + excluded.calls`,
-    args: [todayDateStr(), tier, scans, calls]
+    sql: `INSERT INTO kindwise_usage (day, tier, scans, calls, unconfirmed_calls) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT(day, tier) DO UPDATE SET scans = scans + excluded.scans, calls = calls + excluded.calls,
+            unconfirmed_calls = unconfirmed_calls + excluded.unconfirmed_calls`,
+    args: [todayDateStr(), tier, scans, calls, unconfirmedCalls]
   });
 }
 
@@ -1087,9 +1114,11 @@ async function getKindwiseUsage() {
     sql: `SELECT tier,
                  SUM(CASE WHEN day = ? THEN calls ELSE 0 END) AS calls_today,
                  SUM(CASE WHEN day = ? THEN scans ELSE 0 END) AS scans_today,
-                 SUM(calls) AS calls_month, SUM(scans) AS scans_month
+                 SUM(calls) AS calls_month, SUM(scans) AS scans_month,
+                 SUM(CASE WHEN day = ? THEN unconfirmed_calls ELSE 0 END) AS unconfirmed_today,
+                 SUM(unconfirmed_calls) AS unconfirmed_month
           FROM kindwise_usage WHERE substr(day, 1, 7) = ? GROUP BY tier`,
-    args: [today, today, month]
+    args: [today, today, today, month]
   });
   return {
     anonDailyCap: ANON_DAILY_CAP,
@@ -1098,7 +1127,9 @@ async function getKindwiseUsage() {
       callsToday: Number(x.calls_today || 0),
       scansToday: Number(x.scans_today || 0),
       callsMonth: Number(x.calls_month || 0),
-      scansMonth: Number(x.scans_month || 0)
+      scansMonth: Number(x.scans_month || 0),
+      unconfirmedToday: Number(x.unconfirmed_today || 0),
+      unconfirmedMonth: Number(x.unconfirmed_month || 0)
     }))
   };
 }

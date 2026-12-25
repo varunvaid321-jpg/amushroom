@@ -124,3 +124,10 @@ test('page: dangers without a card reach the notice, at most three by name', () 
   assert.match(resultNotice({ ...r, mixed: false }, 1).text, /D \(5%, deadly\), E \(5%, deadly\), F \(5%, deadly\) and 1 more\./);
   assert.deepEqual(readScan({ matches: [row()] }).moreDangers, []);
 });
+
+test("damaged details count as unreadable: they could have said deadly", () => {
+  const read = readSuggestions({ suggestions: [{ name: "Agaricus campestris", probability: 0.9 }, { name: "Amanita virosa", probability: 0.4, details: "oops" }] });
+  assert.equal(read.unreadable, 1);
+  assert.deepEqual(read.suggestions.map((s) => s.name), ["Agaricus campestris"]);
+  assert.throws(() => readSuggestions({ suggestions: [{ name: "Amanita virosa", probability: 0.4, details: "oops" }] }));
+});

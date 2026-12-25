@@ -751,6 +751,7 @@ async function resolveAcceptedGbifIds(matches) {
 
 const SHOWN_MATCHES = 3;
 
+
 function normalizeMatches(suggestions, uploadGuidance) {
   return suggestions.slice(0, SHOWN_MATCHES).map((suggestion) => {
     const details = suggestion.details || suggestion.result || {};
@@ -808,6 +809,7 @@ function normalizeMatches(suggestions, uploadGuidance) {
       representativeImage,
       rank: firstText(details.rank),
       gbifId: details.gbif_id ?? null,
+      numberConflict: guideConflict,
       inaturalistId: details.inaturalist_id ?? null,
       whyMatch: buildWhyMatch({
         score,
@@ -827,9 +829,27 @@ function buildIdentifyUrl(includeDetails = true) {
   return targetUrl.toString();
 }
 
+// Closed set of reasons we log for a failed identification. Never log provider text or error.message:
+// either can echo request data.
+const IDENTIFY_REASONS = new Set(['unreachable', 'bad_status', 'unreadable', 'bad_json', 'empty', 'bad_shape']);
+// Reasons where the provider did answer (HTTP 200) but the reply was unusable. Such a call may still be
+// billed, so it is logged as an unconfirmed call. A failed main identification gives the user's scan
+// back; a failed optional photo consistency check does not (the scan itself succeeded).
+const PROVIDER_ANSWERED_REASONS = new Set(['unreadable', 'bad_json', 'empty', 'bad_shape']);
+class IdentifyError extends Error {
+  constructor(reason, status) {
+    super('identification failed');
+    this.reason = IDENTIFY_REASONS.has(reason) ? reason : 'unexpected';
+    this.status = Number.isInteger(status) ? status : undefined;
+  }
+}
+function identifyLogReason(error) {
+  if (!(error instanceof IdentifyError)) return 'reason=unexpected';
+  return `reason=${error.reason}${error.status !== undefined ? ` status=${error.status}` : ''}`;
+}
+
 async function requestIdentification(images, includeDetails = true) {
   let upstreamResponse;
-  let rawText;
   try {
     upstreamResponse = await fetch(buildIdentifyUrl(includeDetails), {
       method: 'POST',
@@ -840,25 +860,38 @@ async function requestIdentification(images, includeDetails = true) {
       body: JSON.stringify({ images, similar_images: true }),
       signal: AbortSignal.timeout(IDENTIFY_TIMEOUT_MS)
     });
+  } catch {
+    throw new IdentifyError('unreachable');
+  }
+
+  // Nothing the provider sends back is logged or shown: only our own reason code and the HTTP status.
+  if (!upstreamResponse.ok) {
+    throw new IdentifyError('bad_status', upstreamResponse.status);
+  }
+
+  let rawText;
+  try {
     rawText = await upstreamResponse.text();
   } catch {
-    throw new Error('Failed to reach identification API.');
+    throw new IdentifyError('unreadable', upstreamResponse.status);
   }
-
-  let parsed = {};
+  if (!rawText || !rawText.trim()) {
+    throw new IdentifyError('empty', upstreamResponse.status);
+  }
+  let payload;
   try {
-    parsed = rawText ? JSON.parse(rawText) : {};
+    payload = JSON.parse(rawText);
   } catch {
-    parsed = {};
+    throw new IdentifyError('bad_json', upstreamResponse.status);
   }
-
-  if (!upstreamResponse.ok) {
-    const rawSnippet = typeof rawText === 'string' ? rawText.trim().slice(0, 200) : '';
-    const message = parsed.message || parsed.error || rawSnippet || `API request failed (${upstreamResponse.status}).`;
-    throw new Error(message);
+  // Success needs a list of suggestions: an empty one is a genuine no-match, and one with some damaged entries is
+  // shown with a warning. No list, or nothing readable in it, is a provider failure, not a no-match.
+  try {
+    readSuggestions(payload);
+  } catch {
+    throw new IdentifyError('bad_shape', upstreamResponse.status);
   }
-
-  return parsed;
+  return payload;
 }
 
 function extractTopPrediction(payload) {
@@ -881,10 +914,18 @@ function extractTopPrediction(payload) {
 async function runConsistencyCheck(images, onCall = null) {
   if (!ENABLE_MIX_CHECK || images.length < 2) return null;
 
-  const perPhoto = await Promise.all(
+  // Every photo's call is waited for (so none is left uncounted), and every call the provider
+  // answered is counted: a usable reply as a call, an unusable 200 reply as an unconfirmed call.
+  const settled = await Promise.allSettled(
     images.map(async (image, index) => {
-      const payload = await requestIdentification([image], false);
-      if (onCall) onCall();
+      let payload;
+      try {
+        payload = await requestIdentification([image], false);
+      } catch (error) {
+        if (onCall && error instanceof IdentifyError && PROVIDER_ANSWERED_REASONS.has(error.reason)) onCall('unconfirmed');
+        throw error;
+      }
+      if (onCall) onCall('confirmed');
       const top = extractTopPrediction(payload);
       return {
         photoNumber: index + 1,
@@ -894,6 +935,8 @@ async function runConsistencyCheck(images, onCall = null) {
       };
     })
   );
+  if (settled.some((item) => item.status === 'rejected')) return null;
+  const perPhoto = settled.map((item) => item.value);
 
   const strong = perPhoto.filter((item) => item.confidence >= MIX_CONFIDENCE_THRESHOLD && item.topMatch !== 'Unknown');
   const uniqueStrong = Array.from(new Set(strong.map((item) => item.topMatch)));
@@ -1723,7 +1766,8 @@ async function runAbuseDetection(userId, userEmail, ip) {
 
 async function handleIdentify(req, res) {
   if (!process.env.MUSHROOM_API_KEY) {
-    sendJson(req, res, 500, { error: 'Server missing MUSHROOM_API_KEY.' });
+    console.error('[identify] identification key is not configured');
+    sendJson(req, res, 500, { error: 'Identification is not available right now. Please try again later.' });
     return;
   }
 
@@ -1824,7 +1868,11 @@ async function handleIdentify(req, res) {
     }
   }
 
+  // Gives the scan back at most once, however many failure paths reach it.
+  let reservationReleased = false;
   const releaseReservation = async () => {
+    if (reservationReleased) return;
+    reservationReleased = true;
     if (userReservation) await releaseUserScan(auth.user.id, userReservation).catch(() => {});
     if (anonReservation) await releaseAnonScan(anonReservation).catch(() => {});
   };
@@ -1836,11 +1884,18 @@ async function handleIdentify(req, res) {
   } catch (error) {
     // The request failed, so give the scan back.
     await releaseReservation();
-    const message = error instanceof Error ? error.message : 'Identification failed.';
-    sendJson(req, res, 502, { error: message }, deviceHeaders);
+    // An unusable 200 reply was still a call the provider handled and may be billed: log it as an
+    // unconfirmed call (not a confirmed call, and not a user scan).
+    if (error instanceof IdentifyError && PROVIDER_ANSWERED_REASONS.has(error.reason)) {
+      recordKindwiseUsage(usageTier, { unconfirmedCalls: 1 }).catch(() => {});
+    }
+    // The browser gets a plain message; our log keeps a short, redacted reason.
+    console.error('[identify] failed', identifyLogReason(error));
+    sendJson(req, res, 502, { error: 'Identification is not available right now. Please try again.' }, deviceHeaders);
     return;
   }
   let kindwiseCalls = 1;
+  let unconfirmedCalls = 0;
 
   const tIdentified = Date.now();
   let matches, unreadable, warnings;
@@ -1849,12 +1904,12 @@ async function handleIdentify(req, res) {
     unreadable = read.unreadable;
     warnings = scanWarnings(read.suggestions, SHOWN_MATCHES);
     matches = normalizeMatches(read.suggestions, uploadGuidance);
-  } catch (error) {
-    // The answer could not be read. That is not the user's doing, so give the scan back.
-    console.error('[identify] Unreadable answer:', error.message);
-    recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: 0 }).catch(() => {});
+  } catch {
+    // requestIdentification checked the shape already; if it still fails, treat it as an unusable reply.
     await releaseReservation();
-    sendJson(req, res, 502, { error: "We couldn't read the result. This scan was not counted. Please try again." }, deviceHeaders);
+    recordKindwiseUsage(usageTier, { unconfirmedCalls: 1 }).catch(() => {});
+    console.error('[identify] failed', identifyLogReason(new IdentifyError('bad_shape')));
+    sendJson(req, res, 502, { error: 'Identification is not available right now. Please try again.' }, deviceHeaders);
     return;
   }
   // No suggestion at all is a real answer ("no match"). A paid call was made, so the scan stays counted.
@@ -1880,7 +1935,7 @@ async function handleIdentify(req, res) {
   const consistencyDone = !auth?.user || !matches.length
     ? Promise.resolve(null)
     : shouldRunConsistencyCheck(images, matches)
-      ? runConsistencyCheck(images, () => { kindwiseCalls += 1; }).catch(() => null)
+      ? runConsistencyCheck(images, (kind) => { if (kind === 'unconfirmed') unconfirmedCalls += 1; else kindwiseCalls += 1; }).catch(() => null)
       : Promise.resolve({
           likelyMixed: false,
           message: 'Photo consistency check skipped because the top match was already high-confidence and clearly ahead.',
@@ -1888,7 +1943,7 @@ async function handleIdentify(req, res) {
         });
   const [, , consistencyResult] = await Promise.all([gbifDone, quotaDone, consistencyDone]);
   res.setHeader('Server-Timing', `identify;dur=${tIdentified - tStart}, enrich;dur=${Date.now() - tIdentified}`);
-  recordKindwiseUsage(usageTier, { calls: kindwiseCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
+  recordKindwiseUsage(usageTier, { calls: kindwiseCalls, unconfirmedCalls, scans: usageTier === 'anonymous' ? 0 : 1 }).catch(() => {});
 
   const consistencyCheck = consistencyResult;
 

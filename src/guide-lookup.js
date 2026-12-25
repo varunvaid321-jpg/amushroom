@@ -40,6 +40,7 @@ function refreshGuide(match) {
   if (page?.lookAlikes?.length) match.lookAlikes = page.lookAlikes.slice(0, 5);
   // Without a page only the names that came from the ID service (plain text) remain
   else if (!page) match.lookAlikes = (Array.isArray(match.lookAlikes) ? match.lookAlikes : []).filter((l) => typeof l === 'string');
+  match.numberConflict = conflict; // the number stays on the saved scan, but the page must not draw a map from it
   if (conflict) { match.story = null; match.regional = null; }
   return match;
 }

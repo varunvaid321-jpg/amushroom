@@ -23,12 +23,15 @@ function scoreOf({ probability: p }) {
 }
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
+/** Missing details are fine. Damaged ones could have held the word "deadly", so that entry counts as unreadable. */
+const detailsReadable = (s) => { const d = s.details ?? s.result; return d === undefined || d === null || isObject(d); };
+
 /** The usable suggestions, best first, each species once, and how many could not be read (one could be a deadly one). */
 function readSuggestions(payload) {
   const list = payload?.result?.classification?.suggestions ?? payload?.result?.suggestions ?? payload?.suggestions;
   if (!Array.isArray(list)) throw new UnreadableAnswer('No suggestion list in the answer.');
   const usable = list
-    .filter((s) => isObject(s) && scoreOf(s) !== null && (firstText(s.name) || firstText(s.details?.scientific_name)))
+    .filter((s) => isObject(s) && detailsReadable(s) && scoreOf(s) !== null && (firstText(s.name) || firstText(s.details?.scientific_name)))
     .sort((a, b) => scoreOf(b) - scoreOf(a));
   if (list.length && !usable.length) throw new UnreadableAnswer('No readable suggestion in the answer.');
   const byName = new Map();

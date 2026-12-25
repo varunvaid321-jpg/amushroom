@@ -47,10 +47,10 @@ export function ProfilePanel({
     <Card className="border-border/50 bg-card">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <CardTitle className="text-2xl font-bold text-foreground flex items-center gap-2">
               {rank && (
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                   #{rank}
                 </span>
               )}
