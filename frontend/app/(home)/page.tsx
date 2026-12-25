@@ -72,17 +72,14 @@ export default function Home() {
     }
     await quota.refresh();
     setRefreshKey((k) => k + 1);
-    // On mobile, scroll to results after analysis
-    if (window.innerWidth < 1024) {
-      scrollToId("results");
-    }
+    // The results are below the photos on every screen size
+    scrollToId("results");
   };
 
   const handleLoadUpload = (uploadId: string) => {
     setViewingSavedScan(true);
     loadSavedUpload(uploadId);
-    const target = window.innerWidth < 1024 ? "results" : "upload";
-    scrollToId(target);
+    scrollToId("results");
   };
 
   const handleBackToLibrary = () => {
