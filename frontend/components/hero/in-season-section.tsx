@@ -22,7 +22,7 @@ export function InSeasonSection() {
   }, [r, month]);
 
   return (
-    <section id="in-season" data-track-section="home_in_season" className="border-t border-border/30 py-12">
+    <section id="in-season" data-track-section="home_in_season" className="@container border-t border-border/30 py-12">
       <Container>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -42,7 +42,7 @@ export function InSeasonSection() {
           </select>
         </label>
       </div>
-      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 tight:grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))]">
         {list.items.map((s) => (
           <li key={s.slug} className="overflow-hidden rounded-xl border border-border bg-card">
             <a href={`https://guide.orangutany.com/mushrooms/${s.slug}?utm_source=app&utm_medium=in_season`} target="_blank" rel="noopener noreferrer" className="block">
@@ -51,7 +51,7 @@ export function InSeasonSection() {
               </div>
               <div className="p-3">
                 {LABEL[s.edibility] && (
-                  <p className={`m-0 mb-1.5 inline-block rounded px-1.5 py-0.5 text-[11px] font-bold ${TONE[s.edibility]}`}>{LABEL[s.edibility]}</p>
+                  <p className={`m-0 mb-1.5 inline-block rounded px-1.5 py-0.5 text-[0.6875rem] font-bold ${TONE[s.edibility]}`}>{LABEL[s.edibility]}</p>
                 )}
                 <p className="text-sm font-semibold text-foreground">{s.name}</p>
                 <p className="text-xs italic text-muted-foreground">{s.sci}</p>

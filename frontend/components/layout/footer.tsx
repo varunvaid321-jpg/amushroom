@@ -12,7 +12,7 @@ export function Footer() {
 
   return (
     <footer className="@container border-t border-border/50 py-8">
-      <Container className="flex flex-col items-center gap-4 text-sm text-muted-foreground sm:flex-row sm:justify-between">
+      <Container className="flex flex-col items-center gap-4 text-sm text-muted-foreground sm:flex-row sm:justify-between tight:flex-col">
         <Image
           src="/images/logo.png"
           alt="Orangutany"
@@ -41,7 +41,7 @@ export function Footer() {
             Refunds
           </Link>
         </div>
-        <div className="flex max-w-full items-center gap-4 @max-[19rem]:flex-wrap @max-[19rem]:justify-center sm:@max-[39rem]:flex-wrap">
+        <div className="flex max-w-full items-center gap-4 tight:flex-wrap tight:justify-center">
           <button
             onClick={() => setFeedbackOpen(true)}
             className="hover:text-foreground transition-colors"
@@ -50,9 +50,9 @@ export function Footer() {
           </button>
           <a
             href="mailto:support@orangutany.com"
-            className="@max-[19rem]:[overflow-wrap:anywhere] sm:@max-[39rem]:[overflow-wrap:anywhere] hover:text-foreground transition-colors"
+            className="text-center hover:text-foreground transition-colors"
           >
-            support@orangutany.com
+            support@<wbr className="hidden tight:inline" />orangutany.com
           </a>
         </div>
         <p className="w-full text-center text-xs text-muted-foreground/80 sm:w-auto">

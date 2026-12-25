@@ -45,7 +45,7 @@ export function UploadPanel({
           size="lg"
           disabled={isDisabled}
           onClick={onAnalyze}
-          className="h-auto min-h-10 max-w-full whitespace-normal bg-primary text-primary-foreground hover:bg-primary/90"
+          className="h-auto min-h-10 max-w-full py-2 whitespace-normal bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {analyzing ? (
             <>

@@ -35,7 +35,7 @@ export function PhotoSlots({
       <p className="mb-3 text-center text-sm text-muted-foreground">
         Start with one photo. Extra angles can help narrow down the matches.
       </p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 tight:grid-cols-[repeat(auto-fill,minmax(min(100%,7.5rem),1fr))]">
         {Array.from({ length: 5 }, (_, i) => (
           <Slot
             key={i}
@@ -100,7 +100,7 @@ function Slot({
         "group relative flex aspect-square min-w-0 flex-col items-center justify-center rounded-xl border-2 border-dashed transition-colors",
         hasImage
           ? "overflow-hidden border-primary/30 bg-muted/30"
-          : "border-border hover:border-primary/50 hover:bg-muted/20",
+          : "border-border tight:aspect-auto hover:border-primary/50 hover:bg-muted/20",
         disabled && "pointer-events-none opacity-50",
       )}
     >
@@ -125,7 +125,7 @@ function Slot({
         </>
       ) : (
         <div className="flex flex-col items-center gap-3 px-1 py-3 text-center">
-          <span className="max-w-full text-sm font-medium text-muted-foreground [overflow-wrap:anywhere]">{label}</span>
+          <span className="max-w-full text-sm font-medium text-muted-foreground [overflow-wrap:break-word]">{label}</span>
           <div className="flex flex-wrap justify-center gap-3">
             <button
               onClick={handleGallery}
