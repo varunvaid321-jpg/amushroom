@@ -94,16 +94,16 @@ function FirstPhoto({ onAddFile, disabled }: { onAddFile: (file: File) => void; 
   };
 
   return (
-    <div className="rounded-xl border border-border bg-muted/20 p-5 text-center sm:hidden">
+    <div className="rounded-xl border border-border bg-muted/20 p-5 text-center sm:hidden tight:p-3">
       <h2 className="text-lg font-semibold text-foreground">Add a photo of your mushroom</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Any clear photo will do. The cap is a good start, and you can add other angles next.
       </p>
-      <Button size="lg" disabled={disabled} onClick={() => pick("camera")} className="mt-4 h-12 w-full bg-primary text-base text-primary-foreground hover:bg-primary/90">
+      <Button size="lg" disabled={disabled} onClick={() => pick("camera")} className="mt-4 h-auto min-h-12 w-full py-2 whitespace-normal tight:px-2 tight:has-[>svg]:px-2 bg-primary text-base text-primary-foreground hover:bg-primary/90">
         <Camera className="mr-2 h-5 w-5" />
         Take a photo
       </Button>
-      <Button size="lg" variant="outline" disabled={disabled} onClick={() => pick("gallery")} className="mt-3 h-12 w-full text-base">
+      <Button size="lg" variant="outline" disabled={disabled} onClick={() => pick("gallery")} className="mt-3 h-auto min-h-12 w-full py-2 whitespace-normal tight:px-2 tight:has-[>svg]:px-2 text-base">
         <ImagePlus className="mr-2 h-5 w-5" />
         Choose a photo
       </Button>
