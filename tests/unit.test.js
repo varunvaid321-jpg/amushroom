@@ -989,7 +989,9 @@ test('frontend: scrollToId stops below the real header, checks once more, never 
   globalThis.document = { getElementById: (id) => (id === 'results' ? el : null), querySelector: () => ({ getBoundingClientRect: () => ({ height: header.h }) }) };
   globalThis.window = { matchMedia: () => ({ matches: calm }), scrollBy: () => assert.fail('relative scroll'), scrollTo: () => assert.fail('relative scroll') };
   t.after(() => Object.assign(globalThis, old));
-  const { scrollToId } = await import('../frontend/lib/scroll.ts');
+  // The checks on GitHub use Node 20, which can't open .ts files: drop the one type and load the rest as it is.
+  const code = fs.readFileSync(path.join(root, 'frontend/lib/scroll.ts'), 'utf8').replace('(id: string)', '(id)');
+  const { scrollToId } = await import('data:text/javascript,' + encodeURIComponent(code));
   scrollToId('nothing'); assert.deepEqual(calls, []);
   scrollToId('results'); assert.deepEqual(calls, [['smooth', '118px']]);
   header.h = 64; el.top = 72; t.mock.timers.tick(600); assert.equal(calls.length, 1); // in view: left alone
