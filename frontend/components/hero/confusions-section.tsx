@@ -36,7 +36,7 @@ function Photo({ s }: { s: Side }) {
           <img src={`${G}/images/species/${s.slug}/${s.img}`} alt={`${s.name} (${s.sci}), ${s.view.toLowerCase()}`} loading="lazy" className="relative h-full w-full object-contain object-center" />
         </div>
       </a>
-      <p className={`m-0 mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold sm:text-[11px] ${m.c}`}>{m.t}</p>
+      <p className={`m-0 mt-1 inline-block rounded px-1.5 py-0.5 text-[0.625rem] font-bold sm:text-[0.6875rem] ${m.c}`}>{m.t}</p>
       <figcaption className="mt-1.5 text-xs">
         <span className="font-semibold text-foreground">{s.name}</span> <span className="italic text-muted-foreground">{s.sci}</span>
         <span className="block text-muted-foreground">{s.view}</span>
@@ -47,7 +47,7 @@ function Photo({ s }: { s: Side }) {
 
 export function ConfusionsSection() {
   return (
-    <section data-track-section="home_confusions" className="border-t border-border/30 py-12">
+    <section data-track-section="home_confusions" className="@container border-t border-border/30 py-12">
       <Container>
         <h2 className="mb-2 text-center font-[family-name:var(--font-heading)] text-xl font-semibold text-foreground sm:text-2xl">
           Common Mushroom Confusions
@@ -56,10 +56,10 @@ export function ConfusionsSection() {
         <p className="mx-auto mb-6 max-w-3xl rounded-lg border border-red-900/50 bg-red-950/30 px-3 py-2 text-center text-xs font-medium text-foreground/90">
           ⚠ Reference photos only. Do not use this comparison to decide whether to eat a wild mushroom.
         </p>
-        <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2">
+        <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 tight:grid-cols-1">
           {pairs.map((p) => (
             <div key={p.a.slug} className="rounded-xl border border-border/50 bg-card p-3">
-              <div className="grid grid-cols-2 gap-2"><Photo s={p.a} /><Photo s={p.b} /></div>
+              <div className="grid grid-cols-2 gap-2 tight:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]"><Photo s={p.a} /><Photo s={p.b} /></div>
               <a
                 href={p.compare ? `${G}/compare/${p.compare}?utm_source=app&utm_medium=confusions` : `${G}/mushrooms/${p.b.slug}?utm_source=app&utm_medium=confusions#look-alikes`}
                 target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline"

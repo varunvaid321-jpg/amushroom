@@ -4,6 +4,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Large text on a screen too small for the normal layout (for example 200% text). Compares the width in rem
+   of the nearest @container (use it on a full-width element) with the screen, so it never matches at 100%
+   text on screens of 288 px and up. */
+@custom-variant tight {
+  @container (width < 18rem) { @slot; }
+  @media (width >= 640px) { @container (width < 39rem) { @slot; } }
+  @media (width >= 1024px) { @container (width < 60rem) { @slot; } }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
